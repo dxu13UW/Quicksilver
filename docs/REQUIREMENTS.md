@@ -58,12 +58,13 @@ Numbers marked *(target)* are first guesses. Confirm or adjust them once somethi
 | PC-1 | M | A global hotkey sends exactly **one** Ctrl+C to the game, then reads the clipboard. The key must not clash with the game's default bindings. It is set in a config file (a settings screen is stretch). | QA confirms one keypress produces one Ctrl+C (COMPLIANCE.md). The hotkey works while the game has focus. | F4 |
 | PC-2 | M | The parser extracts item class, rarity, name, base type, item level, sockets/links, corruption, influences, and implicit, explicit, crafted and fractured mods. | 100% of the fixtures in `shared/samples/` parse to the expected result. Unsupported item kinds return "unsupported" and never crash. | B3 |
 | PC-3 | M | Items poe.ninja covers are priced from poe.ninja, following the routing table in ADR-004: currency, fragments, divination cards, essences, fossils, oils, uniques, gems, maps, cluster jewels and bases. No trade API request is made for these. | For each of those kinds, the estimate matches the poe.ninja value for that league, and the logs show no trade API request. | B4 |
-| PC-4 | M | Rares, magic items, and items poe.ninja has no match for are priced with one trade API search plus one fetch, built from their parsed mods (ADR-004). | A rare sample returns low/median/high and a listing count, or "no matches". Each price check makes at most 1 search and 1 fetch. | B4, I3 |
+| PC-4 | M | Rares, magic items, and items poe.ninja has no match for are priced with a trade API search plus one fetch, built from their parsed mods (ADR-004). **Rare gear (weapons, armour, jewellery, jewels; changed 2026-11-24 at the owner's request)** is searched **strict first**: every searched stat must match at 90% of the item's value, plus defences (armour pieces) or physical/elemental DPS (weapons). If that finds fewer than 2 listings, a **core** search follows (changed 2026-11-25): same base, the item's 2 highest-priority stats at 100%, with the order set per gear slot in an editable data file (gloves: chaos res → life → attributes …). If core finds nothing, one **relaxed** search (the earlier 80%, any n−1 query) follows. A core or relaxed price is shown as a floor (PROTOCOL `match: "floor"`). | A rare sample returns low/median/high and a listing count, or "no matches". Each price check makes at most 3 searches (each only after the previous one came up short) and 1 fetch. | B4, I3 |
 | PC-8 | M | Trade API kill switch: a config setting `trade_api_enabled`. When it is off, or while the trade API is unreachable or locked out, rares show an "Open on trade site" link instead of an in-app price. Everything else keeps working. | With the switch off, a rare shows the link and the logs show zero trade API requests. | B4, F5 |
 | PC-9 | S | When poe.ninja's estimate has very few listings, show it as low confidence, with a "check live listings" button that runs a trade search only when clicked. | A low-listing unique shows the button, and no trade request happens until it is clicked. | B4, F5 |
+| PC-10 | S | A Normal, Magic or Rare item whose base type is on the strong crafting-base list, at or above that entry's item level, is flagged "Strong base type!" with a short reason, alongside its price (added 2026-11-26 at the owner's request). The list is an editable data file (`backend/priv/pricing/strong_bases.json`). | An ilvl 86 Leviathan Gauntlets shows the flag; a unique or a low item level base does not. No extra request is made. | B4, F5 |
 | PC-5 | M | The overlay result panel shows: item name, estimate (chaos and divine), source, confidence and listing count. Clicking outside it or pressing Esc closes it. | The panel appears near the cursor and does not cover the hovered item. Esc closes it. | F5 |
-| PC-6 | M | When a trade search is waiting on a rate limit, the overlay shows a "queued / cooling down" state instead of an error. | Press the hotkey 10 times in 5 s on rares: requests queue, `price.pending` is shown, and no request fails. | B4, F5 |
-| PC-7 | M | Text that isn't a PoE item (random clipboard contents) gets a short "not an item" message. | Copy ordinary text and press the hotkey: the overlay says so, and nothing crashes. | B3, F5 |
+| PC-6 | M | When a trade search is waiting on a rate limit, the overlay shows a "queued / cooling down" state instead of an error. | Press the hotkey 10 times in 5 s on rares. Each press cancels the previous check (`price.cancel`), so only the latest check stays queued; it shows `price.pending`, and no request fails. (Clarified 2026-11-23.) | B4, F5 |
+| PC-7 | M | Text that isn't a PoE item (random clipboard contents) gets a short "not an item" message. | The backend answers `not_an_item` for non-item text (automated tests, including fuzzing). In the app, the hotkey only reads text the game itself just copied, so pressing it over nothing shows "No item found" instead; nothing crashes either way. (Reworded 2026-11-23, Q2 m9.) | B3, F5 |
 
 ### 2.4 Stash trade overlay (TR)
 | ID | Pri | Requirement | Acceptance check | Plan |
@@ -91,6 +92,17 @@ Numbers marked *(target)* are first guesses. Confirm or adjust them once somethi
 | INS-4 | M | The installer is published as v0.1 on GitHub Releases, with install notes, including the SmartScreen warning. | The release page has the installer and the notes. | F7 |
 
 ---
+
+### 2.7 Chat command shortcuts (CMD)
+Added 2026-11-23 at the owner's request (Week 3, F9).
+
+| ID | Pri | Requirement | Acceptance check | Plan |
+|---|---|---|---|---|
+| CMD-1 | M | A "Shortcuts" tab in the command center lists key → chat text pairs (e.g. F5 → `/hideout`). The user can add, edit and remove them. They are saved in the client config file. The default list has F5 → `/hideout`. | Add, edit and remove a shortcut, then restart: the list is the same. | F9 |
+| CMD-2 | M | Pressing a shortcut key while Path of Exile is the foreground window sends **exactly one** chat message or command: open chat, enter the text, send. Nothing else is sent. Holding the key doesn't repeat it. | QA confirms one message per press and no repeat on a held key (COMPLIANCE.md). In game, F5 in another player's hideout takes you to your own. | F9 |
+| CMD-3 | M | Shortcut keys are active only while the game is in front; elsewhere the keys work as normal. | With a browser in front, F5 reloads the page. | F9 |
+| CMD-4 | M | Validation: the text is a single line within a length limit, and a key can't be used twice or clash with the price-check hotkey. | Each invalid entry is refused with a plain message, and nothing is saved. | F9 |
+| GS-1 | S | The command center shows whether Path of Exile is not running, running in the background, or in front, and says whether the game hotkeys are active. Detection only looks up the game window (class and process image); it reads no game memory and sends no input. | Starting, backgrounding and closing the game each change the line within about 2 s. | F10 |
 
 ## 3. Non-functional requirements (NFR)
 
@@ -144,5 +156,5 @@ Numbers marked *(target)* are first guesses. Confirm or adjust them once somethi
 ## 4. Open items
 - Confirm the *(target)* numbers once B1/F1 run (Week 2).
 - PC-9's "very few listings" threshold gets tuned in Week 3.
-- The hotkey choice for PC-1 depends on OPEN_QUESTIONS #6.
+- The PC-1 hotkey is Ctrl+D (OPEN_QUESTIONS #6, resolved 2026-11-23).
 - TR-4: decide which screen resolutions and UI scale settings the demo must support.

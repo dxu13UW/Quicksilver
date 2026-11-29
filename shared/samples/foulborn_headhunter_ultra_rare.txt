@@ -1,0 +1,31 @@
+Item Class: Belts
+Rarity: Unique
+Foulborn Headhunter
+Leather Belt
+--------
+Requirements:
+Level: 40
+--------
+Item Level: 83
+--------
+{ Implicit Modifier — Life }
++29(25-40) to maximum Life
+--------
+{ Unique Modifier — Damage }
+24(20-30)% increased Damage with Hits against Rare monsters
+{ Unique Modifier — Life }
++59(50-60) to maximum Life
+{ Unique Modifier — Attribute }
++49(40-55) to Strength
+{ Unique Modifier — Attribute }
++44(40-55) to Dexterity
+{ Foulborn Unique Modifier }
+Eat a Soul when you Hit a Rare or Unique Enemy, no more than once every 0.25 seconds — Unscalable Value
+(Each soul grants 5% increased Attack and Cast speed. You lose 1 soul every 0.5 seconds if you have not eaten any souls Recently. Maximum of 45 souls consumed)
+--------
+"A man's soul rules from a cavern of bone, learns and
+judges through flesh-born windows. The heart is meat.
+The head is where the Man is."
+- Lavianga, Advisor to Kaom
+--------
+Note: ~b/o 170 divine

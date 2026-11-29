@@ -1,0 +1,26 @@
+Item Class: Belts
+Rarity: Rare
+Blood Cord
+Heavy Belt
+--------
+Requirements:
+Level: 67
+--------
+Item Level: 84
+--------
+{ Implicit Modifier — Attribute }
++35(25-35) to Strength
+--------
+{ Prefix Modifier "Ribbed" (Tier: 6) — Defences, Armour }
++48(36-60) to Armour
+{ Prefix Modifier "Fecund" (Tier: 1) — Life }
++136(130-144) to maximum Life
+{ Master Crafted Prefix Modifier "Upgraded" — Life, Mana }
+Regenerate 25 Life per second
++43(41-45) to maximum Mana
+{ Suffix Modifier "of Haast" (Tier: 1) — Elemental, Cold, Resistance }
++46(46-48)% to Cold Resistance
+{ Suffix Modifier "of Slamming" (Tier: 2) }
+27(26-30)% increased Stun Duration on Enemies
+{ Suffix Modifier "of Ephij" (Tier: 1) — Elemental, Lightning, Resistance }
++47(46-48)% to Lightning Resistance

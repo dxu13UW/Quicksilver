@@ -19,6 +19,8 @@ Checked against GGG's developer docs (https://www.pathofexile.com/developer/docs
 - ✅ Reading the game's `Client.txt` log file. The README and the About screen tell the user that we do this, and why.
 - ✅ Drawing a separate always-on-top window over a windowed game.
 - ✅ Sending **one** game action per manual keypress or click (e.g. hotkey → one Ctrl+C, or quick-reply click → one chat message).
+- ✅ Chat command shortcuts (F9): one key sends one fixed chat message or command, e.g. F5 → `/hideout`. Opening chat, entering the text and pressing Enter together make that one message. One key never sends more than one message, and text containing a line break is refused.
+- ✅ Game client status (F10): every 2 s the client looks up a top-level window of class `POEWindowClass` (`FindWindowW`) and reads its process image path to confirm it is `PathOfExile*.exe`; the foreground-window hook gives the "in front" state. It only looks: no game memory reads, no input, no clipboard access.
 - ❌ Reading or writing game memory, injecting into the process, hooking DirectX/Vulkan, or modifying game files.
 - ❌ Inspecting or modifying network traffic.
 - ❌ Any game input triggered by anything other than a user keypress or click. That includes timers, a new line in `Client.txt` (e.g. auto-replying to a whisper), and screen reading.

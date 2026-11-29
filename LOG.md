@@ -427,3 +427,112 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: none.
 - Handoffs: none.
 - Next step: commit and push, then Week 3.
+
+### 2026-11-23: Week 3 day 1: price check end to end, chat shortcuts
+- Who: me + Claude (main session) with the backend, integrations, frontend and qa agents
+- Goal: build the Week 3 price check (F3, F4, B3, B4, I3, F5), plus F9 (chat shortcuts), added today at my request.
+- Done:
+  - **Decisions first:** price-check hotkey **Ctrl+D** (OPEN_QUESTIONS #6). PROTOCOL "Price check" finalised before B4/F5 coded against it: `price.request` → zero or more `price.pending` → exactly one `price.result`, a `status` per outcome, `price.cancel`/`price.cancelled`, client-side history. `protocol_version` stays 1.
+  - **B3 parser** (`Quicksilver.Items.Parser`/`Item`, `summary/1`): never raises (about 6,000 seeded fuzz inputs), 16 KiB cap, Ctrl+Alt+C advanced text, gems/maps/clusters/notes/influences/Foulborn/transfigured. The real samples in `shared/samples/` (8 so far) all parse and have expectations in `test/fixtures/items/samples_expected.exs`. They exposed 4 real bugs that are now fixed: untagged implicits in advanced text, master-crafted mods, reminder lines read as mods, the gem `Transfigured` line.
+  - **I3 trade API client** (`Integrations.Trade`):
+    - search + fetch with header-driven limits per policy, with queuing that shows queue position and wait time; a 429 lockout stops requests; nothing is retried;
+    - cancelling a queued request; the `trade_api_enabled` kill switch; trade-site URLs; lazily cached `stats`/`items`/`static` data;
+    - seller names stripped; a `trade_api` health source.
+    Verified live with one search, one fetch and three static requests; the findings are in DATA_SOURCES.
+  - **poe.ninja coverage:** 29 overview types for ADR-004 (14 exchange, 14 stash, `BaseType` on first use), each checked live once. About 28 requests (≈2.3 MB) per 30 min. New line fields include `mutated_modifiers`/`mutated_optional`, so Foulborn variants are told apart.
+  - **B4 pricing + gateway** (`Quicksilver.Pricing.*`, `Handlers.Price`):
+    - ADR-004 routing (class first, then rarity) and exact poe.ninja matching rules per kind;
+    - for rares, magic items and poe.ninja misses: trade API search + fetch (≤10), giving a low/median/high range;
+    - `trade_link` fallback; confidence thresholds (in DATA_SOURCES);
+    - each check runs in its own task; `price.pending` at most once per second; race-safe cancel; checks are dropped on disconnect.
+  - **F3 overlay:** a panel-sized, never-focused, topmost tool window (`WS_EX_NOACTIVATE`), placed beside the cursor and clamped to the screen. Esc, a click outside, the game leaving the front, or a new check closes it.
+  - **F4 capture:** Ctrl+D registered only while PoE (`POEWindowClass` + `PathOfExile*.exe`) is the foreground window, with `MOD_NOREPEAT`; exactly one Ctrl+C per press; one clipboard read on the sequence-number change (500 ms timeout); key set in `%APPDATA%\Quicksilver\client.ini`.
+  - **F5:** `ProtocolClient` supports interim replies; `PriceCheck` flow (cancel on new check/dismiss, "check live listings" on click, no retries); the result panel with every status; a "Price checks" history tab.
+  - **F9 chat shortcuts:**
+    - a "Shortcuts" tab, default F5 → `/hideout`, saved in client.ini;
+    - one SendInput batch per press: release held modifiers, Enter, the text as Unicode key events, Enter;
+    - active only while PoE is in front; one line, ≤200 characters, no duplicate or clashing keys.
+  - **Verified by the main session:**
+    - backend `mix test`: 323 tests, 0 failures;
+    - frontend build + `ctest -LE native`: 14/14;
+    - live smoke test on a dev backend: all 8 samples priced in 0–19 ms (e.g. the Foulborn Soul Eater Headhunter at 34,197 c, the correct variant), plain text → `not_an_item`, and one live trade search for the rare belt → `no_matches`.
+- Decisions (Obsidian D30–D32): Ctrl+D; the price-check protocol; F9 added to Week 3 (REQUIREMENTS §2.7 CMD-1…4, COMPLIANCE "Our rules"). PC-6's acceptance check was clarified: each press cancels the previous check, so only the latest stays queued.
+- Problems / surprises:
+  - Two agents shared one Mix project at once, so each got its own `MIX_BUILD_ROOT` in the scratchpad.
+  - A dev backend on a fixed port twice hit `eaddrinuse` for no clear reason; port 0 worked. (The second loopback listener seen in the erl process is Erlang's own, not ours.)
+  - Scarabs have no poe.ninja lines right now, so they fall back to the trade API.
+  - The rare belt's trade search found nothing: the query (every explicit at ≥80% of its roll) is probably too strict. QA is reviewing it.
+- Handoffs:
+  - **Owner:** in-game checks for Ctrl+D and F9 (checklist in the session summary); more samples, especially magic items, a Vaal transfigured gem, a map, an unidentified item and an influenced base.
+  - **Frontend:** run `ctest -L native` with PoE closed (it was skipped today because PoE was in the foreground).
+- Next step: Q2 findings, TEST_PLAN rows for Week 3, the owner's in-game test, then commit.
+
+### 2026-11-23 (evening): Q2 review and fixes
+- Who: me + Claude (main session) with the qa, backend and frontend agents
+- Done:
+  - **Q2 QA review:** no blockers, compliance PASS (two send call sites, each one `SendInput` batch with a foreground re-check; clipboard read once; no timers or retries; trade requests only from `price.request`; a ten-press burst can't cause a 429 from our own traffic).
+  - **Q2 fixes:**
+    - **M1:** rare queries now use pseudo totals (life, resistances, attributes, implicits included), drop filler mods, and use a `count` group with min n−1 when there are more than 3 filters. Still one search. A live recheck of `rare_belt` gave 75 listings, 1/3/5 c, confidence high.
+    - **M2:** transfigured gems are searched by base + discriminator, and Foulborn uniques by their plain name. Both verified against the full live `/items` list.
+    - **m3–m7:** static data is fetched only after the gates; outlier trim; `trade_link` when no listing converts; negative numbers; every sample needs an expectation.
+    - **m1, m2:** documented in the app and in `frontend/CLAUDE.md`.
+    - **m6:** the client doesn't send text over 16 KiB.
+    - **m9:** PC-7's acceptance check reworded.
+    - **Hammer test** (TP-API-017).
+  - TEST_PLAN: §2.12 Price check, §2.13 Chat shortcuts, updated §3 rows, and the Week 3 manual checks (M-PC-*, M-CMD-*, M-NAT).
+  - **Verified:** backend 332 tests, 0 failures; frontend rebuilt in `frontend/build`, `ctest -LE native` 14/14.
+- Problems / surprises:
+  - A usage limit stopped the backend agent mid-fix; it was resumed and finished.
+  - The agent may have sent up to 2 extra `/data` requests (a script that printed nothing). They were rate-limited and harmless.
+  - No "mutated" trade filter was added: its id would need a `/data/filters` request first.
+- Handoffs:
+  - **Owner:** the in-game checks M-PC-1…9, M-CMD-1…3; M-NAT with PoE closed; samples with sockets/links, influence, corrupted gear and a magic item.
+- Next step: the owner's in-game test, then commit.
+
+### 2026-11-24: Frontend shows `match: "floor"` prices as floors
+- Who: frontend agent
+- Goal: support the new optional `price.result` field `match` (PROTOCOL, added 2026-11-24) in the client.
+- Done:
+  - `price_result`: `Match { Close, Floor }`, parsed leniently (only `"floor"` is a floor; close / null / missing / unknown / non-string → Close). `isFloor`, `rangeValuesText`, `floorNoteText`, `weakerListingText`; `estimateText(Result)` prefixes "≥ " for a floor.
+  - Overlay panel for a floor: price "≥ 40 c", no separate range line, note "No close matches listed. Weaker similar items sell for 15 – 250 c, so this is likely worth more.", meta "trade site listings · Low confidence · 12 weaker listings · …", button "Open strict search on trade site" (only on click, as before).
+  - Price checks tab: estimate "≥ 40 c  (15 – 250 c)", Result "Floor price, low confidence", the note as the estimate's tooltip.
+  - Tests: `tst_price_result` (parse close/floor/null/missing/unknown/non-string, floor wording incl. divine and no range, floor on a non-priced status ignored, history row), `tst_overlay` (`panel_priced_floor`, plus a floor snapshot), `tst_price_check` (`floorResult_reachesViewAndHistory`). `frontend/CLAUDE.md` updated.
+  - Verified: build OK; `ctest -LE native` 15/15.
+- Problems / surprises: `frontend/build/Quicksilver.exe` was locked (the owner had Quicksilver open), so this build used `QS_BUILD_DIR` in the session scratchpad; `frontend/build` is not updated yet.
+- Handoffs: none (no backend or docs changes).
+- Next step: rebuild in `frontend/build` once Quicksilver is closed; check a floor result in game when the backend sends one.
+
+### 2026-11-26: Frontend shows `strong_base` ("Strong base type!")
+- Who: frontend agent
+- Goal: support the new optional `price.result` field `strong_base` (PROTOCOL, added 2026-11-26) in the client, while the backend side is built in parallel.
+- Done:
+  - `price_result`: `StrongBase { baseType, minItemLevel, note }` + `Result::strongBase` (optional). Lenient: missing, null, not an object, or no non-empty string `base_type` → not set (never an error); a non-string `note` or a non-number / out-of-range (not 1…100) `min_item_level` is just left out. `strongBaseText(r)` → "Strong base type! Highest pure Armour · ilvl 85+" (parts dropped when missing), empty without an item or for `not_an_item`.
+  - Overlay panel: a mint-green accent line with a left bar, below the price and range and above the meta line, for every status that has an item (priced, no_matches, trade_link, unsupported). It never replaces the price or the status message. It wraps, so a long note makes the panel taller, never wider. A real-font snapshot at 360 px shows the example on one line under "≥ 40 c".
+  - Price checks tab: the Item cell ends with " · Strong base", and its tooltip is the full line.
+  - `tests/fake_backend.h`: `priceResultPayload` now sends `"strong_base": null`.
+  - Tests: `tst_price_result` (`strongBase_parse` with 14 rows covering present, absent, null and malformed; fields; every status with an item; no item; history cell and tooltip), `tst_overlay` (every status with an item, absent/null/malformed show nothing, fits the panel width and wraps a long note, plus a snapshot), `tst_price_check` (present/absent/null/malformed reach the view and history; one request, one copy).
+  - `frontend/CLAUDE.md` updated.
+  - Verified: build OK; `ctest -LE native` 15/15.
+- Problems / surprises: `frontend/build/Quicksilver.exe` was locked (Quicksilver was running), so this build went to `QS_BUILD_DIR` in the session scratchpad. `frontend/build` is not updated.
+- Handoffs: none (no backend or docs changes).
+- Next step: rebuild in `frontend/build` once Quicksilver is closed; check a strong base (e.g. ilvl 86 Leviathan Gauntlets) in game once the backend sends `strong_base`.
+
+### 2026-11-26: Backend sends `strong_base` (strong crafting bases)
+- Who: backend agent (lead added this entry)
+- Goal: flag strong crafting bases at a high enough item level on every price check (owner request; PROTOCOL `price.result.strong_base`, added 2026-11-26).
+- Done:
+  - `Quicksilver.Pricing.StrongBases` + `backend/priv/pricing/strong_bases.json`: 110 records from sections 1–3 of the owner's `shared/samples/price_overwrite.txt`. Read once on first use; a missing or invalid file → warning + empty list. Normal/Magic/Rare only; ilvl ≥ `min_item_level`. Magic items match on the longest listed base name inside the item name (no request). Two-Stone/Prismatic Ring need influence or a fracture (`requires`, internal only).
+  - `Pricing.price/3` sets `strong_base` on every result that has an item, null otherwise. No extra request (tested).
+  - All 110 names were checked against the full trade item list (2026-11-23 download): none unknown.
+  - `samples_expected.exs`: `price_overwrite.txt => :not_an_item`, since `samples_test` reads every `*.txt` in `shared/samples/`.
+  - Verified: `mix test` 395 tests, 0 failures; `mix format --check-formatted` clean.
+- Not done: section 4 (over-quality, ilvl donors, fractured, influenced, cluster jewels); waiting on the owner.
+- Next step: rebuild `frontend/build`; owner checks an ilvl 86 Leviathan Gauntlets in game.
+
+### 2026-11-29: Two price-check bugs from the owner's in-game checks
+- Who: lead
+- Found in `%LOCALAPPDATA%\Quicksilver\logs\backend*.log`:
+  - **Quicksilver Flask → error `internal`:** `TradeQuery.stat_filter/3` crashed (CaseClauseError) on a fixed-text stat, whose exact-text index entry is a bare id (flask enchant `enchant.stat_3287581721`; also a jewel's `enchant.stat_3948993189|26` on Nov 28). Now searched by id with no value.
+  - **"Fated" bases (3.30) → trade 400 "Unknown item base type":** e.g. "Fated Sorcerer Gloves", "Superior Fated Paladin Gloves", "Fated Reaver Sword". The parser now strips `Fated ` like `Synthesised `.
+- Tests: one regression test each; `mix test` 397 tests, 0 failures.
+- Next step: owner re-checks the flask and a Fated item after restarting Quicksilver.

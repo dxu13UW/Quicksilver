@@ -8,7 +8,7 @@
 5. ~~**Public GitHub repository?**~~ **Resolved 2026-11-15:** public.
 
 ## Decide by Week 3
-6. **Hotkeys:** which key for price check? (Must not collide with game binds.)
+6. ~~**Hotkeys:** which key for price check?~~ **Resolved 2026-11-23:** **Ctrl+D**. It is unbound in PoE by default and the usual key in PoE price tools. It is set in the config file (PC-1); a settings screen is stretch.
 7. ~~**Price check scope for v0.1?**~~ **Resolved 2026-11-15:** both. poe.ninja for everything it covers, and the trade API for rares, on demand and behind a kill switch (ADR-004).
 
 ## Decide by Week 4
@@ -16,5 +16,5 @@
 9. **Real users:** who will test it (friends, guildmates, a subreddit or Discord post)?
 
 ## Later / stretch
-10. Apply for a GGG OAuth app for stash access?
+10. ~~Apply for a GGG OAuth app for stash access?~~ **Resolved 2026-11-24:** yes. The owner emails GGG this week (`docs/OAUTH_APPLICATION.md`); stash snapshots (PLAN S2) wait for approval. Workarounds were ruled out: no Wealthy Exile API was found, another tool's OAuth access can't be reused, and POESESSID cookies and site scraping are out (COMPLIANCE). S1 (profit per map from typed-in totals) needs no stash access.
 11. Any other "new" features beyond PoE Overlay's set?

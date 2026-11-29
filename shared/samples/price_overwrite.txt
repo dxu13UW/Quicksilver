@@ -1,0 +1,148 @@
+================================================================================
+PATH OF EXILE 1 (3.30) - HIGH-VALUE CRAFTING BASES & MIN ITEM LEVELS
+Pick up even if Magic/Rare mods are bad (for crafting, recombinating, or trade)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. ARMOUR BASES (Top Tier 84 Bases + Atlas/Ritual Bases)
+--------------------------------------------------------------------------------
+[BODY ARMOURS] - Min ilvl 86 (unlocks T1 flat ES/Armour/Evasion & T1 Life)
+* Royal Plate               - ilvl 86+ (Highest pure Armour)
+* Astral Plate              - ilvl 86+ (+All Elemental Resistances implicit)
+* Syndicate's Garb          - ilvl 86+ (Highest pure Evasion)
+* Assassin's Garb           - ilvl 86+ (+Movement Speed implicit)
+* Twilight Regalia          - ilvl 86+ (Highest pure Energy Shield - top meta base)
+* Conquest Lamellar         - ilvl 86+ (Highest Armour / Evasion)
+* Sacred Chainmail          - ilvl 86+ (Highest Armour / Energy Shield)
+* Necrotic Armour           - ilvl 86+ (Highest Evasion / Energy Shield)
+
+[HELMETS] - Min ilvl 85 (unlocks T1 Life & T1 Attributes; ilvl 84 for Ritual bases)
+* Giantslayer Helmet        - ilvl 85+ (Highest pure Armour)
+* Majestic Pelt             - ilvl 85+ (Highest pure Evasion)
+* Lich's Circlet            - ilvl 85+ (Highest pure Energy Shield)
+* Haunted Bascinet          - ilvl 85+ (Highest Armour / Evasion)
+* Divine Crown              - ilvl 85+ (Highest Armour / Energy Shield)
+* Torturer's Mask           - ilvl 85+ (Highest Evasion / Energy Shield)
+* Runic Crown               - ilvl 85+ (Highest Ward - Expedition base)
+* Bone Helmet               - ilvl 85+ (Minion Damage implicit)
+* Blizzard Crown            - ilvl 84+ (Ritual base - Flat Cold Damage)
+* Penitent Mask             - ilvl 84+ (Ritual base - +Max Chaos Resistance)
+
+[GLOVES] - Min ilvl 85 (unlocks T1 Life, T1 Attack Speed & T1 Attributes)
+* Leviathan Gauntlets       - ilvl 85+ (Highest pure Armour)
+* Velour Gloves             - ilvl 85+ (Highest pure Evasion)
+* Warlock Gloves            - ilvl 85+ (Highest pure Energy Shield)
+* Wyvernscale Gauntlets     - ilvl 85+ (Highest Armour / Evasion)
+* Paladin Gloves            - ilvl 85+ (Highest Armour / Energy Shield)
+* Phantom Mitts             - ilvl 85+ (Highest Evasion / Energy Shield)
+* Runic Gauntlets           - ilvl 85+ (Highest Ward - Expedition base)
+* Spiked Gloves             - ilvl 85+ (Atlas base - Melee Damage implicit)
+* Gripped Gloves            - ilvl 85+ (Atlas base - Projectile Attack Damage implicit)
+* Fingerless Silk Gloves    - ilvl 85+ (Atlas base - Spell Damage implicit)
+* Apothecary's Gloves       - ilvl 85+ (Atlas base - Damage over Time implicit)
+* Nexus Gloves              - ilvl 84+ (Ritual base - Mana cost refund)
+* Thwarting Gauntlets       - ilvl 84+ (Ritual base - Exerted Attack Damage)
+
+[BOOTS] - Min ilvl 86 (unlocks T1 35% Movement Speed; ilvl 85 for 30% MS + T1 Life/Stats)
+* Leviathan Greaves         - ilvl 86+ (Highest pure Armour; 85+ still sellable)
+* Velour Boots              - ilvl 86+ (Highest pure Evasion; 85+ still sellable)
+* Warlock Boots             - ilvl 86+ (Highest pure Energy Shield; 85+ still sellable)
+* Wyvernscale Boots         - ilvl 86+ (Highest Armour / Evasion; 85+ still sellable)
+* Paladin Boots             - ilvl 86+ (Highest Armour / Energy Shield; 85+ still sellable)
+* Phantom Boots             - ilvl 86+ (Highest Evasion / Energy Shield; 85+ still sellable)
+* Runic Sabatons            - ilvl 86+ (Highest Ward - Expedition base)
+* Fugitive Boots            - ilvl 86+ (Atlas base - Chaos Resistance implicit)
+* Two-Toned Boots           - ilvl 86+ (Atlas base - Dual Elemental Resistance implicit)
+* Stormrider Boots          - ilvl 84+ (Ritual base - Lightning Damage per Accuracy)
+* Dreamquest Slippers       - ilvl 84+ (Ritual base - Movement Skill CDR)
+
+[SHIELDS] - Min ilvl 86 (unlocks T1 ES/Armour/Evasion & T1 +Max Resistances)
+* Colossal Tower Shield     - ilvl 86+ (Highest pure Armour)
+* Ezomyte Tower Shield      - ilvl 86+ (Highest flat Life implicit)
+* Titanium Spirit Shield    - ilvl 86+ (Highest pure Energy Shield)
+* Fossilised Spirit Shield  - ilvl 86+ (Minion Damage implicit)
+* Harmonic Spirit Shield    - ilvl 86+ (Spell Damage implicit)
+* Supreme Spiked Shield     - ilvl 86+ (Highest Evasion/ES + Spell Suppression implicit)
+* Archon Kite Shield        - ilvl 86+ (+12% All Elemental Resistances implicit)
+* Champion Kite Shield      - ilvl 86+ (Highest Armour / Energy Shield)
+* Cardinal Round Shield     - ilvl 86+ (Highest Armour / Evasion)
+* Vaal Buckler              - ilvl 86+ (Highest Block Chance Evasion shield)
+
+--------------------------------------------------------------------------------
+2. JEWELLERY & BELTS (Always pick up rare/special bases regardless of rolls)
+--------------------------------------------------------------------------------
+[EXOTIC / HEIST / CORE DROP POOL BASES] - ANY ilvl (84+ preferred, ALL worth picking up)
+* Simplex Amulet            - Any ilvl (Extremely valuable Heist/core drop base)
+* Focused Amulet            - Any ilvl (Extremely valuable Heist/core drop base)
+* Astrolabe Amulet          - Any ilvl
+* Helical Ring              - Any ilvl (Extremely valuable Heist/core drop base)
+* Cogwork Ring              - Any ilvl
+* Manifold Ring             - Any ilvl
+* Ratcheting Ring           - Any ilvl
+* Geodesic Ring             - Any ilvl
+* Composite Ring            - Any ilvl
+* Stygian Vise              - ilvl 84+ (Abyssal Socket belt; much rarer in 3.30)
+* Cord Belt                 - Any ilvl
+
+[STANDARD ENDGAME JEWELLERY & BELTS] - Min ilvl 84-86
+* Amethyst Ring             - ilvl 84+ (ilvl 85+ unlocks T1 Chaos Res & T1 Attributes)
+* Vermillion Ring           - ilvl 84+ (Atlas base - % Maximum Life implicit)
+* Opal Ring                 - ilvl 84+ (Atlas base - Elemental Damage implicit)
+* Steel Ring                - ilvl 84+ (Atlas base - Added Physical Damage implicit)
+* Cerulean Ring             - ilvl 84+ (Atlas base - % Maximum Mana implicit)
+* Iolite Ring               - ilvl 84+ (Atlas base - Chaos Damage implicit)
+* Fugitive Ring             - ilvl 84+
+* Bone Ring                 - ilvl 84+ (Minion Resistance implicit)
+* Two-Stone / Prismatic Ring- ilvl 85+ (Only if influenced or fractured)
+* Marble Amulet             - ilvl 84+ (Atlas base - Life Regen implicit)
+* Blue Pearl Amulet         - ilvl 84+ (Atlas base - Mana Regen implicit)
+* Seaglass Amulet           - ilvl 84+ (Atlas base - Spell Crit implicit)
+* Turquoise / Agate / Citrine / Onyx Amulet - ilvl 85+ (T1 Attributes / +1 All Skills)
+* Crystal Belt              - ilvl 84+ (Atlas base - Flat Energy Shield implicit)
+* Heavy Belt                - ilvl 85+ (T1 Strength + T1 Life crafting base)
+* Mechanical Belt           - ilvl 84+ (Heist base)
+
+--------------------------------------------------------------------------------
+3. WEAPONS & QUIVERS
+--------------------------------------------------------------------------------
+[BOWS & QUIVERS] - Min ilvl 86 for +2 Arrows; ilvl 83+ for Physical prefixes
+* Spine Bow                 - ilvl 86+ (+2 Additional Arrows; 83+ for Phys/Ele)
+* Thicket Bow               - ilvl 86+ (Fastest attack speed Ele/DoT bow)
+* Imperial Bow              - ilvl 86+
+* Broadhead Arrow Quiver    - ilvl 86+ (Attack Speed implicit - best overall quiver)
+* Feathered Arrow Quiver    - ilvl 86+ (Projectile Speed implicit)
+* Penetrating Arrow Quiver  - ilvl 86+ (Pierce implicit - DoT/Poison builds)
+
+[WANDS, SCEPTRES & DAGGERS (CASTERS)] - Min ilvl 84+ (ilvl 82+ for +1 Spell Gems)
+* Profane Wand              - ilvl 84+ (Best Cast Speed wand base)
+* Imbued Wand               - ilvl 84+ (Best Attack/KB wand base; ilvl 83+ for Phys)
+* Void Sceptre              - ilvl 84+ (40% Elemental Damage implicit)
+* Opal Sceptre              - ilvl 84+ (40% Elemental Damage implicit)
+* Convoking Wand            - ilvl 84+ (Minion builds - can roll Minion mods)
+* Demon Dagger / Imperial Skean - ilvl 84+ (Spell/CoC/Poison dagger base)
+* Pneumatic Dagger          - Any ilvl (Heist base - All Damage can Poison)
+
+[ONE-HANDED & TWO-HANDED ATTACK WEAPONS] - Min ilvl 83+ (unlocks T1 Merciless Phys)
+* Imperial Claw             - ilvl 83+ (Life Gain on Hit implicit - best Claw)
+* Gemini Claw               - ilvl 83+ (Life + Mana Gain on Hit implicit)
+* Jewelled Foil             - ilvl 83+ (Best 1H Sword base)
+* Corsair Sword             - ilvl 83+
+* Siege Axe                 - ilvl 83+ (Best 1H Axe base)
+* Reaver Axe                - ilvl 83+
+* Vaal Axe                  - ilvl 83+ (Best 2H Axe base - Maim implicit)
+* Despot Axe                - ilvl 83+ (Fastest 2H Axe base)
+* Piledriver / Impact Force Propagator - ilvl 83+ (2H Mace / Heist Mace)
+* Eclipse Staff / Judgement Staff / Eventuality Rod - ilvl 83+ (Melee/CoC Staff)
+
+--------------------------------------------------------------------------------
+4. SPECIAL OVERRIDE RULES (ALWAYS PICK UP EVEN ON LOWER BASES)
+--------------------------------------------------------------------------------
+* Over-Quality Gear         - 24% to 30% Quality on any top-tier weapon or armour base
+* High Item Level Donors    - ANY ilvl 86+ Helmet/Gloves/Boots/Body/Shield (used in
+                              Recombinator to transfer ilvl 86 onto an ilvl 84 base)
+* Fractured Items           - Any T1 Fracture (Life, Chaos Res, Spell Suppression,
+                              Attributes, Movement Speed, +Gems, Flat Phys/Ele)
+* Synthesised / Influenced  - Shaper, Elder, Conqueror, or Synthesised ilvl 84+ bases
+* Cluster Jewels            - ilvl 84+ Large (8 passives) / Medium (4-5 passives) /
+                              Small (2-3 passives)
+================================================================================

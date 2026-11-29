@@ -1,0 +1,34 @@
+Item Class: Skill Gems
+Rarity: Gem
+Lightning Tendrils of Eccentricity
+--------
+Critical, Spell, AoE, Lightning, Channelling
+Level: 20 (Max)
+Cost: 6 Mana
+Cast Time: 0.20 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 85%
+Quality: +19% (augmented)
+--------
+Requirements:
+Level: 70
+Int: 155
+--------
+While you channel this skill, it releases pulses of electrical energy, dealing lightning damage in a semicircular area in front of you.
+--------
+Deals 48 to 916 Lightning Damage
+Releases a Stronger Pulse every 5 Pulses
+Stronger Pulses always Critically Strike
+Base radius is 3.6 metres
+Stronger Pulses have 150% more Area of Effect
+Stronger Pulses deal 500% more Damage with Hits and Ailments
+(Ailments that deal Damage are Bleeding, Ignited, and Poisoned)
+
+Additional Effects From Quality:
++38(0-40)% to Critical Strike Multiplier
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Transfigured

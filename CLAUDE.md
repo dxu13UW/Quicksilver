@@ -1,7 +1,7 @@
 # CLAUDE.md: Project memory for all agents
 
 ## Current phase
-**Week 2 (Nov 16–22): Walking skeleton + command center shell.** Application code starts. Build only the Week 2 items in `docs/PLAN.md` (B1, B2, I1, I2, F1, F2, Q1), against PROTOCOL v1.
+**Week 3 (Nov 23–29): Item price check** (Thanksgiving week, plan light). Build only the Week 3 items in `docs/PLAN.md` (F3, F4, B3, B4, I3, F5, F9, F10, Q2). The price-check hotkey is **Ctrl+D**. Finalise the PROTOCOL "Price check" section before B4/F5 code depends on it.
 Update this line when the phase changes (see `docs/PLAN.md`).
 
 ## What this project is

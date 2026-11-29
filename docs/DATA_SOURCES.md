@@ -10,7 +10,7 @@
 | **Official trade static data** (`/api/trade/data/stats`, `items`, `static`) | Mapping parsed mods to stat IDs; base/unique names; currency ids for searches | None (verified) | Large responses. Cache per league and refresh daily. |
 | **Trade league list** (`/api/trade/data/leagues`) | League selector (preferred) | None (verified) | Its ids are the ones the trade API expects. Filter `realm == "pc"`. |
 | **Legacy league list** (`api.pathofexile.com/leagues`) | Fallback league selector | None (verified) | Undocumented legacy endpoint with its own limit policy. The documented `GET /league` needs OAuth (verified 401 without a token). |
-| **poe.ninja** (`poe.ninja/poe1/api/...`) | Currency rates; prices for uniques, gems, cards, fragments, maps, bases | None (verified) | No formal contract. **Moved on or before 2026-11-15**: the old `/api/data/*` endpoints now return 404. Follow its `Cache-Control` header. |
+| **poe.ninja** (`poe.ninja/poe1/api/...`) | Currency rates; prices for every ADR-004 poe.ninja kind (29 overview types, see "Implementation (Week 3)") | None (verified) | No formal contract. **Moved on or before 2026-11-15**: the old `/api/data/*` endpoints now return 404. Follow its `Cache-Control` header. |
 | **Official developer API (OAuth)** | Stretch: reading the user's own stash tabs | OAuth app registered with GGG; approval is manual and can take time | Not needed for the MVP. The trade overlay uses Client.txt, not the API. |
 | **Official Currency Exchange history** (`web.poecdn.com/api/currency-exchange`) | Possible later use: official currency volume/ratio history | None, per docs (unverified live) | Hourly historical digests only; the current hour can't be queried. Not used for live prices. |
 | **poewiki.net** (Cargo queries) | Item base data, unique info | None | Optional enrichment. Not checked yet. |
@@ -52,8 +52,58 @@ Client behaviour:
 - Client: `Quicksilver.Integrations.HTTP.get_json/2` over `mint` (one connection per request, HTTP/1.1). TLS uses `verify: :verify_peer` with OTP's `:public_key.cacerts_get()`. Verified from Erlang/OTP 27.2 against both www.pathofexile.com and poe.ninja.
 - Sends `accept-encoding: gzip`; both hosts answer with gzip (verified). With `br` offered (curl), poe.ninja answers in brotli, which we don't decode, so we never offer it.
 - Limiter: `Quicksilver.Integrations.RateLimiter`, keyed by endpoint family (bucket); a bucket maps to the policy named in `X-Rate-Limit-Policy` once seen.
-- Week 2 keeps two poe.ninja overviews fresh for the current league only: `Currency` (exchange; feeds `rates.update`) and `UniqueAccessory` (stash). The list is configurable (`Quicksilver.Integrations.Config`).
+- Week 2 kept two poe.ninja overviews fresh for the current league only: `Currency` (exchange; feeds `rates.update`) and `UniqueAccessory` (stash). Week 3 tracks every ADR-004 type (next section). The list is configurable (`Quicksilver.Integrations.Config`).
 - Tests replay recorded responses (`backend/test/fixtures/integrations/`, some trimmed) through a fixture adapter. In the test env the real adapter is replaced by one that refuses all requests. `QUICKSILVER_OFFLINE=1` does the same for a dev run.
+
+### Implementation (I3, trade API, 2026-11-23)
+- Client: `Quicksilver.Integrations.Trade`; B4 uses the `Quicksilver.Integrations.trade_*` functions (API in that module's moduledoc). Search is `HTTP.post_json/3`, fetch and data are `HTTP.get_json/2`: same User-Agent, same limiter.
+- Limiter buckets: `:trade_search` and `:trade_fetch`. They map to `trade-search-request-limit` and `trade-fetch-request-limit` once the headers have been seen. `:trade_data` covers the three static endpoints, which send no rate-limit headers, so one request is in flight at a time.
+- **On demand only (ADR-004).** Requests run in the caller's process when a user asks. Nothing runs at startup or on a timer, and nothing is retried. Static data is fetched the first time pricing needs it.
+- **Queueing is observable.** A queued request reports its 1-based position and estimated wait to the caller. It reports again when either changes (the wait by 1 s or more), at most once per second. This feeds PROTOCOL `price.pending`. The estimate replays the tiers learned from the headers over the queue ahead, so it assumes no other client shares our IP.
+- **Longest wait: 60 s** by default (`:max_wait_s`). The limiter estimates a request's wait before sending it. If the wait would be longer (for example during a 300 s restriction), the request isn't sent and the call returns `{:rate_limited, until}`. B4 then shows the "Open on trade site" fallback. This is a deliberate refusal that the caller sees, not a silent drop.
+- **429:** the whole policy pauses for `max(Retry-After, active restriction)`. The call that got the 429 returns `{:rate_limited, until}` and isn't retried.
+- **Cancel (`price.cancel`):** a queued search or fetch is removed before it's sent. If the search has already been sent, the fetch is skipped. Once the fetch has been sent, cancelling does nothing.
+- **Per-check budget (B4, PC-4, changed 2026-11-24/25): at most 3 searches + 1 fetch.** Rare gear (weapons, armour, jewellery, jewels) goes down a ladder, and each step runs only when the one before came up short:
+  1. **Strict:** every stat at 90% of the item's value, all required, plus defences or pDPS/eDPS.
+  2. **Core:** sent only if strict found fewer than 2 listings. It searches the item's 2 highest-priority stats at 100%. The priorities are data, set per item class in `backend/priv/pricing/core_priorities.json`. Core is skipped when the item has none of its priority stats.
+  3. **Relaxed:** sent only if core found nothing or was skipped. It searches at 80%, any n−1.
+
+  So the 3rd search is sent only after both the strict and core searches came up short. Only one search's listings are fetched. When strict (≥ 2) or core (≥ 1) has results, its fetch reuses the cached search, so no extra search is sent. Every other item makes 1 search + 1 fetch, as before. All searches use the same limiter queue (`price.pending` covers each), and a `price.cancel` between any two searches stops the rest. If a search after the first is locked out or fails, the "Open on trade site" fallback is shown, with the strict search's link.
+- **Kill switch:** `trade_api_enabled` (settings) is read on every call. When it is off, nothing is sent and the call returns `{:error, :disabled}`.
+- **Personal data:** fetched listings are reduced to the price (raw `amount` + `currency` id), the `indexed` time and item basics (name, type line, base type, rarity, ilvl, identified, corrupted). Seller account and character names, `whisper`, the stash tab and position, and the item `note` are dropped when the response is parsed and are never stored. The recorded fetch fixture uses placeholder seller names.
+- **Trade-site links:**
+  - For a search that was made: `https://www.pathofexile.com/trade/search/{league}/{search id}`.
+  - For a query that was never sent (kill switch off, or locked out): `https://www.pathofexile.com/trade/search/{league}?q={search body JSON}`. The site's `?q=` query-in-URL form is **unverified**: it is a web page, so we can't check it from the API. If it stops working, the fallback is the league's empty search page.
+
+### Implementation (Week 3, all poe.ninja types for B4, 2026-11-23)
+- B4 calls `Quicksilver.Integrations.item_prices(type, opts)`. The type list, line fields and item kind → type mapping are in the `Quicksilver.Integrations` moduledoc. `Integrations.poe_ninja_types/0` returns the tracked list.
+- **Tracked for the current league (29 types):**
+  - Exchange overview (13, eager): `Currency`, `Fragment`, `DivinationCard`, `Essence`, `Fossil`, `Resonator`, `Oil`, `DeliriumOrb`, `Omen`, `Tattoo`, `Artifact`, `Runegraft`, `AllflameEmber`.
+  - **Not requested: `Scarab`.** Scarabs were removed from the game in 3.30 (2026-11-24), and the overview was already empty. A legacy scarab gets no poe.ninja price.
+  - Stash item overview (14, eager): `UniqueWeapon`, `UniqueArmour`, `UniqueAccessory`, `UniqueFlask`, `UniqueJewel`, `UniqueMap`, `UniqueRelic`, `UniqueTincture`, `SkillGem`, `ClusterJewel`, `Map`, `BlightedMap`, `BlightRavagedMap`, `Invitation`.
+  - Stash item overview, **on demand**: `BaseType`.
+- **Refresh policy.**
+  - Eager types are fetched once a league is known, then each is refetched when its own TTL runs out (never early).
+  - `BaseType` is fetched the first time a price check asks for it. After that it is kept fresh the same way for as long as it's used. After 2 h with no request it stops being refreshed, and its data is dropped once it expires.
+  - Why `BaseType` is on demand: it is ~1 MB gzipped and 8.7 MB of JSON (18,650 lines). That is 46% of all poe.ninja traffic and the biggest parse and memory spike (NFR-PERF-4), for the item kind priced least often. Everything else is cheap enough to keep warm, so the NFR-PERF-1 2 s budget is met from cache.
+- **Traffic estimate** (sizes measured 2026-11-23, gzip):
+  - The 28 eager types total about **1.15 MB per refresh**. The largest are `SkillGem` 0.54 MB, `UniqueArmour` 0.22 MB, `UniqueWeapon` 0.15 MB and `UniqueAccessory` 0.09 MB; the rest are under 0.05 MB each.
+  - With a 1800 s `max-age` (minus the CDN `Age`), that is 28 requests and about 2.3 MB per ~30 min, or about 4.6 MB/h.
+  - `BaseType` adds about 2 MB/h, only while it is in use.
+  - The responses are Cloudflare cache hits (`cf-cache-status: HIT`), so this load lands on the CDN, not poe.ninja's origin.
+- **Pacing.**
+  - One request in flight (bucket `:poe_ninja`), with **1 s between requests** within a refresh cycle (`:request_gap_ms`).
+  - The server chooses each next request, in this order: a type a caller is waiting for (no gap), then `Currency`, then list order.
+  - Each overview is stored, pushed and answered as soon as it arrives. A cold start warms all 28 types in about 40-60 s, and a price check during warm-up waits only for the request in flight plus its own.
+- **Cold reads.** `item_prices/2` waits up to `:timeout` (default 5 s) when nothing is cached yet but a fetch can be made, e.g. the first `BaseType` check or right after start. Once the cache is warm it never waits for the network. `timeout: 0` never waits.
+- **Empty overviews.** An overview with empty `lines` is cached as empty with the normal TTL, so `item_prices` returns `items: []` and the price check falls back per ADR-004. `Currency` is the exception: it has to have rates, so empty `lines` there is an error.
+- **Memory.**
+  - JSON is decoded with `strings: :copy`, so kept fields don't pin the multi-MB response body.
+  - Lines keep only the fields B4 needs.
+  - Expired entries of other leagues are dropped, as are entries past `stale-if-error`.
+- **Health `poe_ninja`:**
+  - `degraded` when **any** tracked type's last refresh failed. The detail is "showing cached data: …" if every failed type still has cached data, otherwise "some prices unavailable: …".
+  - `down` only when there are no Currency rates, or poe.ninja doesn't cover the league.
 
 ### Compliance note (owner decision needed)
 GGG's developer docs (verified) say: "We can only support resources defined in our API Reference," and that reverse-engineering endpoints outside that documentation is against the Terms of Use (section 7i). The trade endpoints, the trade data endpoints and the legacy `/leagues` are **not** in that reference. Community tools use them widely, but this is a risk for the project.
@@ -77,42 +127,91 @@ GGG's developer docs (verified) say: "We can only support resources defined in o
   - **Working types (verified, non-empty):** `Currency` (105), `Fragment` (66), `DivinationCard` (367), `Essence` (105), `Fossil` (25), `Oil` (16).
   - **An unknown type returns 200 with empty `lines`** (verified with a bogus type), and so did `Scarab`. Treat empty `lines` as "type not supported", never as "no prices". The scarab type name is unverified.
   - Other likely types (Resonator, Incubator, DeliriumOrb, Omen, Tattoo, …) are unverified.
+  - **2026-11-23 (verified, Covens, one request per type):**
+    - Non-empty: `Currency` (108; now also holds categories `Catalysts` (13) and `Keepers` (3, Foulborn Exalted/Augmentation/Regal)), `Fragment` (66), `DivinationCard` (408), `Essence` (101), `Fossil` (25), `Resonator` (4), `Oil` (16), `DeliriumOrb` (11), `Omen` (12), `Tattoo` (53), `Artifact` (4), `Runegraft` (31), `AllflameEmber` (11).
+    - **Recognised but empty:** `Scarab` and `DjinnCoin` return `core` with the chaos/divine items and `rates.divine`, `max-age=1800`, and empty `lines`/`items`, in Covens and (Scarab) Standard. **No scarab prices on poe.ninja's exchange right now**; `Scarabs` is unknown, and the stash endpoint 404s `Scarab`. We tracked `Scarab` until 2026-11-24, when it was dropped because scarabs were removed in 3.30.
+    - **Unknown:** `Incubator`, `Catalyst`, `KalguuranRune`, `Scarabs` return `core.items: []`, `rates: {}`, `cache-control: no-cache`. That is how an unknown type differs from a recognised empty one.
+    - Every overview's `core.rates.divine` is the same divine rate, but only `Currency` has a `divine` line.
+    - Line keys are the same in every type: `{id, primaryValue, volumePrimaryValue, maxVolumeCurrency, maxVolumeRate, sparkline}`. Item keys are `{id, name, image, category, detailsId}` (`DivinationCard` items have no `image`). **Names are unique across all exchange types.**
 - `GET /poe1/api/economy/stash/current/item/overview?league={name}&type={type}` (verified)
   - Shape: `{lines:[…]}`. `UniqueAccessory` had 363 lines on 2026-11-19; `divineValue` was **missing** on 110 of them (only `chaosValue` is always there). Line fields include `id, name, baseType, itemClass, icon, chaosValue, divineValue, exaltedValue, listingCount, count, detailsId, sparkLine, implicitModifiers, explicitModifiers`. Some types add more: `links` (weapons), `variant`, `mutatedModifiers`, `tradeInfo`, `gemLevel` and `corrupted` (gems).
   - **Working types (verified, non-empty):** `UniqueWeapon`, `UniqueArmour`, `UniqueAccessory`, `UniqueFlask`, `UniqueJewel`, `UniqueMap`, `SkillGem` (5,689 lines), `Map`, `BaseType` (12,377 lines, large), `ClusterJewel`.
   - **Not here (verified):** `DivinationCard` returns 404, and `Fragment` returns 200 with empty `lines` (`no-cache`). Both now live on the exchange endpoint. An unknown type returns 404.
   - Other types (UniqueRelic, Beast, Invitation, Memory, …) are unverified.
+  - **2026-11-23 (verified, Covens, one request per type).** Line counts and raw/gzip sizes:
+    - Uniques: `UniqueWeapon` 649 (0.8 MB / 145 KB), `UniqueArmour` 956 (1.1 MB / 219 KB), `UniqueAccessory` 370, `UniqueFlask` 39, `UniqueJewel` 169, `UniqueMap` 26, `UniqueRelic` 12, `UniqueTincture` 5.
+    - Gems, jewels, maps: `SkillGem` 7,360 (4.0 MB / 537 KB), `ClusterJewel` 591, `Map` 35, `BlightedMap` 16, `BlightRavagedMap` 1.
+    - `BaseType` 18,650 (8.7 MB / 986 KB).
+    - Others: `Invitation` 4, `Beast` 51, `Wombgift` 15. Beast and Wombgift aren't tracked: ADR-004 has no row for them.
+    - Empty with `no-cache` (unknown or no data): `Memory`, `Vial`, `Incubator`, `Coffin`. `Scarab` returns 404.
+  - **Fields that identify a line (verified 2026-11-23):**
+    - Every line has `id, name, icon, itemClass, sparkLine, chaosValue, exaltedValue, count, detailsId, listingCount`. `divineValue` is missing on a few lines. `count` equalled `listingCount` on the lines checked.
+    - `itemClass` is a **number** that behaves like PoE's frameType, not the clipboard's item class: 3 for uniques (9 and 10 seen on a few relic/foil lines), 4 for gems, and 0/1/2 by rarity for maps and bases. `itemType` holds the item category (`"Belt"`, `"Claw"`, `"Body Armour"`, `"Cluster Jewel"`).
+    - **Uniques:**
+      - Several lines can share a name: they differ by `variant` (`"5 Flasks"`, `"Gem Level, Blue Requirements"`) and by `links` (5 or 6 for weapons and armour; absent = 0-4 links, `detailsId` ends `-6l`).
+      - **Mutated uniques** have names prefixed `"Foulborn "` plus `mutatedModifiers` (308 of 956 armour lines).
+      - Unique maps carry `baseType: "Map (Tier N)"`.
+    - **Skill gems:**
+      - `gemLevel` is always present. `gemQuality` is absent when 0. `corrupted` is present only when `true`.
+      - `variant` is `"L"`, `"L/Q"` or `"L/Qc"` (e.g. `"21/23c"`).
+      - `metadata.gemKind` is `transfigured` / `exceptional` / `trarthus` (absent for normal gems).
+      - Vaal transfigured gems are named `"Vaal Ice Shot (Ice Shot of Penetration)"` with `baseType: "Vaal Ice Shot"`.
+      - `tradeFilter` (a ready-made trade query) is on 2,073 lines.
+      - There is **no `mapTier`** field anywhere.
+    - **Maps:**
+      - Normal maps are generic `"Map (Tier N)"` lines with `variant: "Gen-24"` (atlas generation). Conqueror and guardian maps are separate names. Vaal Temple maps have `variant: "Atlas"` and no tier.
+      - `BlightedMap` lines are `"Blighted Map (Tier N)"`. The tier is parsed from `"(Tier N)"` in `name` or `baseType`.
+    - **Cluster jewels:**
+      - `name` is the enchant text (`"Minions deal 10% increased Damage"`). `baseType` is the size (`"Large Cluster Jewel"`). `variant` is `"N passives"`.
+      - `levelRequired` is the **item level** bucket (50/68/75/84).
+    - **Bases:**
+      - `name` is the base, and there is no `baseType`.
+      - `levelRequired` is the **item level** bucket: 82, 83, 84, 85 or 86 (86+).
+      - `variant` holds the **influences** (`"Shaper"`, `"Shaper/Hunter"`, …, up to all six), and is absent when there are none. Each base × ilvl × influence combination is its own line.
 - **Headers (verified):** successful overviews send `cache-control: public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400` and a weak `etag`.
   - poe.ninja is behind Cloudflare and sends an **`Age`** header (e.g. 253, 789, 1331 s on 2026-11-19), so the remaining freshness is `max-age - Age`, not `max-age`.
   - Exception: `Essence` (exchange) sent `cache-control: no-cache` on two requests, even though the data looked complete.
   - 404s are also sent `no-cache`.
   - Conditional requests (`If-None-Match`) are unverified.
+- **Price confidence (B4, 2026-11-23; provisional, PC-9):** a matched stash line's `listingCount` gives the `price.result` confidence: **fewer than 5 → low, 5–19 → medium, 20 or more → high**. Exchange rows have no listing count, so their traded volume in units (`volumePrimaryValue / primaryValue`) uses the same thresholds (medium when neither is known). A match that isn't exact (gem level not listed, several variants left) is always low. Low confidence offers "check live listings" when the trade API is enabled. Trade API estimates: 8 or more converted listings (of at most 10 fetched) → high, 4–7 → medium, fewer → low. A **floor** price (`match: "floor"`, from the core or relaxed search after a strict search with fewer than 2 listings; 2026-11-24/25) is always **low**, whatever its listing count. Code: `Quicksilver.Pricing.Ninja` / `Quicksilver.Pricing.Estimate`.
 
 ### Official trade API (`https://www.pathofexile.com`)
 - `POST /api/trade/search/{league}` (verified, no auth)
   - Example body: `{"query":{"status":{"option":"online"},"name":"Tabula Rasa","type":"Simple Robe"},"sort":{"price":"asc"}}`.
-  - Response: `{id, complexity, result:[listing ids], total}`. `complexity` was not in earlier notes; it was `4` live.
-  - Policy: `trade-search-request-limit`.
+  - Response: `{id, complexity, result:[listing ids], total}`. `complexity` was not in earlier notes; it was `4` live (`6` on 2026-11-23 for a rare Two-Stone Ring search).
+  - **2026-11-23 (verified):** `result` held 100 ids while `total` was 10000. Treat `result` as capped at 100, and probably `total` at 10,000 (unverified). The search `id` was a **136-character** URL-safe string; don't assume a short id.
+  - Anonymous responses set a `POESESSID` cookie (verified 2026-11-23). We don't store or send cookies.
+  - Policy: `trade-search-request-limit`. Tiers were unchanged on 2026-11-23 (`5:10:60,15:60:300,30:300:1800,600:21600:3600`).
 - `GET /api/trade/fetch/{ids}?query={searchId}` (verified with 10 ids)
   - Response: `{result:[{id, listing, item}]}`.
   - `listing` has `price {type, amount, currency}` (e.g. `~b/o`, 3, `chaos`), `account`, `stash`, `whisper`, `indexed`, `method`, `in_demand`.
   - `item` has `name, typeLine, baseType, ilvl, rarity, sockets, league, extended, …`.
   - Policy: `trade-fetch-request-limit`, separate from search.
-  - The 10-id maximum per fetch is unverified; we didn't test 11.
+  - The 10-id maximum per fetch is unverified; we didn't test 11. The client never sends more than 10.
+  - **2026-11-23 (verified):**
+    - `listing.account` is `{name, online{league, status}, lastCharacterName, language, realm}`.
+    - `whisper` contains the seller's character name.
+    - `item` keys: `baseType, explicitMods, extended, frameType, frameTypeId, h, icon, id, identified, ilvl, implicitMods, league, name, note, rarity ("Rare"), requirements, typeLine, verified, w`.
+    - **`corrupted` is absent (not `false`) on uncorrupted items.**
+    - `price.type` was `~price` or `~b/o`.
 - `whisper` is ready-made chat text. Sending it is a game action: at most one per keypress (COMPLIANCE.md).
 
 ### Official trade static data (`https://www.pathofexile.com/api/trade/data/…`)
-- All three answered with `cache-control: public, max-age=300` and a `last-modified` header (verified). `If-Modified-Since` support is unverified.
+- All three answered with `cache-control: public, max-age=300` and a `last-modified` header (verified). On 2026-11-23 they also carried a Cloudflare `Age` header (147–271 s) and `expires`. `If-Modified-Since` support is unverified.
+- Sizes on 2026-11-23, uncompressed: `stats` 2.1 MB, `items` 355 KB, `static` 167 KB.
 - `GET /stats` (verified)
   - `result` is a list of groups `{id, label, entries}`: Pseudo, Explicit, Implicit, Imbued, Fractured, Enchant, Scourge, Crafted, Mercenary, Veiled, Delve, Ultimatum, Sanctum, Crucible.
-  - 18,636 entries live (vs 18,635 in earlier notes; the count drifts).
+  - 18,636 entries live (vs 18,635 in earlier notes; the count drifts). 18,671 on 2026-11-23.
+  - Some entries carry `option: {options: [{id, text}]}`, e.g. `pseudo.pseudo_searing_implicit_tier` (verified 2026-11-23).
   - Example entry: `{"id":"pseudo.pseudo_total_cold_resistance","text":"+#% total to Cold Resistance","type":"pseudo"}`.
 - `GET /items` (verified)
   - `result` has 23 groups `{id, label, entries}` (accessory, armour, card, currency, gem, map, weapon, …), 6,237 entries in total.
-  - Each entry is `{type}` for a base, or `{type, text, name, flags:{unique:true}}` for a unique.
+  - Each entry is `{type}` for a base, or `{type, text, name, flags:{unique:true}}` for a unique. Some entries also have `disc` (verified 2026-11-23; 6,255 entries).
 - `GET /static` (verified)
   - `result` has 21 groups (Currency, Fragments, Essences, Cards, Oils, Catalysts, Delve, …).
   - Each entry is `{id, text, image}`, e.g. `{"id":"alt","text":"Orb of Alteration"}`. These ids are the currency codes used in searches.
+  - Some entries also have `subtext`, `description` or `pseudo` (verified 2026-11-23).
+  - Groups on 2026-11-23: Currency, Fragments, EnshroudingCrystals, Keepers, Runegrafts, Ancestor, Sanctum, Heist, Expedition, DeliriumOrbs, Catalysts, Oils, Delve, Essences, Beasts, Cards, MapKey, MapsSpecial, MapsUnique, Legacy, Misc.
 
 ### League list
 - `GET https://www.pathofexile.com/api/trade/data/leagues` (verified, **preferred**)
@@ -131,16 +230,32 @@ Every cache has an explicit TTL (NFR-API-3). "Header" means the response's `Cach
 | Cache | Key | TTL | Notes |
 |---|---|---|---|
 | poe.ninja exchange overview | league + type | Header `max-age` minus `Age` (1800 s seen, minus CDN age). **Fallback 30 min** if the header is missing, `no-cache` or 0. Never below 60 s. | On fetch error, serve stale data for up to `stale-if-error` (86,400 s seen; fallback 24 h) and mark it stale in the UI. Retries back off 60 s, doubling, max 30 min. In memory. |
-| poe.ninja stash item overview | league + type | Same as the exchange overview. | Same as the exchange overview. |
+| poe.ninja stash item overview | league + type | Same as the exchange overview. | Same as the exchange overview. `BaseType` is **on demand**: fetched on first use, kept fresh while used, not refreshed after 2 h without use and dropped once expired. |
 | poe.ninja index-state | none | 1 h (header said 300 s) | Consulted before fetching a league's overviews; leagues it doesn't list (e.g. Ruthless) are never requested. In memory. |
 | Trade league list | none | 1 h (header said 120 s); refresh at startup | Leagues change only at launch or end. On fetch error the last list is served for the rest of the run; retries back off 60 s, doubling, max 1 h. In memory (not on disk yet, so an offline start has no list and falls back to `Standard` or the saved league). |
 | Legacy league list | none | 1 h | Fallback only. |
-| Trade static data (stats, items, static) | endpoint | 24 h; refresh at startup and on league change | Keep the last good copy on disk. |
-| Trade search result | league + normalized query JSON | 5 min | Fetched listings are cached with it. |
-| Trade fetch (listings) | listing id | 5 min | Same lifetime as the search that produced it. |
+| Trade static data (stats, items, static) | endpoint (the data isn't per league) | The larger of the header's `max-age` minus `Age` (300 s seen) and **24 h**. | Fetched **lazily, the first time pricing needs it**, never at startup (ADR-004: no prefetching). Only one request per endpoint is in flight; concurrent callers share it. When the copy has expired, the old one is served at once while a single refresh runs. After a failed fetch the stale copy is served, and there is no new attempt for 60 s. In memory only for now: the "last good copy on disk" from the earlier plan isn't built, so each run fetches once. |
+| Trade search result | league + search body (as a term) | 5 min | Fetched listings are cached alongside it. In memory. |
+| Trade fetch (listings) | listing id | 5 min | Same lifetime as the search that produced it. Only the normalised listing is cached; seller data never is. In memory. |
 | poewiki Cargo | query | 7 days (provisional; source not checked) | Optional. |
 | Client.txt | n/a | Not cached; tailed live | Local file. |
 
 ## Behaviour changes log
 - **2026-11-15:** poe.ninja moved its PoE 1 API from `/api/data/*` (now 404) to `/poe1/api/data/index-state`, `/poe1/api/economy/exchange/current/overview` and `/poe1/api/economy/stash/current/item/overview`. Divination cards and fragments moved from the item overview to the exchange endpoint.
+- **2026-11-23 (poe.ninja, one request per type, project User-Agent):**
+  - Exchange `Scarab` is recognised but empty in Covens and Standard, so scarabs have no poe.ninja price right now. The 2026-11-15 note had guessed the type name was wrong.
+  - New working exchange types: `Resonator`, `DeliriumOrb`, `Omen`, `Tattoo`, `Artifact`, `Runegraft`, `AllflameEmber`.
+  - `Currency` now includes catalysts and the `Keepers` Foulborn currency.
+  - New working stash types: `UniqueRelic`, `UniqueTincture`, `BlightedMap`, `BlightRavagedMap`, `Invitation`, `Beast`, `Wombgift`.
+  - `SkillGem` grew from 5,689 to 7,360 lines, and `BaseType` from 12,377 to 18,650 lines. `BaseType` lines have no `baseType` field; `levelRequired` is the ilvl bucket and `variant` the influences.
+  - Recorded fixtures: one per tracked type, `ninja_{exchange,stash}_<type>_covens` (trimmed to 1-4 real lines).
+- **2026-11-23 (I3, one search + one fetch + the three static endpoints, project User-Agent):**
+  - The trade search `id` is now a 136-character string; earlier ids were short.
+  - Search `result` is capped at 100 ids; `total` was 10000.
+  - Fetched items omit `corrupted` when it is false, and have a new `frameTypeId` field.
+  - The trade static endpoints now send `Age`.
+  - Items entries have `disc`; static entries can have `subtext`, `description` or `pseudo`.
+  - Anonymous trade responses set a `POESESSID` cookie.
+  - Rate-limit tiers were unchanged.
+  - Recorded fixtures: `trade_search_covens`, `trade_fetch_covens` (seller names replaced), and `trade_data_{stats,items,static}` (trimmed).
 - **2026-11-19:** poe.ninja `index-state` no longer has a `snapshotVersions` key. Live responses from poe.ninja and the trade league list carry a Cloudflare `Age` header (the trade league list once with `Age` > `max-age`). Neither host sends rate-limit headers on the endpoints used by I1/I2. The exchange overview has a `divine` line. Recorded fixtures: `backend/test/fixtures/integrations/`.

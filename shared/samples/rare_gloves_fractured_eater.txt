@@ -1,0 +1,36 @@
+Item Class: Gloves
+Rarity: Rare
+Onslaught Touch
+Leviathan Gauntlets
+--------
+Quality: +20% (augmented)
+Armour: 1110 (augmented)
+--------
+Requirements:
+Level: 84
+Str: 144
+--------
+Sockets: W-W-W-R
+--------
+Item Level: 86
+--------
+{ Eater of Worlds Implicit Modifier (Greater) — Attack }
+Attacks have 20% chance to Maim on Hit
+(Maimed enemies have 30% reduced Movement Speed)
+--------
+{ Prefix Modifier "Athlete's" (Tier: 1) — Life }
++123(115-129) to maximum Life
+{ Prefix Modifier "Girded" (Tier: 2) — Defences, Armour }
+88(80-91)% increased Armour
+{ Prefix Modifier "Mammoth's" (Tier: 1) — Defences, Armour }
+41(39-42)% increased Armour
+17(16-17)% increased Stun and Block Recovery
+{ Fractured Suffix Modifier "of Bameth" (Tier: 1) — Chaos, Resistance }
++33(31-35)% to Chaos Resistance
+{ Suffix Modifier "of the Blur" (Tier: 1) — Attribute }
++58(56-60) to Dexterity
+{ Master Crafted Suffix Modifier "of Craft" (Rank: 3) — Elemental, Cold, Resistance }
++34(29-35)% to Cold Resistance
+Eater of Worlds Item
+--------
+Fractured Item

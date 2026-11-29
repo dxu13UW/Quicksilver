@@ -53,3 +53,6 @@ desktop.ini
 # --- Release artifacts ---
 /dist/
 /release/
+
+# --- Local screenshots (may show account/character names; never committed) ---
+/shared/samples/screenshots/

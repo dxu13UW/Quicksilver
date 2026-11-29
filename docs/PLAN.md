@@ -33,13 +33,17 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - ☑ Log entries and portfolio update (card drafted 2026-11-21; owner submits link)
 
 ## Week 3 (Nov 23–29): Item price check (Thanksgiving week, so plan light)
-- ☐ **F3** Overlay window: transparent, always-on-top, click-through except on its own panel
-- ☐ **F4** Global hotkey that copies the hovered item and sends the text to the backend
-- ☐ **B3** Item text parser (rarity, base, mods, links, sockets, corruption) tested against `shared/samples/`
-- ☐ **B4** Pricing per ADR-004: poe.ninja for everything it covers; trade API (on demand) for rares; `trade_api_enabled` kill switch with an "Open on trade site" fallback
-- ☐ **I3** Trade API client that obeys rate-limit headers dynamically
-- ☐ **F5** Price result panel in overlay; history list in command center
-- ☐ **Q2** QA: parser fixtures, rate-limit behaviour, compliance review of hotkey flow
+- ☑ **F3** Overlay window: transparent, always-on-top, click-through except on its own panel (built and tested; in-game check passed 2026-11-29)
+- ☑ **F4** Global hotkey that copies the hovered item and sends the text to the backend (built and tested; in-game check passed 2026-11-29)
+- ☑ **B3** Item text parser (rarity, base, mods, links, sockets, corruption) tested against `shared/samples/`
+- ☑ **B4** Pricing per ADR-004: poe.ninja for everything it covers; trade API (on demand) for rares; `trade_api_enabled` kill switch with an "Open on trade site" fallback
+- ☑ **I3** Trade API client that obeys rate-limit headers dynamically
+- ☑ **F5** Price result panel in overlay; history list in command center (built and tested; in-game check passed 2026-11-29)
+- ☑ **F9** Chat command shortcuts (added 2026-11-23 at the owner's request): a "Shortcuts" tab in the command center binds keys to one chat message or command each (default F5 → `/hideout`), active only while the game is in front (REQUIREMENTS CMD-1…4) (built and tested; in-game check passed 2026-11-29)
+- ☑ **F10** Game client status (added 2026-11-24 at the owner's request): the command center shows whether Path of Exile is not running, running in the background (hotkeys off), or in front (hotkeys on) (REQUIREMENTS GS-1) (in-game check passed 2026-11-29)
+- ☑ **Extra: strong base flag** (added 2026-11-26 at the owner's request): the price panel adds "Strong base type!" for listed crafting bases at a high enough item level (REQUIREMENTS PC-10) (in-game check passed 2026-11-29). The list's "special override" rules (over-quality, ilvl donors, fractured, influenced, clusters) are not included yet.
+- ☑ **Q2** QA: parser fixtures, rate-limit behaviour, compliance review of hotkey flow and of the shortcut keys
+- ☐ **Owner:** email GGG for an OAuth client for stash access (checklist: `docs/OAUTH_APPLICATION.md`). Approval takes time, so it is sent now for S2 later.
 
 ## Week 4 (Nov 30–Dec 6): Stash trade overlay + ship v0.1
 - ☐ **B5** Client.txt tailer; parse incoming trade whispers (item, price, stash tab, position)
@@ -52,6 +56,11 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - ☐ Publish **v0.1** on GitHub Releases with the installer attached
 - ☐ **Q3** QA: install on a clean machine or VM; end-to-end smoke test
 - ☐ Demo script and recording for show and tell
+- ☐ **S3** (moved from stretch 2026-11-25 at the owner's request; **only after v0.1 is published**) "Completed Trades" tab plus the record key, as one item (see S3 under Stretch for the full design):
+  - **Record key:** one capture of the PoE window, held in memory and discarded after reading. Crop Faustus's panel, then each gold "ORDER COMPLETED" card. Read the numbers with Windows OCR (amounts, ratio asked, ratio filled at, badges). Calibrated first for the owner's 2560×1440.
+  - **Currency icons:** match each card's icon against a local icon library. The backend downloads the exchange items' icons from the `image` paths in poe.ninja's exchange data (web.poecdn.com), through the rate limiter, and caches them in `%LOCALAPPDATA%\Quicksilver` once per league. GGG artwork, so never committed or bundled. A close call asks the owner once and remembers the answer.
+  - **The tab:** per league, filterable by character; the owner can correct an entry before it is saved.
+  - **Before code:** a COMPLIANCE.md entry (one screen read per key press; no input, no timer). Also helpful: the owner's two Faustus tests (hover tooltip, Ctrl+C on a card), and what the badges mean.
 
 ## Dec 7–13: Show, then finish
 - ☐ Show and tell (Dec 7)
@@ -60,6 +69,39 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - ☐ Final portfolio card: title, link, reflection
 
 ## Stretch (only if ahead)
-- Official OAuth app for stash access → stash valuation and currency-earned tracking
+- **Strong base rules** (section 4 of the owner's `shared/samples/price_overwrite.txt`, deferred 2026-11-29): flag over-quality (24–30%) top bases, ilvl 86+ armour donors for the Recombinator, T1 fractured mods, influenced or synthesised ilvl 84+ bases, and cluster jewels, alongside the PC-10 base list.
+- **Build-specific stat priorities** for the core price search (PC-4): the per-slot order lives in `backend/priv/pricing/core_priorities.json` ("default" profile). Later, let the owner pick or edit a profile per build in the command center.
+Added 2026-11-24 at the owner's request: a stash-value tracker like the one the owner uses on Wealthy Exile ("how much did I make over x maps").
+- **S1** Profit per map, no stash access (needs B5 and the B7 map count):
+  - The owner presses "Start" and "Stop" in the command center and types in the stash totals from Wealthy Exile (or another tracker).
+  - Quicksilver shows the maps run and the time in between (from Client.txt), and chaos per map and per hour.
+  - No new data source, no OAuth.
+- **S2** Stash snapshots, only if GGG approves an OAuth client (`docs/OAUTH_APPLICATION.md`):
+  - The user signs in once through GGG's page and ticks the stash tabs that count.
+  - **Snapshot** (a button, never a timer) fetches those tabs, prices them with the poe.ninja data, and saves the total locally.
+  - A history shows the change between any two snapshots. It replaces S1's typed totals.
+- **S3** Currency Exchange log (added 2026-11-24 at the owner's request; Client.txt has no exchange amounts, only Faustus's voice lines):
+  - With Faustus's exchange window open, the owner presses a record key (e.g. Ctrl+Shift+E). Quicksilver takes **one** capture of the PoE window and reads it with the Windows built-in text reader (OCR).
+  - **Only completed orders count:** cards with the gold frame and the text "ORDER COMPLETED". Grey "ORDER LISTED" cards are ignored.
+  - **For each completed card it records:**
+    - the time;
+    - the amounts (e.g. 352 ⇄ 2);
+    - the **ratio asked** (e.g. 176 : 1) and the **ratio it filled at** (e.g. 179 : 1);
+    - the two badge quantities (e.g. 179 and 1), as collected or returned;
+    - the two currencies.
+  - A card recorded earlier isn't stored twice.
+  - **The card shows icons, not item names.** Before building, test whether hovering a card shows a tooltip and whether Ctrl+C on a card copies text. If neither does, the owner picks the two currencies from a short list, or the icons are matched against known currency icons.
+  - The window holds 10 orders and a collected order disappears, so the key is pressed **before** collecting.
+  - It shows what it read, for the owner to correct before saving; it's stored locally.
+  - **Where it lives:** a command center tab named **"Completed Trades"**: the recorded exchanges, newest first, with time, gave → got, ratio asked, ratio filled at, and the collected quantities.
+  - **Per league:** each record is tagged with the league selected in Quicksilver. A new league starts an empty log. Earlier leagues' logs are kept read-only and can be picked from a league filter, never deleted automatically.
+  - **Per character:** each record is tagged with the active character, and the tab filters by character ("All characters" by default).
+    - Client.txt names the character only on level-up lines (`: <name> (<class>) is now level N`), which are rare at high level. So the tab has a character picker that remembers the choice, and a new level-up line for another character switches it automatically.
+    - Exchange orders may belong to the account rather than a character: the tag means "who was playing when it was recorded".
+  - **Compliance:**
+    - one screen read per manual key press, and the owner knows what is read (GGG overlay rules);
+    - no input to the game, no timer, and nothing reacts to what is on screen;
+    - add a COMPLIANCE.md entry before building.
+  - Sample screenshots: `shared/samples/screenshots/` (git-ignored: they can show account names).
 - More data sources (see DATA_SOURCES.md)
 - Settings UI for hotkeys and overlay position

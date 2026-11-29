@@ -7,7 +7,9 @@ Every test case names the REQUIREMENTS.md ID(s) it verifies. PROTOCOL.md v1 is t
 
 **In scope (Week 2):** the PROTOCOL v1 sections marked final (Launch and lifetime, Envelope, Connection, Dashboard), the Week 2 features B1, B2, I1, I2, F1 and (pending) F2, and the compliance and rate-limit rules that apply to them.
 
-**Out of scope until their week:** Price check, Trade overlay and Session messages (drafts in PROTOCOL.md), the item parser and the `shared/samples/` fixtures (B3, PC-2; the folder is still empty), the trade search/fetch client (I3), hotkeys and game input (F4, F6).
+**In scope (Week 3, added 2026-11-23 from the Q2 review):** PROTOCOL "Price check" (final), the item parser and `shared/samples/` (B3), pricing (B4), the trade client and poe.ninja coverage (I3), the overlay, hotkey and price panel (F3–F5), and chat shortcuts (F9). See §2.12, §2.13 and the updated §3.
+
+**Out of scope until their week:** Trade overlay and Session messages (drafts in PROTOCOL.md), the trade overlay (F6).
 
 **Test levels**
 
@@ -47,6 +49,22 @@ Every test case names the REQUIREMENTS.md ID(s) it verifies. PROTOCOL.md v1 is t
 | `loc` | `frontend/tests/tst_backend_locator.cpp` |
 | `job` | `frontend/tests/tst_process_job.cpp` |
 | `xp` | `frontend/tests/tst_backend_e2e.cpp` |
+| `price` | `backend/test/quicksilver/gateway/price_test.exs` |
+| `trade` | `backend/test/quicksilver/integrations/trade_test.exs` |
+| `pr` | `backend/test/quicksilver/pricing/pricing_test.exs` |
+| `pstk` | `backend/test/quicksilver/pricing/pricing_stack_test.exs` |
+| `route` | `backend/test/quicksilver/pricing/route_test.exs` |
+| `tq` | `backend/test/quicksilver/pricing/trade_query_test.exs` |
+| `pnin` | `backend/test/quicksilver/pricing/ninja_test.exs` |
+| `items` | `backend/test/quicksilver/items/parser_test.exs` |
+| `smp` | `backend/test/quicksilver/items/samples_test.exs` |
+| `fuzz` | `backend/test/quicksilver/items/fuzz_test.exs` |
+| `tcap` | `frontend/tests/tst_capture.cpp` |
+| `tchat` | `frontend/tests/tst_chat_shortcuts.cpp` |
+| `tpchk` | `frontend/tests/tst_price_check.cpp` |
+| `tpres` | `frontend/tests/tst_price_result.cpp` |
+| `tovl` | `frontend/tests/tst_overlay.cpp` |
+| `tovn` | `frontend/tests/tst_overlay_native.cpp` (label `native`) |
 
 **Status values:** `covered` (file key + exact test name), `PARTIAL` (the missing part is stated), `GAP` (no automated test), `pending F2`, `N/A wk N` (feature not built yet), `review` (checked by QA code review only).
 
@@ -234,14 +252,52 @@ Every test case names the REQUIREMENTS.md ID(s) it verifies. PROTOCOL.md v1 is t
 | TP-CON-005 | CON-4 | Client: refused connect → `closed` | FE | covered: `client` `connectRefused_emitsClosed` |
 | TP-CON-006 | CON-4 | Retry policy: reconnect 0.5/1/2/4/5 s then restart; restart 1/2/4/8/15 s, give up after 5; no retry on `protocol_mismatch`, `unauthorized`, `bad_request`, READY timeout | FE | GAP: no `BackendConnection` unit test with a fake process; only the happy restart path in `xp` |
 
+### 2.12 Price check (Week 3, from the Q2 review 2026-11-23)
+| Case | Req | What's checked | Level | Status |
+|---|---|---|---|---|
+| TP-PRC-001 | PC-7 | Not an item → `price.result` `not_an_item`, league null, not `bad_request`; >16 KiB → `not_an_item` | BE | PARTIAL: `price` "PC-7…", `items` "text over 16 KiB"; gap: >16 KiB over the socket, and the client-side cap (Q2 m6) |
+| TP-PRC-002 | — | `bad_request`: `text` missing or not a string, unknown `mode`, cancel without `request_id` | BE | covered: `price` |
+| TP-PRC-003 | PC-3 | poe.ninja item → one result, no pending, zero trade requests | BE | covered: `price`, `pr`, `pstk` |
+| TP-PRC-004 | PC-6 | pending… then exactly one final; id echoed; ≤1 pending/s; held pending dropped at the final | BE | covered: `price` |
+| TP-PRC-005 | — | Out-of-order replies (a trade check doesn't hold up a poe.ninja one) | BE | covered: `price` |
+| TP-PRC-006 | PC-6 | Cancel before trade / queued / after fetch / unknown id | BE, FE | covered: `price`, `trade` "cancel…", `tpchk` |
+| TP-PRC-007 | NFR-API-4 | Closing the connection kills its checks; no requests afterwards | BE | covered: `price` |
+| TP-PRC-008 | PC-4 | 1 search + 1 fetch of ≤10; low/median/high; listing count; `trade_url` host | BE | covered: `pr`, `pstk`, `trade` |
+| TP-PRC-009 | PC-8 | Kill switch off → `trade_link`, zero trade requests of any kind | BE | covered: `pr`, `pstk`, `trade` |
+| TP-PRC-010 | PC-9 | Low confidence → `can_check_live`; no trade until clicked; one `mode:"trade"` per click | BE, FE | covered: `pr`, `tpchk` `checkLive_onlyWhenOffered…`, `tovl` |
+| TP-PRC-011 | PC-5 | Per-unit price, `stack_total`, divine from the league rate | BE, FE | covered: `pr` "stack…", `tpres` |
+| TP-PRC-012 | PC-9 | Confidence thresholds (poe.ninja and trade) as in DATA_SOURCES | BE | covered: `pnin`, `tq` "spread, value, trade confidence" |
+| TP-PRC-013 | PC-3, PC-4 | ADR-004 routing table; every kind has a poe.ninja type | BE | covered: `route` |
+| TP-PRC-014 | PC-4, COMPLIANCE (avoid 4xx) | Transfigured gem and Foulborn unique queries are valid | BE | covered: `tq` (discriminator for transfigured gems, plain name for Foulborn; verified against the full live `/items` list); M-PC-9 |
+| TP-PRC-015 | PC-4 | A real rare (`rare_belt`) query returns listings: pseudo stats, no filler mods | BE, M | covered: `tq` belt query on a fixture from the full live `/stats`; live check 2026-11-23: 75 listings, 1/3/5 c; M-PC-8 |
+| TP-PAR-001 | PC-2 | 100% of `shared/samples` parse to expectations; every sample has one | BE | covered: `smp` (8/8, and fails when a sample has no expectation) |
+| TP-PAR-002 | PC-2 | Sockets/links, corruption, influences, fractured, crafted, implicit | BE | PARTIAL: synthetic fixtures only (Q2 m8: needs real samples) |
+| TP-PAR-003 | PC-7 | Never raises: fuzz, invalid UTF-8, non-binary, CRLF/CR/BOM | BE | covered: `fuzz`, `items` |
+| TP-FPC-001 | PC-1 | One press → one Ctrl+C, read once; busy/repeat/background ignored; timeout never resends | FE | covered: `tcap` |
+| TP-FPC-002 | PC-1 | Hotkey rules (no Ctrl+C, no Win, letters need Ctrl/Alt); `client.ini` default Ctrl+D | FE | covered: `tcap` |
+| TP-FPC-003 | PC-6, NFR-API-4 | One request per capture; new check or dismiss cancels; late messages ignored; no retry; not connected → nothing queued | FE | covered: `tpchk` |
+| TP-FPC-004 | PC-5, PC-8 | Payload parsing; unknown status → Unsupported; `safeTradeUrl` host/path filter | FE | covered: `tpres` |
+| TP-FPC-005 | PC-5, NFR-UX-1 | Panel placement, Esc, click outside, browser only on click; never takes focus | FE, M | covered: `tovl`; focus: `tovn` (native; not run in Q2) + M-PC-3 |
+| TP-FPC-006 | F5 | History newest first, capped at 500, fed by results only | FE | covered: `tpres`, `tovl` |
+
+### 2.13 Chat command shortcuts (F9)
+| Case | Req | What's checked | Level | Status |
+|---|---|---|---|---|
+| TP-CMD-001 | CMD-1 | Add/edit/remove saved to `client.ini`, round trip, default F5 → `/hideout` | FE | covered: `tchat` |
+| TP-CMD-002 | CMD-2 | One message per press; held modifiers released, never pressed; repeat ignored | FE, R | covered: `tchat`; R PASS 2026-11-23 |
+| TP-CMD-003 | CMD-3 | Keys active only while PoE is in front | R, M | R PASS 2026-11-23; M-CMD-1 |
+| TP-CMD-004 | CMD-4 | One line, ≤200 characters, no control characters, no duplicate key, no clash with the price hotkey, ≤50 shortcuts | FE | covered: `tchat` |
+
 ## 3. Compliance and rate-limit cases
 
 | Case | Req | What's checked | Level | Status |
 |---|---|---|---|---|
 | TP-CMP-001 | NFR-API-2 | No external HTTP outside `backend/lib/quicksilver/integrations/http*`: only `MintAdapter` calls `Mint.HTTP`; only `Leagues` and `PoeNinja` call `HTTP.get_json/2` | R | review (2026-11-21: PASS). No automated guard |
 | TP-CMP-002 | NFR-API-2, NFR-PRV-1 | Frontend makes no external calls: no `QNetworkAccessManager`, no `QTcpSocket`/`QSslSocket`, no non-loopback URL in `frontend/src` | R | review (2026-11-21: PASS). No automated guard |
-| TP-CMP-003 | NFR-CMP-1 | No game-memory reads, injection, hooks, packet inspection or input APIs (`ReadProcessMemory`, `SetWindowsHookEx`, `SendInput`, `keybd_event`); `OpenProcess` only on our own backend child | R | review (2026-11-21: PASS; `frontend/src/platform/process_job_win.cpp:103`) |
-| TP-CMP-004 | NFR-CMP-1, PC-1, TR-5 | At most one game action per keypress or click; no timer- or log-triggered input | R, M | N/A wk 3-4 (F4, F6): no input code yet |
+| TP-CMP-003 | NFR-CMP-1 | No memory reads, injection, DirectX hooks or packet inspection. `SendInput` only in `game_input_win.cpp`. `SetWinEventHook` is foreground-only and out of context. `OpenProcess(QUERY_LIMITED)` only reads the PoE image name (and our own backend child) | R | review (2026-11-23 Q2: PASS) |
+| TP-CMP-004 | NFR-CMP-1, PC-1, CMD-2, TR-5 | At most one game action per keypress or click; nothing on timers or log lines; no cycling | R, M | R PASS 2026-11-23 (F4, F9); M-PC-1, M-CMD-1; TR-5 in week 4 |
+| TP-CMP-008 | NFR-CMP-1 | Exactly two send call sites (`capture_controller.cpp`, `chat_shortcuts.cpp`), each one `SendInput` batch, each re-checks the foreground window | R | review (2026-11-23 Q2: PASS) |
+| TP-CMP-009 | NFR-CMP-1 | Clipboard read once, only after the sequence changes after our Ctrl+C | FE, R | covered: `tcap` `onePress…`, `clipboardChange_withoutCapture_isNotRead` |
 | TP-CMP-005 | NFR-CMP-1 | GGG notice in the README and the About screen (installer: F7) | R, M | review: `README.md:34`, `frontend/src/ui/command_center_window.cpp:185`; M-13. Installer N/A wk 4 |
 | TP-CMP-006 | NFR-CMP-2 | No PoE Overlay code, layout, icons or wording | R | review before release |
 | TP-CMP-007 | NFR-PRV-1 | Only documented hosts (`www.pathofexile.com`, `poe.ninja`); no telemetry | R, M | review of `Quicksilver.Integrations.Urls` (PASS); network capture during the soak (wk 4) |
@@ -257,10 +313,13 @@ Every test case names the REQUIREMENTS.md ID(s) it verifies. PROTOCOL.md v1 is t
 | TP-API-010 | NFR-API-1 | A slot is released if the caller dies or the adapter raises | BE | covered: `rl` "a caller that dies while holding a slot releases it"; `http` "an adapter that raises releases its rate-limit slot" |
 | TP-API-011 | NFR-MNT-1 | Tests never reach the network: `HTTP.Disabled` is the test-env default, unknown fixture URLs are refused, e2e boots set `QUICKSILVER_OFFLINE=1` | BE, XP, M | covered: `http` "the Disabled adapter refuses, and is the default in the test env", "an unknown URL never reaches the network in tests"; `integ` "the subtree runs under the application, in order, and never fetches in tests"; review of `be-e2e` and `xp` env; M-17 |
 | TP-API-012 | NFR-API-1 (COMPLIANCE: avoid 4xx) | Failed fetches back off instead of hammering | BE | PARTIAL: `leag` "a failed attempt backs off instead of retrying on every call"; no named test for the poe.ninja back-off (60 s doubling to 30 min) |
-| TP-API-013 | NFR-API-4 | No trade search/fetch exists or runs in the background | R | N/A wk 3 (I3). Week 2 review: no trade search/fetch URL in `urls.ex` |
+| TP-API-013 | NFR-API-4 | Trade requests only from `price.request`; none at start, on timers or as retries | R, BE, M | R PASS 2026-11-23; `trade` "requests nothing on its own"; 30-min idle log (M) |
 | TP-API-014 | NFR-API-2 | gzip bodies decoded; `br` never offered | BE | covered: `http` "un-gzips gzip bodies", "sends the project User-Agent, JSON accept and gzip on every request" |
 | TP-API-015 | NFR-API-2 | TLS uses `verify: :verify_peer` with the OS CA store | R | review of `integrations/http/mint_adapter.ex`; no automated test |
 | TP-API-016 | NFR-API-1 | Non-2xx, transport and decode failures become errors | BE | covered: `http` "non-2xx, transport and decode failures are errors with a short description" |
+| TP-API-017 | PC-6, NFR-API-1 | Hammer test: 10 checks with cancels through the real limiter with a learned policy; no tier exceeded; only the last check queued | BE, M | covered: `backend/test/quicksilver/gateway/price_hammer_test.exs`; M-PC-4 |
+| TP-API-018 | NFR-API-1 | 429 locks the policy for Retry-After; `trade_link`; no retry | BE | covered: `trade` "a 429 locks…" |
+| TP-API-019 | PC-6 | A wait over `max_wait_s` is refused without sending → `trade_link` | BE | covered: `trade`, `pr` |
 
 ## 4. Manual checklist
 
@@ -298,6 +357,28 @@ Run on Windows 11 with a fresh `frontend/build.bat` build. Record the date, resu
 | F2-04 | DASH-1 | The rates error push (`topic: "rates"`) clears the table and shows the message; a later `rates.update` replaces it |
 | F2-05 | NFR-REL-3 | `stale: true` shows a stale marker with the data's age |
 | F2-06 | NFR-MNT-2 | F2 code matches replies by id, branches on `code` (never `message`), ignores unknown fields |
+
+**Week 3 manual checks (price check and shortcuts): owner's PC, PoE in Windowed or Windowed Fullscreen**
+
+| ID | Req | Steps | Pass when |
+|---|---|---|---|
+| M-PC-1 | PC-1, COMPLIANCE | Hover an item, press Ctrl+D; then hold Ctrl+D for 3 s | One "sent one Ctrl+C" line in `client.log` per press and the panel opens; holding still gives one line |
+| M-PC-2 | PC-1, CMD-3 | With a browser in front, press Ctrl+D and F5 | Ctrl+D bookmarks, F5 reloads; no capture or shortcut line in `client.log` |
+| M-PC-3 | PC-5, NFR-UX-1 | Open the panel; press Esc; reopen; click outside; move and use skills while it's open | The panel doesn't cover the item; Esc and an outside click close it (the click reaches the game); the game never loses focus |
+| M-PC-4 | PC-6, NFR-API-1 | *online* Press Ctrl+D 10 times in 5 s on rares | The last check shows QUEUED or a price; `backend.log` has no 429 |
+| M-PC-5 | PC-8 | *online* Set `trade_api_enabled` to false, check a rare, click the link | "Open on trade site" is shown; zero trade requests in `backend.log`; the link opens with the query filled in (Q2 m10) |
+| M-PC-6 | PC-9 | *online* Check a low-confidence unique; click "Check live listings" | No trade request until the click, then exactly one |
+| M-PC-7 | NFR-PERF-1 | *online* Time 20 poe.ninja checks from `client.log`, including one base type | 95% are ≤2 s |
+| M-PC-8 | PC-4 | *online* Check `rare_belt` and 3 more real rares (after Q2 M1) | They return listings |
+| M-PC-9 | PC-4 | *online* "Check live listings" on a transfigured gem and on a Foulborn unique (after Q2 M2) | No HTTP 400 in `backend.log` |
+| M-CMD-1 | CMD-2, CMD-3 | In another player's hideout press F5; hold F5; try it with the chat box open | One `/hideout` per press; holding sends one; with chat open, the draft is sent instead (documented) |
+| M-CMD-2 | CMD-2 | Add Ctrl+Alt+H → a command and press it in game | No whisper reply starts and fullscreen doesn't toggle |
+| M-CMD-3 | CMD-1 | Add, edit and remove shortcuts, restart | The list is the same |
+| M-NAT | NFR-UX-1 | With PoE **not** running, run `ctest -L native` | `tst_overlay_native` passes |
+| M-GS-1 | GS-1 | Start PoE, Alt+Tab away, quit PoE | The status line goes green "in front", amber "running in background", grey "not running", each within about 2 s |
+| M-SB-1 | PC-10 | Ctrl+D on an ilvl 86 Leviathan Gauntlets, then on a unique | "Strong base type! Highest pure Armour · ilvl 85+" on the gloves; nothing extra on the unique |
+
+**Manual results, 2026-11-29 (owner, in game, 3.30):** M-PC-1…4, M-PC-6, M-PC-8, M-CMD-1…3, M-GS-1 and M-SB-1 all PASS, plus the flask (item level searched), fragment, rare floor and minimum window size checks. Two bugs found on the way were fixed first (LOG 2026-11-29: flask enchant crash, "Fated" bases). Timings from `client.log`: trade checks 499–1203 ms, the slowest being a 3-search check (strict → core → relaxed); poe.ninja checks 9–22 ms (M-PC-7 partly: fewer than 20 checks in the kept logs). M-PC-5 (the kill switch) was optional and is counted only if the owner ran it; M-NAT and M-PC-9 not re-run this week.
 
 ## 5. How to run
 

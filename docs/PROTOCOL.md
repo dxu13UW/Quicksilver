@@ -4,7 +4,7 @@ The only interface between the C++ client and the Elixir backend.
 - **Transport:** WebSocket at `ws://127.0.0.1:<port>/ws`. Text frames carry one JSON object each.
 - **`protocol_version`:** `1`. It's an integer.
 - **Change rule:** edit this file first, bump `protocol_version`, then update both sides. QA checks both against this file.
-- **Status:** the Connection and Dashboard sections are **final for v1** (Week 2). Price check, Trade overlay and Session are still drafts; they get exact payloads in the week they're built.
+- **Status:** the Connection and Dashboard sections are **final for v1** (Week 2), and Price check is final for v1 (Week 3, 2026-11-23). Trade overlay and Session are still drafts; they get exact payloads in the week they're built. Finalising a draft section adds new message types only, so `protocol_version` stays 1.
 
 ## Launch and lifetime
 **Production (the client starts the backend)**
@@ -131,7 +131,7 @@ Echoes the `id` of the message that caused it, or `null`.
 | `unauthorized` | Bad or missing token, or a message sent before `hello` (then the connection closes) |
 | `protocol_mismatch` | Versions differ (then the connection closes) |
 | `unknown_league` | The league isn't in the current league list |
-| `upstream_unavailable` | A data source can't be reached and there's no cached data to answer with |
+| `upstream_unavailable` | A data source can't be reached and there's no cached data to answer with (for a price check: only for poe.ninja-routed items; see Price check) |
 | `internal` | A bug in the backend. Its details go to the backend log, not to the client. |
 
 `message` is plain language for display. The client decides what to do based on `code`, never `message`.
@@ -193,12 +193,124 @@ Echoes the `id` of the message that caused it, or `null`.
 - Rows are sorted by `chaos`, descending.
 - **No icons in v1.** The client can't download them (the frontend never calls external services). If icons are added later, the backend will serve them.
 
-## Price check (draft, finalised in Week 3)
+## Price check (final for v1, 2026-11-23)
 | Type | Direction | Purpose |
 |---|---|---|
-| `price.request` | c→s | Raw clipboard item text |
-| `price.result` | s→c | Parsed item summary, estimate (low/median/high in chaos and divines), source, confidence, listing count, and (for rares with the kill switch off) a trade-site URL |
-| `price.pending` | s→c | Sent when a trade API request is queued behind a rate limit |
+| `price.request` | c→s | Item text the client read from the clipboard after the user's hotkey press |
+| `price.pending` | s→c | Interim reply: a trade API request for this check is queued behind a rate limit |
+| `price.result` | s→c | Final reply: the outcome, the item summary and the price |
+| `price.cancel` | c→s | Drop a check that's still waiting, so it doesn't use up the trade API's rate limit |
+| `price.cancelled` | s→c | Reply to `price.cancel` |
+
+**When the client may send `price.request`:** only as the direct result of a user action, i.e. a hotkey press (PC-1) or a click such as "check live listings" (PC-9). Never on a timer, on reconnect, or as a retry after an error (ADR-004, COMPLIANCE.md). After an error, the user presses the hotkey again.
+
+### `price.request` (c→s)
+```json
+{"text": "Item Class: Rings\nRarity: Rare\n…", "mode": "auto"}
+```
+- `text` (string, required): the clipboard text exactly as read. CRLF or LF.
+  - Text over **16 KiB**, or text that isn't a PoE item, gets `price.result` with status `not_an_item` (PC-7). It isn't a `bad_request`.
+- `mode` (string, optional, default `"auto"`):
+  - `"auto"`: route by item kind (ADR-004). poe.ninja for what it covers, the trade API for rares, magic items and poe.ninja misses.
+  - `"trade"`: the "check live listings" button (PC-9). Always use the trade API for this item, even if poe.ninja covers it.
+  - Any other value is `bad_request`.
+- The check uses the **active league** (the same value as `leagues.result.current`). The result says which league it used.
+- A missing or non-string `text` is `bad_request`. With no active league and none obtainable, the reply is error `upstream_unavailable`.
+
+### Reply sequence
+For one `price.request` id, the server sends **zero or more `price.pending`**, then **exactly one** final message: `price.result`, or an `error`. Every message echoes the request's id. Only the final message completes the request: a `price.pending` doesn't. (This is the one place where a request gets more than one reply.) A request cancelled with `price.cancel` (`cancelled: true`) gets no further messages.
+
+### `price.pending` (s→c, interim)
+```json
+{"reason": "rate_limited", "wait_s": 8.5, "position": 2,
+ "league": "Covens", "item": {"name": "Gale Coil", "base_type": "Two-Stone Ring", "rarity": "rare", "item_class": "Rings"}}
+```
+- Sent when a trade search or fetch for this check is queued behind a rate limit (PC-6). Sent again when the estimate changes, but at most once per second.
+- `reason`: `"rate_limited"` for now. Receivers ignore unknown reasons and show a generic "waiting".
+- `wait_s`: estimated seconds until the request is sent (number, or `null` if unknown).
+- `position`: 1-based place in the trade queue (number, or `null`).
+- `item`: the item summary (see below; fields may be partial), so the overlay can show the name while it waits.
+- Not sent for poe.ninja-priced items. Those are answered from the cache within the NFR-PERF-1 budget.
+
+### `price.result` (s→c, final)
+```json
+{"status": "priced",
+ "league": "Covens",
+ "item": {"name": "Headhunter", "base_type": "Leather Belt", "rarity": "unique", "item_class": "Belts",
+          "item_level": 84, "corrupted": false, "links": null, "stack_size": null,
+          "gem_level": null, "gem_quality": null, "map_tier": null, "variant": null},
+ "source": "poe_ninja",
+ "price": {"median": {"chaos": 9120.0, "divine": 43.8}, "low": null, "high": null,
+           "stack_total": null, "display": "divine"},
+ "confidence": "high",
+ "listing_count": 312,
+ "fetched_at": "2026-11-23T18:00:00.000Z",
+ "stale": false,
+ "trade_url": null,
+ "can_check_live": false,
+ "reason": null,
+ "message": null}
+```
+**`status`** (the client decides what to show from this and never from `message`):
+
+| `status` | Meaning | Fields that are set |
+|---|---|---|
+| `priced` | An estimate was found | `item`, `source`, `price`, `confidence`, `listing_count`, `fetched_at`, `stale` |
+| `no_matches` | The source was searched but has no listings or entry for this item | `item`, `source`; `trade_url` if a trade search was made |
+| `trade_link` | No in-app price; the user can open the search on the trade site (PC-8) | `item`, `trade_url`, `reason` |
+| `not_an_item` | The text isn't a PoE item (PC-7) | none (`item` is `null`) |
+| `unsupported` | It's an item, but a kind Quicksilver can't price yet (PC-2) | `item`, `message` |
+
+Receivers treat an unknown `status` like `unsupported`.
+
+Fields:
+- `league`: the league the check used. It's `null` only for `not_an_item`.
+- `item`: the parsed summary below, or `null`.
+  - `rarity`: `"normal"`, `"magic"`, `"rare"`, `"unique"`, `"currency"`, `"gem"`, `"divination_card"` or `"other"`.
+  - `links` is the largest linked socket group (`null` if the item has no sockets).
+  - The other fields are `null` when they don't apply.
+  - The backend may add fields; receivers ignore what they don't know.
+- `source`: `"poe_ninja"`, `"trade_api"`, or `null`.
+- `price`: each value is `{"chaos": number, "divine": number}` or `null`, and is **per unit**. `divine` uses the same `divine_chaos` rate as `rates.update` for that league.
+  - poe.ninja gives a single value: `median` is set, `low` and `high` are `null`.
+  - The trade API sets `low`, `median` and `high` from the fetched listings (at most 10 per check, PC-4). Listings priced in other currencies are converted to chaos with the league's poe.ninja rates. Listings whose currency can't be converted are skipped.
+  - `stack_total`: per-unit `median` × `stack_size`, when `stack_size` > 1; otherwise `null`.
+  - `display`: `"chaos"` or `"divine"`, the **one** currency the client shows. The client shows `median`, `low`, `high` and `stack_total` in that currency only (decided 2026-11-23). Both values stay in the payload, for the history and for later use.
+    - Trade API: the currency most of the used listings were priced in. A listing in divine counts as divine; any other currency counts as chaos. On a tie, it goes by value (below).
+    - poe.ninja: by value. `"divine"` when `median.divine` ≥ 1, otherwise `"chaos"`.
+    - A client that gets no `display` (an older backend) shows both values.
+- `confidence`: `"high"`, `"medium"` or `"low"`. The backend sets the thresholds (B4) and records them in DATA_SOURCES.md.
+- `listing_count`: poe.ninja's listing count, or the trade search's total result count. A number, or `null`.
+- `fetched_at` / `stale`: when the source data was fetched, and whether it's cached data served after a failed refresh (as in `rates.update`).
+- `trade_url`: an `https://www.pathofexile.com/trade/search/<league>/…` link that opens this search in the browser, or `null`. It's always set for `trade_link`, and set whenever the trade API was used. The client opens it only when the user clicks it.
+- `match` (added 2026-11-24; optional, so `protocol_version` stays 1): how close the listings behind a trade API `price` are to the item. `null` for poe.ninja prices and for every status but `priced`.
+  - `"close"`: the listings came from the **strict** search (every searched stat at 90% or more of the item's value; PC-4).
+  - `"floor"`: the strict search found fewer than 2 listings, so the price comes from the **core** search (the item's 2 most important stats at full value) or, if that found none, the **relaxed** search (the looser 80% query). Those are weaker items, so the price is a floor: the item is likely worth more. `confidence` is always `"low"`; `listing_count` is the relaxed search's count; `trade_url` opens the **strict** search, so the user can see what (little) is listed at that level.
+  - A client that gets no `match`, or one it doesn't know, shows the price as it would for `"close"`.
+- `strong_base` (added 2026-11-26; optional, so `protocol_version` stays 1): set when the item is a **strong crafting base** at a high enough item level, otherwise `null`. It can be set for any `status` that has an `item` (`priced`, `no_matches`, `trade_link`, `unsupported`), because a good base is worth keeping whatever its price.
+  - Shape: `{"base_type": "Leviathan Gauntlets", "min_item_level": 85, "note": "Highest pure Armour"}`. `note` is a short reason and may be `null`.
+  - Only for Normal, Magic and Rare items (never uniques), and only when the item's base type is on the backend's strong-base list (`backend/priv/pricing/strong_bases.json`) and its item level is at least that entry's `min_item_level`.
+  - The client shows **"Strong base type!"** with the note, alongside (not instead of) the price. A client that gets no `strong_base` shows nothing extra.
+- `can_check_live`: `true` when the client should offer "check live listings" (PC-9): `source` is `poe_ninja`, confidence is `low`, and the trade API is enabled.
+- `reason` (only for `trade_link`):
+  - `"trade_api_disabled"`: the kill switch is off.
+  - `"trade_api_unavailable"`: the trade API can't be reached, or is locked out for longer than the backend will queue.
+- `message`: plain language for display, or `null`.
+
+Errors for `price.request`:
+- `bad_request`: `text` is missing, or `mode` is unknown.
+- `upstream_unavailable`: the item routes to poe.ninja, poe.ninja can't be reached, and there's no cached data. (Trade API problems become `trade_link`, never an error.)
+- `internal`.
+
+### `price.cancel` (c→s) → `price.cancelled` (s→c)
+- Request payload: `{"request_id": "c-12"}`, the id of an earlier `price.request` from this connection.
+- Reply: `{"request_id": "c-12", "cancelled": true}`.
+  - `cancelled: true`: the check was dropped before its remaining trade requests were sent. No more messages come for `c-12`.
+  - `cancelled: false`: it had already finished, its requests were already sent, or the id is unknown. Its `price.result` may still arrive (or already has), and the client ignores it.
+- The client sends `price.cancel` when the user dismisses a pending check or starts a new one. Checks are also dropped when their connection closes.
+- A missing or non-string `request_id` is `bad_request`.
+
+**History** (F5): the client keeps the session's price-check history itself, from the `price.result` messages. The backend doesn't store it in v1.
 
 ## Trade overlay (draft, finalised in Week 4)
 | Type | Direction | Purpose |
