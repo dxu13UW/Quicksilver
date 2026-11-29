@@ -1,0 +1,209 @@
+{
+ "note": "Trimmed to 2 real lines of 649; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=UniqueWeapon"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:28 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/19af0ae0fdc8e9334bddcb7372820051"
+  ],
+  [
+   "age",
+   "1539"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 172752,
+    "name": "The Covetous Dark",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9PbmVIYW5kV2VhcG9ucy9DbGF3cy9FeWV0aGllZl9UaWVyMDAiLCJ3IjoyLCJoIjoyLCJzY2FsZSI6MX1d/72bd202fa4/Eyethief_Tier00.png",
+    "levelRequired": 64,
+    "baseType": "Eye Gouger",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 488.0,
+     "data": [
+      0,
+      274.1,
+      441.4,
+      733.5,
+      430.8,
+      453.2,
+      488.0
+     ]
+    },
+    "implicitModifiers": [
+     {
+      "text": "Grants 50 Life per Enemy Hit",
+      "optional": false
+     }
+    ],
+    "explicitModifiers": [
+     {
+      "text": "(90-130)% increased Physical Damage",
+      "optional": false
+     },
+     {
+      "text": "Adds (32-45) to (55-62) Physical Damage",
+      "optional": false
+     },
+     {
+      "text": "Skills fire an additional Projectile",
+      "optional": true
+     },
+     {
+      "text": "15% increased Area of Effect",
+      "optional": true
+     },
+     {
+      "text": "Transfiguration of Soul",
+      "optional": true
+     },
+     {
+      "text": "Life Leech effects are not removed when Unreserved Life is Filled",
+      "optional": true
+     },
+     {
+      "text": "Blinding a non-Blinded Pinnacle Atlas Boss with this Weapon will\nsteal a Modifier for this item (2 Modifiers remaining)",
+      "optional": true
+     },
+     {
+      "text": "Blind Enemies on Hit",
+      "optional": false
+     },
+     {
+      "text": "Damage with Hits is Lucky while your Offhand is Magic",
+      "optional": true
+     },
+     {
+      "text": "30% chance to gain a Frenzy Charge for each Enemy you hit with a Critical Strike",
+      "optional": true
+     },
+     {
+      "text": "Blind you inflict is permanent",
+      "optional": false
+     },
+     {
+      "text": "Gain 60% of Weapon Physical Damage as Extra Damage of a random Element",
+      "optional": true
+     },
+     {
+      "text": "Poisons you inflict deal Damage 18% Slower",
+      "optional": true
+     },
+     {
+      "text": "Blinding a non-Blinded Pinnacle Atlas Boss with this Weapon will\nsteal a Modifier for this item (1 Modifier remaining)",
+      "optional": true
+     },
+     {
+      "text": "Transfiguration of Body",
+      "optional": true
+     },
+     {
+      "text": "Attacks with this Weapon have 30% chance to deal Triple Damage",
+      "optional": true
+     },
+     {
+      "text": "Trigger Level 20 Moonfall on Melee Critical Strike",
+      "optional": true
+     },
+     {
+      "text": "Gain a random Shrine Buff for 15 seconds when you Blind a\nnon-Blinded Rare or Unique Enemy",
+      "optional": true
+     },
+     {
+      "text": "Inflict an additional Poison on the same Target when\nyou inflict Poison with this weapon",
+      "optional": true
+     }
+    ],
+    "flavourText": "The Darktongue take trophies from their victims.\nNot to hold, nor to treasure, but to consume.",
+    "itemType": "Claw",
+    "chaosValue": 8510,
+    "exaltedValue": 9595,
+    "divineValue": 44.0,
+    "count": 399,
+    "detailsId": "the-covetous-dark-eye-gouger",
+    "listingCount": 670
+   },
+   {
+    "id": 130342,
+    "name": "Foulborn Tremor Rod",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9TdGF2ZXMvTWluZVN0YWZmIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsIm11dGF0ZWQiOnRydWV9XQ/778c9992f4/MineStaff.png",
+    "levelRequired": 41,
+    "baseType": "Military Staff",
+    "variant": "Mine Auras",
+    "links": 6,
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": []
+    },
+    "implicitModifiers": [
+     {
+      "text": "+22% Chance to Block Attack Damage",
+      "optional": false
+     }
+    ],
+    "explicitModifiers": [
+     {
+      "text": "+2 to Level of Socketed Spell Gems",
+      "optional": false
+     },
+     {
+      "text": "56% increased Spell Damage",
+      "optional": false
+     },
+     {
+      "text": "17% reduced Enemy Stun Threshold",
+      "optional": false
+     },
+     {
+      "text": "Mines can be Detonated an additional time",
+      "optional": false
+     }
+    ],
+    "mutatedModifiers": [
+     {
+      "text": "100% increased Effect of Auras from Mines",
+      "optional": false
+     }
+    ],
+    "statIds": [
+     "additional_block_%"
+    ],
+    "flavourText": "The best way to gain the element of surprise,\nis to let your enemy learn your plans,\nand execute them - twice.",
+    "itemType": "Staff",
+    "chaosValue": 6189,
+    "exaltedValue": 6978,
+    "divineValue": 32.0,
+    "count": 1,
+    "detailsId": "foulborn-tremor-rod-mine-auras-military-staff-6l",
+    "tradeInfo": [
+     {
+      "mod": "explicit.stat_2121424530",
+      "min": 0,
+      "max": 0
+     }
+    ],
+    "listingCount": 1
+   }
+  ]
+ }
+}

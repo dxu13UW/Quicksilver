@@ -1,0 +1,22 @@
+Item Class: Belts
+Rarity: Unique
+Headhunter
+Leather Belt
+--------
+Requirements:
+Level: 40
+--------
+Item Level: 84
+--------
++31 to maximum Life (implicit)
+--------
++48 to Strength
++50 to Dexterity
++62 to maximum Life
+21% increased Damage with Hits against Rare monsters
+When you Kill a Rare monster, you gain its Modifiers for 60 seconds
+--------
+A man's soul rules from a cavern of bone, learns and
+judges through flesh-born windows.
+--------
+Corrupted

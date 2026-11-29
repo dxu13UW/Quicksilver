@@ -1,0 +1,23 @@
+Item Class: Body Armours
+Rarity: Rare
+Doom Shell
+Astral Plate
+--------
+Quality: +20% (augmented)
+Armour: 1102 (augmented)
+--------
+Requirements:
+Level: 62
+Str: 180
+--------
+Sockets: R-R-G-G-B-B W
+--------
+Item Level: 86
+--------
++12% to all Elemental Resistances (implicit)
+--------
++101 to maximum Life
+--------
+Shaper Item
+--------
+Mirrored

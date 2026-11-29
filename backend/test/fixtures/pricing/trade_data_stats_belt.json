@@ -1,0 +1,405 @@
+{
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:55:50 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "last-modified",
+   "Mon, 23 Nov 2026 23:30:04 GMT"
+  ],
+  [
+   "cache-control",
+   "public, max-age=300"
+  ]
+ ],
+ "body": {
+  "result": [
+   {
+    "id": "pseudo",
+    "label": "Pseudo",
+    "entries": [
+     {
+      "id": "pseudo.pseudo_total_cold_resistance",
+      "text": "+#% total to Cold Resistance",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_fire_resistance",
+      "text": "+#% total to Fire Resistance",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_lightning_resistance",
+      "text": "+#% total to Lightning Resistance",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_elemental_resistance",
+      "text": "+#% total Elemental Resistance",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_chaos_resistance",
+      "text": "+#% total to Chaos Resistance",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_resistance",
+      "text": "+#% total Resistance",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_all_elemental_resistances",
+      "text": "+#% total to all Elemental Resistances",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_strength",
+      "text": "+# total to Strength",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_dexterity",
+      "text": "+# total to Dexterity",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_intelligence",
+      "text": "+# total to Intelligence",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_all_attributes",
+      "text": "+# total to all Attributes",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_life",
+      "text": "+# total maximum Life",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_mana",
+      "text": "+# total maximum Mana",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_energy_shield",
+      "text": "+# total maximum Energy Shield",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_attack_speed",
+      "text": "+#% total Attack Speed",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_cast_speed",
+      "text": "+#% total Cast Speed",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_life_regen",
+      "text": "# Life Regenerated per Second",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_gem_levels",
+      "text": "+# total to Level of Socketed Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_elemental_gem_levels",
+      "text": "+# total to Level of Socketed Elemental Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_fire_gem_levels",
+      "text": "+# total to Level of Socketed Fire Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_cold_gem_levels",
+      "text": "+# total to Level of Socketed Cold Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_lightning_gem_levels",
+      "text": "+# total to Level of Socketed Lightning Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_chaos_gem_levels",
+      "text": "+# total to Level of Socketed Chaos Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_spell_gem_levels",
+      "text": "+# total to Level of Socketed Spell Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_projectile_gem_levels",
+      "text": "+# total to Level of Socketed Projectile Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_bow_gem_levels",
+      "text": "+# total to Level of Socketed Bow Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_melee_gem_levels",
+      "text": "+# total to Level of Socketed Melee Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_minion_gem_levels",
+      "text": "+# total to Level of Socketed Minion Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_strength_gem_levels",
+      "text": "+# total to Level of Socketed Strength Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_dexterity_gem_levels",
+      "text": "+# total to Level of Socketed Dexterity Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_intelligence_gem_levels",
+      "text": "+# total to Level of Socketed Intelligence Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_aura_gem_levels",
+      "text": "+# total to Level of Socketed Aura Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_movement_gem_levels",
+      "text": "+# total to Level of Socketed Movement Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_curse_gem_levels",
+      "text": "+# total to Level of Socketed Curse Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_vaal_gem_levels",
+      "text": "+# total to Level of Socketed Vaal Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_support_gem_levels",
+      "text": "+# total to Level of Socketed Support Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_skill_gem_levels",
+      "text": "+# total to Level of Socketed Skill Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_warcry_gem_levels",
+      "text": "+# total to Level of Socketed Warcry Gems",
+      "type": "pseudo"
+     },
+     {
+      "id": "pseudo.pseudo_total_additional_golem_gem_levels",
+      "text": "+# total to Level of Socketed Golem Gems",
+      "type": "pseudo"
+     }
+    ]
+   },
+   {
+    "id": "explicit",
+    "label": "Explicit",
+    "entries": [
+     {
+      "id": "explicit.stat_3299347043",
+      "text": "+# to maximum Life",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_1050105434",
+      "text": "+# to maximum Mana",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_1671376347",
+      "text": "+#% to Lightning Resistance",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_4220027924",
+      "text": "+#% to Cold Resistance",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_4080418644",
+      "text": "+# to Strength",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_3325883026",
+      "text": "Regenerate # Life per second",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_2517001139",
+      "text": "#% increased Stun Duration on Enemies",
+      "type": "explicit"
+     },
+     {
+      "id": "explicit.stat_809229260",
+      "text": "+# to Armour",
+      "type": "explicit"
+     }
+    ]
+   },
+   {
+    "id": "implicit",
+    "label": "Implicit",
+    "entries": [
+     {
+      "id": "implicit.stat_3299347043",
+      "text": "+# to maximum Life",
+      "type": "implicit"
+     },
+     {
+      "id": "implicit.stat_4080418644",
+      "text": "+# to Strength",
+      "type": "implicit"
+     },
+     {
+      "id": "implicit.stat_1671376347",
+      "text": "+#% to Lightning Resistance",
+      "type": "implicit"
+     },
+     {
+      "id": "implicit.stat_4220027924",
+      "text": "+#% to Cold Resistance",
+      "type": "implicit"
+     },
+     {
+      "id": "implicit.stat_2517001139",
+      "text": "#% increased Stun Duration on Enemies",
+      "type": "implicit"
+     },
+     {
+      "id": "implicit.stat_1050105434",
+      "text": "+# to maximum Mana",
+      "type": "implicit"
+     },
+     {
+      "id": "implicit.stat_3325883026",
+      "text": "Regenerate # Life per second",
+      "type": "implicit"
+     }
+    ]
+   },
+   {
+    "id": "fractured",
+    "label": "Fractured",
+    "entries": [
+     {
+      "id": "fractured.stat_3299347043",
+      "text": "+# to maximum Life",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_1671376347",
+      "text": "+#% to Lightning Resistance",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_4220027924",
+      "text": "+#% to Cold Resistance",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_1050105434",
+      "text": "+# to maximum Mana",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_4080418644",
+      "text": "+# to Strength",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_3325883026",
+      "text": "Regenerate # Life per second",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_809229260",
+      "text": "+# to Armour",
+      "type": "fractured"
+     },
+     {
+      "id": "fractured.stat_2517001139",
+      "text": "#% increased Stun Duration on Enemies",
+      "type": "fractured"
+     }
+    ]
+   },
+   {
+    "id": "crafted",
+    "label": "Crafted",
+    "entries": [
+     {
+      "id": "crafted.stat_3299347043",
+      "text": "+# to maximum Life",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_1671376347",
+      "text": "+#% to Lightning Resistance",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_4220027924",
+      "text": "+#% to Cold Resistance",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_1050105434",
+      "text": "+# to maximum Mana",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_4080418644",
+      "text": "+# to Strength",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_3325883026",
+      "text": "Regenerate # Life per second",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_809229260",
+      "text": "+# to Armour",
+      "type": "crafted"
+     },
+     {
+      "id": "crafted.stat_2517001139",
+      "text": "#% increased Stun Duration on Enemies",
+      "type": "crafted"
+     }
+    ]
+   }
+  ]
+ }
+}

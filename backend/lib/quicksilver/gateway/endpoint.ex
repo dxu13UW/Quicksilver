@@ -13,6 +13,8 @@ defmodule Quicksilver.Gateway.Endpoint do
       servers that connections use (default: the app's named instances).
     * `:data_source`: `{module, arg}` implementing `Quicksilver.Gateway.DataSource`
       (default: the app's `Quicksilver.Integrations`).
+    * `:pricing_source`: `{module, arg}` implementing `Quicksilver.Pricing.Source`
+      (default: the app's `Quicksilver.Integrations`), for `price.*`.
     * `:task_sup`: the `Task.Supervisor` that runs slow handler work
       (default `Quicksilver.Gateway.TaskSupervisor`).
     * `:upstream_timeout_ms` (15000): how long a request waits for a data
@@ -84,6 +86,8 @@ defmodule Quicksilver.Gateway.Endpoint do
       settings: Keyword.get(opts, :settings, Quicksilver.Settings),
       data_source:
         Keyword.get(opts, :data_source, {Quicksilver.Gateway.DataSource.Integrations, nil}),
+      pricing_source:
+        Keyword.get(opts, :pricing_source, {Quicksilver.Pricing.Source.Integrations, nil}),
       task_sup: Keyword.get(opts, :task_sup, Quicksilver.Gateway.TaskSupervisor),
       upstream_timeout_ms:
         Keyword.get(opts, :upstream_timeout_ms, Keyword.get(app, :upstream_timeout_ms, 15_000))

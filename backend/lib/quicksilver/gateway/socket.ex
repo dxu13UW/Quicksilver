@@ -233,6 +233,8 @@ defmodule Quicksilver.Gateway.Socket do
   end
 
   defp run_handler(handler, type, id, payload, conn) do
+    conn = %{conn | request_id: id}
+
     guarded(type, id, conn, fn ->
       case handler.handle_message(type, payload, conn) do
         {:async, fun, %Connection{} = conn} when is_function(fun, 0) ->
@@ -261,7 +263,7 @@ defmodule Quicksilver.Gateway.Socket do
 
   defp finish_task(ref, outcome, conn) do
     {{_pid, handler, type, id}, tasks} = Map.pop(conn.tasks, ref)
-    conn = %{conn | tasks: tasks}
+    conn = %{conn | tasks: tasks, request_id: id}
 
     guarded(type, id, conn, fn ->
       send_result(handler, handler.handle_async(type, outcome, conn), id)
@@ -331,6 +333,12 @@ defmodule Quicksilver.Gateway.Socket do
   end
 
   defp encode_frame({:reply, type, payload}, id), do: {:text, Envelope.encode(type, id, payload)}
+
+  # A reply to a specific request from outside its own result (e.g. an interim
+  # price.pending sent from a process message).
+  defp encode_frame({:reply_to, id, type, payload}, _id),
+    do: {:text, Envelope.encode(type, id, payload)}
+
   defp encode_frame({:error, code, message}, id), do: {:text, Envelope.error(code, message, id)}
 
   defp encode_frame({:push_error, code, message, extra}, _id),

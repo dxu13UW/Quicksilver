@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 25; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Fossil"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:06 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/4476e076cc0f921f5049e6b0412652fe"
+  ],
+  [
+   "age",
+   "470"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "bound-fossil",
+    "primaryValue": 14.07,
+    "volumePrimaryValue": 24240,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.07106,
+    "sparkline": {
+     "totalChange": 67.41,
+     "data": [
+      -4.91,
+      15.22,
+      51.15,
+      69.44,
+      65.87,
+      58.88,
+      67.41
+     ]
+    }
+   },
+   {
+    "id": "aberrant-fossil",
+    "primaryValue": 12.63,
+    "volumePrimaryValue": 30661,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.07921,
+    "sparkline": {
+     "totalChange": 113.9,
+     "data": [
+      17.5,
+      37.75,
+      88.67,
+      107.4,
+      98.18,
+      110.2,
+      113.9
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "bound-fossil",
+    "name": "Bound Fossil",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVzb25hdGluZ0Zvc3NpbCIsInNjYWxlIjoxfV0/9db0326ecc/ResonatingFossil.png",
+    "category": "Delve",
+    "detailsId": "bound-fossil"
+   },
+   {
+    "id": "aberrant-fossil",
+    "name": "Aberrant Fossil",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvQWJiZXJhbnRGb3NzaWwiLCJzY2FsZSI6MX1d/0ebc664beb/AbberantFossil.png",
+    "category": "Delve",
+    "detailsId": "aberrant-fossil"
+   }
+  ]
+ }
+}

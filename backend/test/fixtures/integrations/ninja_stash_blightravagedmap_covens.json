@@ -1,0 +1,60 @@
+{
+ "note": "Trimmed to 1 real lines of 1; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=BlightRavagedMap"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:31 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/8f98775c8e0fe668ac3a4d3ad197008f"
+  ],
+  [
+   "age",
+   "1495"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 135704,
+    "name": "Blight-ravaged Map (Tier 16)",
+    "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMTYiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MCwibXViIjp0cnVlfV0/5675b49373/MapNumbers16.png",
+    "variant": "Gen-24",
+    "itemClass": 0,
+    "sparkLine": {
+     "totalChange": 242.1,
+     "data": [
+      0,
+      2.63,
+      57.89,
+      242.1,
+      213.2,
+      210.5,
+      242.1
+     ]
+    },
+    "chaosValue": 65.0,
+    "exaltedValue": 73.29,
+    "divineValue": 0.34,
+    "count": 399,
+    "detailsId": "blight-ravaged-map-tier-16-t0-gen-24",
+    "listingCount": 1133
+   }
+  ]
+ }
+}

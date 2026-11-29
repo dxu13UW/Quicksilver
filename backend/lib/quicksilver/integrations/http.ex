@@ -2,7 +2,7 @@ defmodule Quicksilver.Integrations.HTTP do
   @moduledoc """
   The only way the backend makes an external HTTP request (CLAUDE.md rule 3).
 
-  `get_json/2`:
+  `get_json/2` and `post_json/3`:
 
     1. waits for a slot from `Quicksilver.Integrations.RateLimiter` (requests
        queue, they are never dropped),
@@ -54,6 +54,9 @@ defmodule Quicksilver.Integrations.HTTP do
           {:http_status, non_neg_integer()}
           | {:transport, term()}
           | {:decode, term()}
+          | {:http_status, non_neg_integer(), term()}
+          | {:rate_limited, DateTime.t() | nil}
+          | :cancelled
           | :http_disabled
 
   @callback request(
@@ -77,13 +80,25 @@ defmodule Quicksilver.Integrations.HTTP do
     * `:limiter`: limiter server (default `#{inspect(RateLimiter)}`).
     * `:adapter`: see the moduledoc (default from `Quicksilver.Integrations.Config`).
     * `:timeout`: whole-request timeout in ms once a slot is granted (default 30 s).
+    * `:acquire`: options for `RateLimiter.acquire/3` (`:check`, `:on_queued`,
+      `:max_wait_ms`, `:final`); default `[]`.
+    * `:error_body`: when true, non-2xx errors carry the decoded body as
+      `{:http_status, status, json | nil}` (the trade API explains a rejected
+      query there). Default false: `{:http_status, status}`.
 
   Returns `{:ok, json, response}` for a 2xx JSON response, else
   `{:error, reason}` (`t:error/0`). Non-2xx responses are errors; the limiter
-  still sees their headers (a 429 pauses the policy).
+  still sees their headers (a 429 pauses the policy). Nothing is retried.
   """
   @spec get_json(String.t(), keyword()) :: {:ok, term(), Response.t()} | {:error, error()}
-  def get_json(url, opts) do
+  def get_json(url, opts), do: request_json("GET", url, nil, opts)
+
+  @doc "POSTs `json` (any `Jason`-encodable term) to `url`. Same options and results as `get_json/2`."
+  @spec post_json(String.t(), term(), keyword()) ::
+          {:ok, term(), Response.t()} | {:error, error()}
+  def post_json(url, json, opts), do: request_json("POST", url, json, opts)
+
+  defp request_json(method, url, json, opts) do
     bucket = Keyword.fetch!(opts, :bucket)
     limiter = Keyword.get(opts, :limiter, RateLimiter)
 
@@ -100,19 +115,34 @@ defmodule Quicksilver.Integrations.HTTP do
       {"accept-encoding", "gzip"}
     ]
 
-    {:ok, ticket} = RateLimiter.acquire(limiter, bucket)
+    {headers, body} =
+      if json == nil,
+        do: {headers, nil},
+        else: {headers ++ [{"content-type", "application/json"}], Jason.encode_to_iodata!(json)}
 
-    result =
-      try do
-        adapter.request("GET", url, headers, nil, adapter_opts)
-      catch
-        kind, reason -> {:error, {:transport, {kind, reason}}}
-      end
+    case RateLimiter.acquire(limiter, bucket, Keyword.get(opts, :acquire, [])) do
+      {:ok, ticket} ->
+        result =
+          try do
+            adapter.request(method, url, headers, body, adapter_opts)
+          catch
+            kind, reason -> {:error, {:transport, {kind, reason}}}
+          end
 
-    RateLimiter.release(limiter, ticket, outcome(result))
+        RateLimiter.release(limiter, ticket, outcome(result))
+        handle_response(result, Keyword.get(opts, :error_body, false))
 
+      {:error, :cancelled} ->
+        {:error, :cancelled}
+
+      {:error, {:wait_too_long, until}} ->
+        {:error, {:rate_limited, until}}
+    end
+  end
+
+  defp handle_response(result, error_body?) do
     with {:ok, %Response{} = resp} <- normalize_result(result),
-         :ok <- check_status(resp),
+         :ok <- check_status(resp, error_body?),
          {:ok, body} <- decompress(resp),
          {:ok, json} <- decode(body) do
       {:ok, json, %{resp | body: body}}
@@ -122,6 +152,9 @@ defmodule Quicksilver.Integrations.HTTP do
   @doc "Short plain-language description of an error, for `Health` details."
   @spec describe_error(term()) :: String.t()
   def describe_error({:http_status, status}), do: "HTTP #{status}"
+  def describe_error({:http_status, status, _body}), do: "HTTP #{status}"
+  def describe_error({:rate_limited, _}), do: "rate limited"
+  def describe_error(:cancelled), do: "cancelled"
   def describe_error({:transport, :timeout}), do: "network timeout"
   def describe_error({:transport, _}), do: "network error"
   def describe_error({:decode, _}), do: "unexpected response"
@@ -146,8 +179,20 @@ defmodule Quicksilver.Integrations.HTTP do
   defp normalize_result({:error, {:transport, _}} = e), do: e
   defp normalize_result({:error, reason}), do: {:error, {:transport, reason}}
 
-  defp check_status(%Response{status: s}) when s in 200..299, do: :ok
-  defp check_status(%Response{status: s}), do: {:error, {:http_status, s}}
+  defp check_status(%Response{status: s}, _) when s in 200..299, do: :ok
+  defp check_status(%Response{status: s}, false), do: {:error, {:http_status, s}}
+
+  defp check_status(%Response{status: s} = resp, true) do
+    json =
+      with {:ok, body} <- decompress(resp),
+           {:ok, json} <- decode(body) do
+        json
+      else
+        _ -> nil
+      end
+
+    {:error, {:http_status, s, json}}
+  end
 
   defp decompress(resp) do
     case resp |> Response.header("content-encoding") |> normalize_encoding() do
@@ -172,8 +217,10 @@ defmodule Quicksilver.Integrations.HTTP do
   defp normalize_encoding(nil), do: nil
   defp normalize_encoding(v), do: v |> String.trim() |> String.downcase()
 
+  # `strings: :copy`: decoded strings must not be sub-binaries of the body, or
+  # a few kept fields would pin a multi-MB poe.ninja response in memory.
   defp decode(body) do
-    case Jason.decode(body) do
+    case Jason.decode(body, strings: :copy) do
       {:ok, json} -> {:ok, json}
       {:error, e} -> {:error, {:decode, e}}
     end

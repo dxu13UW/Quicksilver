@@ -1,35 +1,44 @@
 defmodule Quicksilver.Integrations.PoeNinja do
   @moduledoc """
-  poe.ninja client (PLAN I1): keeps the tracked overviews fresh for the
-  current league and serves them from cache.
+  poe.ninja client (PLAN I1, extended for B4 pricing in Week 3): keeps the
+  tracked overviews fresh for the current league and serves them from cache.
 
   ## What is tracked
 
   `:types` (default from `Quicksilver.Integrations.Config`, key
-  `:poe_ninja_types`): a list of `{:exchange | :stash, type}`. Week 2 tracks
-  `{:exchange, "Currency"}` (feeds `rates.update`) and
-  `{:stash, "UniqueAccessory"}` (the one item category). Before fetching a
-  league, the index-state endpoint is consulted (cached 1 h) and leagues
-  poe.ninja doesn't cover (e.g. Ruthless) are not requested at all.
+  `:poe_ninja_types`): a list of `{:exchange | :stash, type}` (an **eager**
+  type) or `{:exchange | :stash, type, :on_demand}`. `{:exchange, "Currency"}`
+  feeds `rates.update`. Before fetching a league, the index-state endpoint is
+  consulted (cached 1 h) and leagues poe.ninja doesn't cover (e.g. Ruthless)
+  are not requested at all.
 
-  ## Cache and refresh schedule (DATA_SOURCES.md "Caching policy")
+  ## Refresh policy (DATA_SOURCES.md "Caching policy")
 
-  * Key: league + kind + type. In memory.
+  * **Eager** types are fetched once a league is known and refetched when they
+    expire, for the current league only.
+  * **On-demand** types (default: `BaseType`, ~1 MB gzip / 8.7 MB JSON) are
+    fetched the first time `items/3` asks for them, then kept fresh like the
+    eager ones for as long as they are used. After `:idle_s` (7200 s) without
+    a request they stop being refreshed, and their data is dropped once it
+    expires.
+  * **One request at a time**, `:request_gap_ms` (1000 ms) apart within a
+    refresh cycle. The server picks each next request itself: a type a caller
+    is waiting for goes first (no gap), then `Currency`, then list order.
+    Each overview is stored, pushed and answered as soon as it arrives.
   * Freshness: `max-age - Age` from the response (`CacheControl.ttl_s/3`);
     fallback `:fallback_ttl_s` (1800 s) when the header is missing or
-    `no-cache`; never below `:floor_ttl_s` (60 s).
-  * Each overview is refetched when it expires. Nothing is refetched early.
+    `no-cache`; never below `:floor_ttl_s` (60 s). **Nothing is refetched
+    early.**
   * On error the old data is served, flagged `stale: true`, for up to the
     response's `stale-if-error` (fallback `:stale_fallback_s`, 86,400 s).
     Retries back off from `:retry_base_s` (60 s), doubling, capped at
-    `:retry_max_s` (1800 s).
+    `:retry_max_s` (1800 s), per type.
+  * An overview with empty `lines` (poe.ninja's answer for a type it has no
+    data for, e.g. `DjinnCoin` on 2026-11-23) is cached as an empty list with
+    the normal TTL. It is not an error, except for `Currency` (no rates).
   * index-state: TTL `:index_ttl_s` (3600 s).
-  * A league change keeps the other league's entries; switching back uses them
-    if still fresh.
-
-  Requests go out one at a time (bucket `:poe_ninja`; poe.ninja sends no
-  rate-limit headers) from a task, so reads never wait for the network unless
-  there is nothing cached yet (see `rates/2`).
+  * A league change keeps the other league's entries while they are fresh;
+    switching back uses them. Expired entries of other leagues are dropped.
 
   ## Pushes
 
@@ -43,9 +52,10 @@ defmodule Quicksilver.Integrations.PoeNinja do
 
   ## Health
 
-  `poe_ninja`: `ok` (everything fresh), `degraded` (a refresh failed, cached
-  data served as stale), `down` (no usable Currency data, or the league isn't
-  covered by poe.ninja). Stays `idle` until a league is known and a fetch ran.
+  `poe_ninja`: `ok` (everything fresh), `degraded` (a refresh of any tracked
+  type failed; its cached data, if any, is served as stale), `down` (no usable
+  Currency data, or the league isn't covered by poe.ninja). Stays `idle` until
+  a league is known and a fetch ran.
   """
 
   use GenServer
@@ -62,8 +72,12 @@ defmodule Quicksilver.Integrations.PoeNinja do
     stale_fallback_s: 86_400,
     index_ttl_s: 3600,
     retry_base_s: 60,
-    retry_max_s: 1800
+    retry_max_s: 1800,
+    idle_s: 7200,
+    request_gap_ms: 1000
   ]
+
+  @default_items_timeout 5_000
 
   @type rates :: %{
           league: String.t(),
@@ -74,12 +88,14 @@ defmodule Quicksilver.Integrations.PoeNinja do
           rates: [Parser.rate_row()]
         }
 
+  @type tracked :: %{kind: :exchange | :stash, type: String.t(), refresh: :eager | :on_demand}
+
   # --- Public API -------------------------------------------------------------
 
   @doc """
   Options: `:name`, `:pubsub`, `:health`, `:leagues` (servers), `:task_sup`,
   `:http` (keyword for `HTTP.get_json/2`), `:auto_refresh`, `:types`, and the
-  TTL keys in the moduledoc.
+  duration keys in the moduledoc.
   """
   def start_link(opts \\ []) do
     {name, opts} = Keyword.pop(opts, :name, __MODULE__)
@@ -92,10 +108,12 @@ defmodule Quicksilver.Integrations.PoeNinja do
       %{league: "Covens", source: "poe_ninja", fetched_at: ~U[...], stale: false,
         divine_chaos: 216.2,
         rates: [%{id: "divine", name: "Divine Orb", chaos: 216.2, divine: 1.0,
-                  change_7d: 245.4, volume_chaos: 12321486.0}, ...]}
+                  change_7d: 245.4, volume_chaos: 12321486.0, ...}, ...]}
 
   `fetched_at` is a `DateTime` (format it with `Quicksilver.Time.iso8601_ms/1`).
-  Rows are sorted by `chaos`, descending; `change_7d` and `volume_chaos` may be nil.
+  Rows are sorted by `chaos`, descending; `change_7d` and `volume_chaos` may be
+  nil. Rows also carry `category`, `details_id` and `listing_count` (nil),
+  which aren't part of `rates.update`.
 
   Options: `:league` (default: the current league), `:timeout` (default
   15 000 ms). If nothing is cached for the current league yet, waits for the
@@ -129,20 +147,40 @@ defmodule Quicksilver.Integrations.PoeNinja do
   end
 
   @doc """
-  Cached lines of a tracked overview type (e.g. `"UniqueAccessory"`), never
-  waiting for the network:
+  Cached lines of a tracked overview type (see `Quicksilver.Integrations`
+  for the type list and the line fields):
 
-      %{league: "Covens", type: "UniqueAccessory", fetched_at: ~U[...], stale: false,
-        items: [%{name:, base_type:, variant:, links:, item_type:, gem_level:,
-                  gem_quality:, corrupted:, chaos:, divine:, listing_count:,
-                  details_id:}, ...]}
+      %{league: "Covens", type: "UniqueAccessory", kind: :stash,
+        source: "poe_ninja", fetched_at: ~U[...], stale: false,
+        divine_chaos: 216.2, items: [line, ...]}
 
-  For an exchange type, `items` are the rate rows from `rates/2`.
+  `divine_chaos` is the league's rate from the Currency overview (the one
+  `rates.update` uses), or nil when no rates are cached.
+
+  Options:
+
+    * `:league` - default: the current league.
+    * `:name`, `:base_type` - keep only lines whose `name` / `base_type` equal
+      these (exact match). Cheaper than filtering the full list yourself:
+      `SkillGem` has ~7,400 lines, `BaseType` ~18,700.
+    * `:timeout` - when nothing usable is cached for the current league but a
+      fetch can be made (first start, first use of an on-demand type), wait
+      up to this many ms for it (default 5 000). `0` never waits. Once the
+      cache is warm this call never waits for the network.
+
   Errors: `:not_tracked`, `:no_league`, `:league_not_covered`, `:unavailable`.
   """
   @spec items(GenServer.server(), String.t(), keyword()) :: {:ok, map()} | {:error, atom()}
-  def items(server \\ __MODULE__, type, opts \\ []),
-    do: GenServer.call(server, {:items, type, Keyword.get(opts, :league)})
+  def items(server \\ __MODULE__, type, opts \\ []) do
+    timeout = Keyword.get(opts, :timeout, @default_items_timeout)
+    filters = Keyword.take(opts, [:name, :base_type])
+    request = {:items, type, Keyword.get(opts, :league), filters, timeout}
+    GenServer.call(server, request, timeout + 5_000)
+  end
+
+  @doc "The tracked overview types, in fetch-priority order."
+  @spec types(GenServer.server()) :: [tracked()]
+  def types(server \\ __MODULE__), do: GenServer.call(server, :types)
 
   @doc "Starts a refresh now for anything missing or expired (no early refetch). Async."
   @spec refresh(GenServer.server()) :: :ok
@@ -156,14 +194,19 @@ defmodule Quicksilver.Integrations.PoeNinja do
     pubsub = Keyword.get(opts, :pubsub, PubSub)
     PubSub.subscribe(pubsub, :league)
 
+    raw_types = Keyword.get_lazy(opts, :types, fn -> Config.get(:poe_ninja_types) end)
+
     state = %{
       pubsub: pubsub,
       health: Keyword.get(opts, :health, Health),
       task_sup: Keyword.get(opts, :task_sup, Quicksilver.Integrations.TaskSupervisor),
       http: Keyword.get(opts, :http, []),
       auto_refresh: Keyword.get_lazy(opts, :auto_refresh, fn -> Config.get(:auto_refresh) end),
-      types: Keyword.get_lazy(opts, :types, fn -> Config.get(:poe_ninja_types) end),
-      # Durations in seconds, as given; converted where used.
+      types: Enum.map(raw_types, fn t -> {elem(t, 0), elem(t, 1)} end),
+      on_demand: MapSet.new(for {_kind, type, :on_demand} <- raw_types, do: type),
+      # on-demand type => monotonic ms of its last items/3 request
+      last_used: %{},
+      # Durations as given; converted where used.
       cfg: Map.new(Keyword.take(opts, Keyword.keys(@defaults))),
       leagues: Keyword.get(opts, :leagues, Leagues),
       # Subscribed to :league above, so no change can slip between these two.
@@ -174,7 +217,10 @@ defmodule Quicksilver.Integrations.PoeNinja do
       failures: %{},
       index: nil,
       cycle: nil,
+      # rates/2 callers waiting for a fetch: [{from, league}]
       waiters: [],
+      # items/3 callers waiting for a fetch: [%{from, key, filters, tag}]
+      item_waiters: [],
       timer: nil
     }
 
@@ -201,44 +247,63 @@ defmodule Quicksilver.Integrations.PoeNinja do
 
   def handle_call(:league, _from, state), do: {:reply, state.league, state}
 
-  def handle_call({:items, type, league}, _from, state) do
-    league = league || state.league
-
+  def handle_call(:types, _from, state) do
     reply =
-      case Enum.find(state.types, fn {_kind, t} -> t == type end) do
-        nil ->
-          {:error, :not_tracked}
-
-        {_kind, _} when league == nil ->
-          {:error, :no_league}
-
-        {kind, _} ->
-          case valid_entry(state, {league, kind, type}) do
-            nil ->
-              {:error, missing_reason(state, league)}
-
-            entry ->
-              items = if kind == :exchange, do: entry.data.rows, else: entry.data
-
-              {:ok,
-               %{
-                 league: league,
-                 type: type,
-                 fetched_at: entry.fetched_at,
-                 stale: entry.failed,
-                 items: items
-               }}
-          end
+      for {kind, type} <- state.types do
+        %{
+          kind: kind,
+          type: type,
+          refresh: if(type in state.on_demand, do: :on_demand, else: :eager)
+        }
       end
 
     {:reply, reply, state}
   end
 
+  def handle_call({:items, type, league, filters, timeout}, from, state) do
+    league = league || state.league
+
+    case Enum.find(state.types, fn {_kind, t} -> t == type end) do
+      nil ->
+        {:reply, {:error, :not_tracked}, state}
+
+      _ when league == nil ->
+        {:reply, {:error, :no_league}, state}
+
+      {kind, _} ->
+        serve_items(state, from, {league, kind, type}, filters, timeout)
+    end
+  end
+
+  # One step of a refresh cycle, asked for by the cycle's task: store the
+  # previous result, then say what to fetch next.
+  def handle_call({:cycle_step, token, prev}, _from, %{cycle: %{token: token}} = state) do
+    state = apply_step(state, prev)
+    {reply, state} = next_step(state)
+    {:reply, reply, state}
+  end
+
+  def handle_call({:cycle_step, _token, _prev}, _from, state), do: {:reply, :done, state}
+
   @impl true
+  def handle_cast(:refresh, %{cycle: %{} = cycle} = state),
+    do: {:noreply, %{state | cycle: %{cycle | rerun: true}}}
+
   def handle_cast(:refresh, state), do: {:noreply, maybe_cycle(state)}
 
   @impl true
   def handle_info(:refresh, state), do: {:noreply, maybe_cycle(%{state | timer: nil})}
+
+  def handle_info({:items_timeout, tag}, state) do
+    case Enum.split_with(state.item_waiters, &(&1.tag == tag)) do
+      {[w], rest} ->
+        GenServer.reply(w.from, lookup_items(state, w.key, w.filters))
+        {:noreply, %{state | item_waiters: rest}}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
 
   def handle_info({Quicksilver.Integrations, :league_changed, league}, state) do
     state = %{state | league: league}
@@ -256,18 +321,21 @@ defmodule Quicksilver.Integrations.PoeNinja do
     {:noreply, if(state.auto_refresh, do: maybe_cycle(state), else: state)}
   end
 
-  def handle_info({ref, result}, %{cycle: %{ref: ref}} = state) do
+  def handle_info({ref, _result}, %{cycle: %{ref: ref}} = state) do
     Process.demonitor(ref, [:flush])
-    {:noreply, finish_cycle(state, result)}
+    {:noreply, finish_cycle(state)}
   end
 
-  def handle_info(
-        {:DOWN, ref, :process, _, reason},
-        %{cycle: %{ref: ref, league: league}} = state
-      ) do
+  def handle_info({:DOWN, ref, :process, _, reason}, %{cycle: %{ref: ref} = cycle} = state) do
     Logger.error("poe.ninja: refresh task crashed: #{inspect(reason)}")
-    result = %{league: league, index: :skip, types: [], crashed: {:task_crash, reason}}
-    {:noreply, finish_cycle(state, result)}
+
+    state =
+      case cycle.current do
+        nil -> state
+        key -> apply_type(state, key, {:error, {:task_crash, reason}}, now())
+      end
+
+    {:noreply, finish_cycle(state)}
   end
 
   def handle_info(_msg, state), do: {:noreply, state}
@@ -287,7 +355,7 @@ defmodule Quicksilver.Integrations.PoeNinja do
             state
 
           # A cycle is running (possibly for the previous league): wait for it;
-          # finish_cycle/2 starts the next one for the current league.
+          # finish_cycle/1 starts the next one for the current league.
           state.cycle != nil ->
             %{state | waiters: [{from, league} | state.waiters]}
 
@@ -302,6 +370,39 @@ defmodule Quicksilver.Integrations.PoeNinja do
     end
   end
 
+  defp serve_items(state, from, {league, _kind, type} = key, filters, timeout) do
+    now = now()
+    was_active = active?(state, type, now)
+    state = touch(state, type, now)
+    entry = valid_entry(state, key)
+
+    cond do
+      # An on-demand type that sat idle may hold expired data: refetch first.
+      entry != nil and (was_active or now < entry.expires_at) ->
+        {:reply, lookup_items(state, key, filters), state}
+
+      timeout > 0 and league == state.league and covered?(state, league) != false and
+          due?(state, key, now) ->
+        tag = make_ref()
+        Process.send_after(self(), {:items_timeout, tag}, timeout)
+        waiter = %{from: from, key: key, filters: filters, tag: tag}
+        state = %{state | item_waiters: [waiter | state.item_waiters]}
+
+        state =
+          cond do
+            state.cycle != nil -> state
+            plan(state, league) != nil -> start_cycle(state, league)
+            true -> state
+          end
+
+        {:noreply, state}
+
+      true ->
+        state = if state.auto_refresh, do: maybe_cycle(state), else: state
+        {:reply, lookup_items(state, key, filters), state}
+    end
+  end
+
   # --- Planning ---------------------------------------------------------------
 
   defp maybe_cycle(%{league: nil} = state), do: state
@@ -310,164 +411,272 @@ defmodule Quicksilver.Integrations.PoeNinja do
   defp maybe_cycle(state) do
     if plan(state, state.league),
       do: start_cycle(state, state.league),
-      else: schedule(state)
+      else: state |> prune() |> schedule()
   end
 
-  # nil if nothing needs fetching for `league`, else {need_index?, due_keys}.
+  # nil if nothing needs fetching for `league`, else the due keys.
   defp plan(state, league) do
     now = now()
-    index_fresh? = state.index != nil and now < state.index.expires_at
 
     cond do
       league == nil ->
         nil
 
-      index_fresh? and league not in state.index.leagues ->
+      index_fresh?(state, now) and league not in state.index.leagues ->
         nil
 
       true ->
-        due =
-          for {kind, type} <- state.types,
-              due?(state, {league, kind, type}, now),
-              do: {league, kind, type}
-
-        if due == [], do: nil, else: {not index_fresh?, due}
+        case due_keys(state, league, now) do
+          [] -> nil
+          due -> due
+        end
     end
   end
 
-  defp due?(state, key, now) do
+  defp due_keys(state, league, now) do
+    for {kind, type} <- state.types,
+        key = {league, kind, type},
+        due?(state, key, now),
+        do: key
+  end
+
+  defp due?(state, {_league, _kind, type} = key, now) do
     entry = Map.get(state.entries, key)
 
-    case Map.get(state.failures, key) do
-      %{retry_at: t} when now < t -> false
-      _ -> entry == nil or entry.failed or now >= entry.expires_at
-    end
+    active?(state, type, now) and
+      case Map.get(state.failures, key) do
+        %{retry_at: t} when now < t -> false
+        _ -> entry == nil or entry.failed or now >= entry.expires_at
+      end
   end
 
+  defp active?(state, type, now) do
+    not MapSet.member?(state.on_demand, type) or
+      case Map.get(state.last_used, type) do
+        nil -> false
+        t -> now - t < state.cfg.idle_s * 1000
+      end
+  end
+
+  defp touch(state, type, now) do
+    if MapSet.member?(state.on_demand, type),
+      do: %{state | last_used: Map.put(state.last_used, type, now)},
+      else: state
+  end
+
+  defp index_fresh?(state, now), do: state.index != nil and now < state.index.expires_at
+
   defp start_cycle(state, league) do
-    {need_index, due} = plan(state, league)
-    known = state.index && state.index.leagues
+    server = self()
+    token = make_ref()
     http = Keyword.put(state.http, :bucket, :poe_ninja)
     cfg = state.cfg
 
     task =
       Task.Supervisor.async_nolink(state.task_sup, fn ->
-        run_cycle(league, need_index, known, due, http, cfg)
+        step_loop(server, token, nil, http, cfg)
       end)
 
-    %{state | cycle: %{ref: task.ref, league: league}}
+    cycle = %{
+      ref: task.ref,
+      token: token,
+      league: league,
+      need_index: not index_fresh?(state, now()),
+      index_done: false,
+      done: MapSet.new(),
+      current: nil,
+      sent: 0,
+      rerun: false
+    }
+
+    %{state | cycle: cycle}
   end
 
-  # --- The fetch cycle (runs in a task) ---------------------------------------
+  # --- The fetch cycle (runs in a task, one request per step) -----------------
 
-  defp run_cycle(league, need_index, known, due, http, cfg) do
-    index =
-      if need_index do
-        with {:ok, json, _} <- HTTP.get_json(Urls.poe_ninja_index_state(), http),
-             {:ok, names} <- Parser.ninja_economy_leagues(json) do
-          {:ok, names}
-        end
-      else
-        :skip
-      end
+  defp step_loop(server, token, prev, http, cfg) do
+    case GenServer.call(server, {:cycle_step, token, prev}, :infinity) do
+      :index ->
+        step_loop(server, token, {:index, fetch_index(http)}, http, cfg)
 
-    names =
-      case index do
-        {:ok, names} -> names
-        _ -> known
-      end
+      {:fetch, {league, kind, type} = key, delay_ms} ->
+        if delay_ms > 0, do: Process.sleep(delay_ms)
+        step_loop(server, token, {key, fetch_type(league, kind, type, http, cfg)}, http, cfg)
 
-    types =
-      if names != nil and league not in names do
-        :not_covered
-      else
-        for {^league, kind, type} = key <- due,
-            do: {key, fetch_type(league, kind, type, http, cfg)}
-      end
+      :done ->
+        :done
+    end
+  end
 
-    %{league: league, index: index, types: types}
+  defp fetch_index(http) do
+    with {:ok, json, _} <- HTTP.get_json(Urls.poe_ninja_index_state(), http) do
+      Parser.ninja_economy_leagues(json)
+    end
   end
 
   defp fetch_type(league, kind, type, http, cfg) do
-    {url, parse} =
+    {url, parse, empty} =
       case kind do
-        :exchange -> {Urls.poe_ninja_exchange_overview(league, type), &Parser.exchange_rates/1}
-        :stash -> {Urls.poe_ninja_stash_overview(league, type), &Parser.stash_items/1}
+        :exchange ->
+          {Urls.poe_ninja_exchange_overview(league, type), &Parser.exchange_rates/1,
+           %{divine_chaos: nil, rows: []}}
+
+        :stash ->
+          {Urls.poe_ninja_stash_overview(league, type), &Parser.stash_items(&1, type), []}
       end
 
     with {:ok, json, resp} <- HTTP.get_json(url, http),
-         {:ok, data} <- parse.(json) do
+         {:ok, data} <- parse_overview(parse, json, {kind, type}, empty) do
       ttl_ms = CacheControl.ttl_s(resp.headers, cfg.fallback_ttl_s, cfg.floor_ttl_s) * 1000
       stale_ms = CacheControl.stale_if_error_s(resp.headers, cfg.stale_fallback_s) * 1000
       {:ok, data, ttl_ms, stale_ms}
     end
   end
 
-  # --- Applying results -------------------------------------------------------
+  # Empty lines: poe.ninja has nothing for this type (now). Cache it as empty,
+  # except Currency, which must have rates.
+  defp parse_overview(parse, json, kind_type, empty) do
+    case parse.(json) do
+      {:error, :unsupported_type} when kind_type != @rates_key_type ->
+        Logger.info("poe.ninja: #{elem(kind_type, 1)} has no lines; cached as empty")
+        {:ok, empty}
 
-  defp finish_cycle(state, result) do
-    now = now()
-    league = result.league
-    state = %{state | cycle: nil}
+      other ->
+        other
+    end
+  end
 
+  # --- Steps ------------------------------------------------------------------
+
+  defp apply_step(state, nil), do: state
+
+  defp apply_step(state, {:index, result}) do
     state =
-      case result.index do
+      case result do
         {:ok, names} ->
-          %{state | index: %{leagues: names, expires_at: now + state.cfg.index_ttl_s * 1000}}
+          %{state | index: %{leagues: names, expires_at: now() + state.cfg.index_ttl_s * 1000}}
 
         {:error, reason} ->
           log_error("index-state", reason, state)
-
-        :skip ->
-          state
       end
 
-    {state, rates_refreshed?} =
-      case result.types do
-        :not_covered ->
-          Logger.info("poe.ninja: no economy data for league #{inspect(league)}")
-          {state, false}
+    put_in(state.cycle.index_done, true)
+  end
 
-        list ->
-          Enum.reduce(list, {state, false}, fn {key, res}, {state, refreshed?} ->
-            state = apply_type(state, key, res, now)
-            refreshed? = refreshed? or (match?({:ok, _, _, _}, res) and rates_key?(key))
-            {state, refreshed?}
-          end)
-      end
+  defp apply_step(state, {{league, _kind, _type} = key, result}) do
+    state = apply_type(state, key, result, now())
+
+    state = %{
+      state
+      | cycle: %{state.cycle | done: MapSet.put(state.cycle.done, key), current: nil}
+    }
 
     state =
-      case Map.get(result, :crashed) do
-        nil ->
-          state
+      if rates_key?(key) do
+        if match?({:ok, _, _, _}, result) and league == state.league do
+          {:ok, rates} = lookup_rates(state, league)
+          PubSub.broadcast(state.pubsub, :rates, :rates, rates)
+        end
 
-        reason ->
-          due = for {kind, type} <- state.types, do: {league, kind, type}
-          Enum.reduce(due, state, &apply_type(&2, &1, {:error, reason}, now))
+        reply_waiters(state, league)
+      else
+        state
       end
 
-    if rates_refreshed? and league == state.league do
-      {:ok, rates} = lookup_rates(state, league)
-      PubSub.broadcast(state.pubsub, :rates, :rates, rates)
+    state = reply_item_waiters(state, &(&1.key == key))
+    if league == state.league, do: report_health(state), else: state
+  end
+
+  defp next_step(%{cycle: cycle} = state) do
+    league = cycle.league
+    known = state.index && state.index.leagues
+
+    cond do
+      league != state.league ->
+        {:done, state}
+
+      cycle.need_index and not cycle.index_done ->
+        {:index, state}
+
+      known != nil and league not in known ->
+        Logger.info("poe.ninja: no economy data for league #{inspect(league)}")
+        {:done, state}
+
+      true ->
+        now = now()
+        waited = waited_keys(state, league)
+
+        due =
+          for key <- due_keys(state, league, now),
+              not MapSet.member?(cycle.done, key),
+              do: key
+
+        {first, rest} = Enum.split_with(due, &(&1 in waited))
+
+        case first ++ rest do
+          [] ->
+            {:done, state}
+
+          [key | _] ->
+            delay = if cycle.sent == 0 or key in waited, do: 0, else: state.cfg.request_gap_ms
+            cycle = %{cycle | current: key, sent: cycle.sent + 1}
+            {{:fetch, key, delay}, %{state | cycle: cycle}}
+        end
     end
+  end
+
+  defp waited_keys(state, league) do
+    items = for %{key: {^league, _, _} = key} <- state.item_waiters, do: key
+
+    rates =
+      if Enum.any?(state.waiters, fn {_, l} -> l == league end) do
+        {kind, type} = @rates_key_type
+        [{league, kind, type}]
+      else
+        []
+      end
+
+    rates ++ items
+  end
+
+  defp finish_cycle(state) do
+    %{league: league, rerun: rerun} = state.cycle
+    state = %{state | cycle: nil}
 
     state = reply_waiters(state, league)
+    state = prune(state)
     state = if league == state.league, do: report_health(state), else: state
 
-    # The league may have changed while the cycle ran: plan again at once.
-    # Without auto refresh, only callers still waiting justify another cycle.
+    # The league may have changed while the cycle ran, or a refresh was asked
+    # for: plan again. Without auto refresh, only callers still waiting (or an
+    # explicit refresh) justify another cycle.
     state =
-      if state.auto_refresh or state.waiters != [],
+      if state.auto_refresh or rerun or state.waiters != [] or state.item_waiters != [],
         do: maybe_cycle(state),
         else: state
 
-    # Nothing more will be fetched for anyone still waiting: answer them now.
-    if state.cycle == nil, do: reply_all_waiters(state), else: state
+    if state.cycle == nil do
+      state = reply_all_waiters(state)
+      reply_item_waiters(state, fn _ -> true end)
+    else
+      # Nothing more will be fetched for these: answer them now.
+      now = now()
+
+      reply_item_waiters(state, fn %{key: {l, _, _} = key} ->
+        l != state.league or not due?(state, key, now)
+      end)
+    end
   end
 
   defp reply_all_waiters(state) do
     for {from, league} <- state.waiters, do: GenServer.reply(from, lookup_rates(state, league))
     %{state | waiters: []}
+  end
+
+  defp reply_item_waiters(state, pred) do
+    {done, rest} = Enum.split_with(state.item_waiters, pred)
+    for w <- done, do: GenServer.reply(w.from, lookup_items(state, w.key, w.filters))
+    %{state | item_waiters: rest}
   end
 
   defp apply_type(state, key, {:ok, data, ttl_ms, stale_ms}, now) do
@@ -518,6 +727,28 @@ defmodule Quicksilver.Integrations.PoeNinja do
     %{state | waiters: others}
   end
 
+  # Drops what can't be served or isn't worth keeping (NFR-PERF-4): entries
+  # past stale-if-error, expired entries of other leagues, and expired entries
+  # of on-demand types nobody has asked for lately.
+  defp prune(state) do
+    now = now()
+
+    entries =
+      for {{league, _kind, type} = key, e} <- state.entries,
+          now < e.stale_until,
+          now < e.expires_at or (league == state.league and active?(state, type, now)),
+          into: %{},
+          do: {key, e}
+
+    failures =
+      for {{league, _, _} = key, f} <- state.failures,
+          league == state.league,
+          into: %{},
+          do: {key, f}
+
+    %{state | entries: entries, failures: failures}
+  end
+
   defp schedule(%{auto_refresh: false} = state), do: state
   defp schedule(%{league: nil} = state), do: state
 
@@ -530,7 +761,7 @@ defmodule Quicksilver.Integrations.PoeNinja do
       if covered?(state, league) == false do
         [state.index.expires_at]
       else
-        for {kind, type} <- state.types do
+        for {kind, type} <- state.types, active?(state, type, now) do
           key = {league, kind, type}
 
           case {Map.get(state.failures, key), Map.get(state.entries, key)} do
@@ -541,8 +772,14 @@ defmodule Quicksilver.Integrations.PoeNinja do
         end
       end
 
-    delay = max(Enum.min(times) - now, 1000)
-    %{state | timer: Process.send_after(self(), :refresh, delay)}
+    case times do
+      [] ->
+        %{state | timer: nil}
+
+      times ->
+        delay = max(Enum.min(times) - now, 1000)
+        %{state | timer: Process.send_after(self(), :refresh, delay)}
+    end
   end
 
   # --- Reading the cache ------------------------------------------------------
@@ -567,6 +804,46 @@ defmodule Quicksilver.Integrations.PoeNinja do
            rates: entry.data.rows
          }}
     end
+  end
+
+  defp lookup_items(state, {league, kind, type} = key, filters) do
+    case valid_entry(state, key) do
+      nil ->
+        {:error, missing_reason(state, league)}
+
+      entry ->
+        lines = if kind == :exchange, do: entry.data.rows, else: entry.data
+
+        {:ok,
+         %{
+           league: league,
+           type: type,
+           kind: kind,
+           source: "poe_ninja",
+           fetched_at: entry.fetched_at,
+           stale: entry.failed,
+           divine_chaos: divine_chaos(state, league, entry, kind),
+           items: filter_lines(lines, filters)
+         }}
+    end
+  end
+
+  defp divine_chaos(state, league, entry, kind) do
+    {k, t} = @rates_key_type
+
+    case valid_entry(state, {league, k, t}) do
+      %{data: %{divine_chaos: d}} -> d
+      nil when kind == :exchange -> entry.data.divine_chaos
+      nil -> nil
+    end
+  end
+
+  defp filter_lines(lines, []), do: lines
+
+  defp filter_lines(lines, filters) do
+    Enum.filter(lines, fn line ->
+      Enum.all?(filters, fn {field, value} -> Map.get(line, field) == value end)
+    end)
   end
 
   defp valid_entry(state, key) do
@@ -598,7 +875,14 @@ defmodule Quicksilver.Integrations.PoeNinja do
 
   defp report_health(state) do
     league = state.league
-    keys = for {kind, type} <- state.types, do: {league, kind, type}
+    now = now()
+
+    keys =
+      for {kind, type} <- state.types,
+          key = {league, kind, type},
+          active?(state, type, now) or Map.has_key?(state.entries, key),
+          do: key
+
     valid = for k <- keys, e = valid_entry(state, k), do: {k, e}
     failed = for k <- keys, f = Map.get(state.failures, k), do: {k, f}
     rates_entry = Enum.find_value(valid, fn {k, e} -> if rates_key?(k), do: e end)
@@ -609,7 +893,10 @@ defmodule Quicksilver.Integrations.PoeNinja do
           [status: :down, cached_at: nil, detail: "poe.ninja has no data for #{league}"]
 
         rates_entry == nil and failed != [] ->
-          {_, f} = hd(failed)
+          f =
+            Enum.find_value(failed, fn {k, f} -> if rates_key?(k), do: f end) ||
+              elem(hd(failed), 1)
+
           [status: :down, cached_at: nil, detail: HTTP.describe_error(f.error)]
 
         rates_entry == nil ->
@@ -617,11 +904,24 @@ defmodule Quicksilver.Integrations.PoeNinja do
 
         failed != [] ->
           {_, f} = hd(failed)
+          valid_keys = Enum.map(valid, &elem(&1, 0))
+
+          what =
+            cond do
+              Enum.any?(failed, fn {k, _} -> k not in valid_keys end) ->
+                "some prices unavailable: "
+
+              length(failed) == 1 ->
+                "showing cached data: "
+
+              true ->
+                "showing cached data (#{length(failed)} price lists): "
+            end
 
           [
             status: :degraded,
             cached_at: oldest(valid),
-            detail: "showing cached data: " <> HTTP.describe_error(f.error)
+            detail: what <> HTTP.describe_error(f.error)
           ]
 
         true ->

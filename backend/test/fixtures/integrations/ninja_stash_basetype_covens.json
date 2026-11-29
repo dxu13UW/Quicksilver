@@ -1,0 +1,80 @@
+{
+ "note": "Trimmed to 2 real lines of 18650; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=BaseType"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:31 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/8de2ee10681d1c8881abcae1c620619d"
+  ],
+  [
+   "age",
+   "1438"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 51086,
+    "name": "Unset Ring",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvRW1wdHktU29ja2V0IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/82146b3aa4/Empty-Socket.png",
+    "levelRequired": 85,
+    "variant": "Shaper/Hunter",
+    "itemClass": 2,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": []
+    },
+    "itemType": "Ring",
+    "chaosValue": 133855,
+    "exaltedValue": 150925,
+    "divineValue": 692.1,
+    "count": 1,
+    "detailsId": "unset-ring-85-shaper-hunter",
+    "listingCount": 1
+   },
+   {
+    "id": 109780,
+    "name": "Focused Amulet",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQW11bGV0cy9IZWlzdEFtdWxldDFTaWx2ZXIiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MX1d/0efc66cbfb/HeistAmulet1Silver.png",
+    "levelRequired": 86,
+    "itemClass": 2,
+    "sparkLine": {
+     "totalChange": 277.5,
+     "data": [
+      0,
+      24.07,
+      87.55,
+      246.7,
+      228.8,
+      200.9,
+      277.5
+     ]
+    },
+    "itemType": "Amulet",
+    "chaosValue": 8703,
+    "exaltedValue": 9813,
+    "divineValue": 45.0,
+    "count": 67,
+    "detailsId": "focused-amulet-86",
+    "listingCount": 67
+   }
+  ]
+ }
+}

@@ -13,7 +13,9 @@ defmodule Quicksilver.Gateway.Handler do
       `{:reply, type, payload}` or `{:error, code, message}` (both echo the
       request id), or a push with id `null`: `{:push, type, payload}` or
       `{:push_error, code, message, extra}` (`extra` is merged into the error
-      payload, e.g. PROTOCOL's rates error push).
+      payload, e.g. PROTOCOL's rates error push), or `{:reply_to, id, type,
+      payload}`: a message echoing `id` (an interim reply such as
+      `price.pending`, sent from `c:handle_info/2`).
     * `{:noreply, conn}`: nothing is sent.
     * `{:async, fun, conn}`: `fun` (arity 0) runs in a task under the gateway's
       task supervisor, so a slow data source never blocks the connection
@@ -45,6 +47,7 @@ defmodule Quicksilver.Gateway.Handler do
 
   @type frame ::
           {:reply, String.t(), map()}
+          | {:reply_to, String.t() | nil, String.t(), map()}
           | {:error, Quicksilver.Gateway.Envelope.error_code(), String.t()}
           | {:push_error, Quicksilver.Gateway.Envelope.error_code(), String.t(), map()}
           | {:push, String.t(), map()}

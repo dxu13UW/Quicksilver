@@ -9,7 +9,7 @@ defmodule Quicksilver.Integrations.Config do
   |---|---|---|
   | `:http_adapter` | `HTTP.MintAdapter` (`HTTP.Disabled` in the test env) | transport, see `Quicksilver.Integrations.HTTP` |
   | `:auto_refresh` | `true` (`false` in the test env) | fetch at startup and on the refresh schedule |
-  | `:poe_ninja_types` | `[{:exchange, "Currency"}, {:stash, "UniqueAccessory"}]` | poe.ninja overviews kept fresh for the current league. `Currency` must stay first: it feeds `rates.update`. |
+  | `:poe_ninja_types` | 28 eager types + `BaseType` on demand (`@defaults` below) | poe.ninja overviews for the current league: `{kind, type}` (kept fresh from the start) or `{kind, type, :on_demand}` (fetched on first use, then kept fresh while used). `Currency` must be in the list: it feeds `rates.update`. |
 
   TTLs are documented in DATA_SOURCES.md "Caching policy" and set in
   `Quicksilver.Integrations.Leagues` / `Quicksilver.Integrations.PoeNinja`
@@ -32,7 +32,41 @@ defmodule Quicksilver.Integrations.Config do
   @defaults [
     http_adapter: if(@test_env, do: HTTP.Disabled, else: HTTP.MintAdapter),
     auto_refresh: not @test_env,
-    poe_ninja_types: [{:exchange, "Currency"}, {:stash, "UniqueAccessory"}]
+    poe_ninja_types: [
+      # Exchange overview (verified 2026-11-23; DATA_SOURCES.md "poe.ninja").
+      {:exchange, "Currency"},
+      {:exchange, "Fragment"},
+      {:exchange, "DivinationCard"},
+      {:exchange, "Essence"},
+      {:exchange, "Fossil"},
+      {:exchange, "Resonator"},
+      {:exchange, "Oil"},
+      {:exchange, "DeliriumOrb"},
+      {:exchange, "Omen"},
+      {:exchange, "Tattoo"},
+      {:exchange, "Artifact"},
+      {:exchange, "Runegraft"},
+      {:exchange, "AllflameEmber"},
+      # No "Scarab": scarabs were removed from the game in 3.30 (and poe.ninja's
+      # Scarab overview was already empty on 2026-11-23), so it isn't requested.
+      # Stash item overview.
+      {:stash, "UniqueWeapon"},
+      {:stash, "UniqueArmour"},
+      {:stash, "UniqueAccessory"},
+      {:stash, "UniqueFlask"},
+      {:stash, "UniqueJewel"},
+      {:stash, "UniqueMap"},
+      {:stash, "UniqueRelic"},
+      {:stash, "UniqueTincture"},
+      {:stash, "SkillGem"},
+      {:stash, "ClusterJewel"},
+      {:stash, "Map"},
+      {:stash, "BlightedMap"},
+      {:stash, "BlightRavagedMap"},
+      {:stash, "Invitation"},
+      # ~1 MB gzip / 8.7 MB JSON and rarely needed: only while in use.
+      {:stash, "BaseType", :on_demand}
+    ]
   ]
 
   @doc "All settings, merged and with the offline override applied."

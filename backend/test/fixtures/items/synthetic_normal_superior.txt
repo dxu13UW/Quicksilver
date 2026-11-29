@@ -1,0 +1,13 @@
+Item Class: Amulets
+Rarity: Normal
+Synthesised Superior Onyx Amulet
+--------
+Quality: +8%
+--------
+Item Level: 75
+--------
++16 to all Attributes (implicit)
+--------
+Synthesised Item
+--------
+Split

@@ -7,7 +7,7 @@ defmodule Quicksilver.IntegrationsCase do
 
   use ExUnit.CaseTemplate
 
-  alias Quicksilver.Integrations.{FixtureHTTP, Leagues, PoeNinja, RateLimiter}
+  alias Quicksilver.Integrations.{FixtureHTTP, Leagues, PoeNinja, RateLimiter, Trade}
 
   using do
     quote do
@@ -19,8 +19,9 @@ defmodule Quicksilver.IntegrationsCase do
   @doc """
   Starts Health, Settings (in `dir`), PubSub, a task supervisor and a limiter.
   Returns a map of their names plus `:http` (adapter + limiter) for servers.
+  `limiter_opts` are merged into the limiter's start options (e.g. `margin_ms`).
   """
-  def start_base(routes, dir) do
+  def start_base(routes, dir, limiter_opts \\ []) do
     n = System.unique_integer([:positive])
 
     names = %{
@@ -30,7 +31,8 @@ defmodule Quicksilver.IntegrationsCase do
       task_sup: :"tasks_#{n}",
       limiter: :"limiter_#{n}",
       leagues: :"leagues_#{n}",
-      ninja: :"ninja_#{n}"
+      ninja: :"ninja_#{n}",
+      trade: :"trade_#{n}"
     }
 
     start_supervised!({Quicksilver.Health, name: names.health}, id: :health)
@@ -40,9 +42,19 @@ defmodule Quicksilver.IntegrationsCase do
 
     start_supervised!(
       {RateLimiter,
-       name: names.limiter,
-       health: names.health,
-       health_sources: %{trade_leagues: :trade_leagues, poe_ninja: :poe_ninja}},
+       Keyword.merge(
+         [
+           name: names.limiter,
+           health: names.health,
+           health_sources: [
+             trade_leagues: :trade_leagues,
+             poe_ninja: :poe_ninja,
+             trade_search: :trade_api,
+             trade_fetch: :trade_api
+           ]
+         ],
+         limiter_opts
+       )},
       id: :limiter
     )
 
@@ -81,12 +93,31 @@ defmodule Quicksilver.IntegrationsCase do
           task_sup: base.task_sup,
           http: base.http,
           auto_refresh: false,
+          request_gap_ms: 0,
           types: [{:exchange, "Currency"}, {:stash, "UniqueAccessory"}]
         ],
         opts
       )
 
     start_supervised!({PoeNinja, opts}, id: :ninja)
+  end
+
+  @doc "Starts a Trade server on the base stack."
+  def start_trade(base, opts \\ []) do
+    opts =
+      Keyword.merge(
+        [
+          name: base.trade,
+          health: base.health,
+          settings: base.settings,
+          limiter: base.limiter,
+          task_sup: base.task_sup,
+          http: base.http
+        ],
+        opts
+      )
+
+    start_supervised!({Trade, opts}, id: :trade)
   end
 
   @doc "Health entry for `name` (string) from `server`."

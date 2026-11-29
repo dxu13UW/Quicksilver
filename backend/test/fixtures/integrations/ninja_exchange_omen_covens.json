@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 12; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Omen"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:08 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/6f079531b60b390b0e99991d7e2d3915"
+  ],
+  [
+   "age",
+   "447"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "omen-of-adrenaline",
+    "primaryValue": 0.5755,
+    "volumePrimaryValue": 10.17,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 1.74,
+    "sparkline": {
+     "totalChange": 302.8,
+     "data": [
+      23.37,
+      1.72,
+      117.7,
+      301.0,
+      324.7,
+      421.9,
+      302.8
+     ]
+    }
+   },
+   {
+    "id": "omen-of-amelioration",
+    "primaryValue": 69.11,
+    "volumePrimaryValue": 139553,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.01447,
+    "sparkline": {
+     "totalChange": 172.4,
+     "data": [
+      7.37,
+      13.56,
+      32.95,
+      87.72,
+      143.9,
+      141.0,
+      172.4
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "omen-of-adrenaline",
+    "name": "Omen of Adrenaline",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb09tZW5zM1llbGxvdyIsInNjYWxlIjoxfV0/3713d430a2/VoodooOmens3Yellow.png",
+    "category": "Ancestor",
+    "detailsId": "omen-of-adrenaline"
+   },
+   {
+    "id": "omen-of-amelioration",
+    "name": "Omen of Amelioration",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb09tZW5zMUJsdWUiLCJzY2FsZSI6MX1d/7af7f24083/VoodooOmens1Blue.png",
+    "category": "Ancestor",
+    "detailsId": "omen-of-amelioration"
+   }
+  ]
+ }
+}

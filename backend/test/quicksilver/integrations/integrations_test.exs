@@ -20,7 +20,8 @@ defmodule Quicksilver.IntegrationsTest do
              Integrations.TaskSupervisor,
              Integrations.RateLimiter,
              Integrations.Leagues,
-             Integrations.PoeNinja
+             Integrations.PoeNinja,
+             Integrations.Trade
            ]
 
     refute Integrations.Config.get(:auto_refresh)
@@ -40,6 +41,32 @@ defmodule Quicksilver.IntegrationsTest do
   end
 
   test "item_prices for an untracked type" do
-    assert {:error, :not_tracked} = Integrations.item_prices("SkillGem")
+    assert {:error, :not_tracked} = Integrations.item_prices("NotAType")
+  end
+
+  # PC-3: every ADR-004 poe.ninja kind has a tracked type; BaseType on demand.
+  test "poe_ninja_types lists the tracked types, Currency first" do
+    types = Integrations.poe_ninja_types()
+    assert hd(types) == %{kind: :exchange, type: "Currency", refresh: :eager}
+    by_type = Map.new(types, &{&1.type, &1})
+
+    for t <- ~w(Fragment DivinationCard Essence Fossil Oil),
+        do: assert(%{kind: :exchange, refresh: :eager} = by_type[t])
+
+    for t <- ~w(UniqueWeapon UniqueArmour UniqueAccessory UniqueFlask UniqueJewel UniqueMap
+                SkillGem Map ClusterJewel),
+        do: assert(%{kind: :stash, refresh: :eager} = by_type[t])
+
+    assert %{kind: :stash, refresh: :on_demand} = by_type["BaseType"]
+    # Scarabs were removed in 3.30: never requested.
+    refute Map.has_key?(by_type, "Scarab")
+  end
+
+  # PLAN I3, NFR-API-4: the trade client is part of the subtree and makes no
+  # request on its own.
+  test "the trade client makes no request on its own; static data isn't fetched at boot" do
+    assert :sys.get_state(Integrations.Trade).static == %{}
+    assert %{search: %{queued: 0}, fetch: %{queued: 0}} = Integrations.trade_status()
+    refute Integrations.cancel_trade(:nothing)
   end
 end

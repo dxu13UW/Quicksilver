@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 11; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=AllflameEmber"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:09 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/b0e2a13303ffcf5b45517ae9636ac8fc"
+  ],
+  [
+   "age",
+   "364"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "allflame-ember-of-flesh",
+    "primaryValue": 6.13,
+    "volumePrimaryValue": 1571,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.1632,
+    "sparkline": {
+     "totalChange": 132.3,
+     "data": [
+      -42.0,
+      -20.51,
+      -13.45,
+      -52.61,
+      -61.45,
+      -65.98,
+      132.3
+     ]
+    }
+   },
+   {
+    "id": "allflame-ember-of-propagation",
+    "primaryValue": 214.1,
+    "volumePrimaryValue": 73913,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.00467,
+    "sparkline": {
+     "totalChange": 703.2,
+     "data": [
+      7.45,
+      50.89,
+      207.6,
+      355.1,
+      515.1,
+      605.5,
+      703.2
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "allflame-ember-of-flesh",
+    "name": "Allflame Ember of Flesh",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZU1lYXRzYWNrIiwic2NhbGUiOjF9XQ/bf3177e0f2/AllflameMeatsack.png",
+    "category": "Fragments",
+    "detailsId": "allflame-ember-of-flesh"
+   },
+   {
+    "id": "allflame-ember-of-propagation",
+    "name": "Allflame Ember of Propagation",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvTmVjcm9wb2xpcy9BbGxmbGFtZUZ1bmd1cyIsInNjYWxlIjoxfV0/6395f054e0/AllflameFungus.png",
+    "category": "Fragments",
+    "detailsId": "allflame-ember-of-propagation"
+   }
+  ]
+ }
+}

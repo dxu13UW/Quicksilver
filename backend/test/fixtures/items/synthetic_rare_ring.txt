@@ -1,0 +1,23 @@
+Item Class: Rings
+Rarity: Rare
+Gale Coil
+Two-Stone Ring
+--------
+Requirements:
+Level: 40
+--------
+Item Level: 84
+--------
++14% to Fire and Cold Resistances (implicit)
+--------
++52 to maximum Life
++38% to Lightning Resistance
++21% to Fire Resistance (fractured)
++25% to Cold Resistance (crafted)
+--------
+Fractured Item
+--------
+Hunter Item
+Searing Exarch Item
+--------
+Note: ~price 1.5 divine

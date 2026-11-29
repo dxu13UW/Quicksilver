@@ -1,0 +1,9 @@
+Item Class: Body Armours
+Rarity: Unique
+Simple Robe
+--------
+Sockets: W-W-W-W-W-W
+--------
+Item Level: 70
+--------
+Unidentified

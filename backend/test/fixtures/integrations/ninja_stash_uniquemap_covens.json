@@ -1,0 +1,101 @@
+{
+ "note": "Trimmed to 2 real lines of 26; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=UniqueMap"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:29 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/2b464b8127033dff3cc70422a312f0c4"
+  ],
+  [
+   "age",
+   "1568"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 118249,
+    "name": "Replica Cortex",
+    "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9TeW50aGVzaXNCb3NzR3VhcmRpYW5NYXAiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MH1d/bbd69e73c8/SynthesisBossGuardianMap.png",
+    "baseType": "Map (Tier 14)",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 48,
+     "data": [
+      0,
+      35.7,
+      22,
+      80,
+      70,
+      49.4,
+      48
+     ]
+    },
+    "flavourText": "\"Did nobody think to report that we had acquired some sort of free-floating\nMemory? Cease testing and lock this away immediately!\" \n- Administrator Qotra",
+    "chaosValue": 74.0,
+    "exaltedValue": 83.44,
+    "divineValue": 0.38,
+    "count": 282,
+    "detailsId": "replica-cortex-t0",
+    "listingCount": 282
+   },
+   {
+    "id": 135065,
+    "name": "Doryani's Machinarium",
+    "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9Eb3J5YW5pcyIsInciOjEsImgiOjEsInNjYWxlIjoxLCJtbiI6MjQsIm10IjowfV0/ba4df2e497/Doryanis.png",
+    "baseType": "Map (Tier 16)",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 75,
+     "data": [
+      0,
+      0,
+      37.5,
+      50,
+      147.5,
+      100,
+      75
+     ]
+    },
+    "explicitModifiers": [
+     {
+      "text": "(20-50)% increased Experience gain",
+      "optional": false
+     },
+     {
+      "text": "Unique Boss is augmented by Player choices",
+      "optional": false
+     },
+     {
+      "text": "Found Items have 10% chance to drop Corrupted in Area",
+      "optional": false
+     }
+    ],
+    "flavourText": "We are ever the makers of our own undoing.",
+    "chaosValue": 70.0,
+    "exaltedValue": 78.93,
+    "divineValue": 0.36,
+    "count": 223,
+    "detailsId": "doryanis-machinarium-t0",
+    "listingCount": 223
+   }
+  ]
+ }
+}

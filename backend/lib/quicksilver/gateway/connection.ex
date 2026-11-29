@@ -9,6 +9,8 @@ defmodule Quicksilver.Gateway.Connection do
     * `hello_timer` / `health_timer`: timer refs owned by the socket.
     * `tasks`: async handler jobs in flight, `%{monitor_ref => {pid, handler, type, id}}`
       (see `Quicksilver.Gateway.Handler`), owned by the socket.
+    * `request_id`: the id of the request being handled, set by the socket
+      before `handle_message/3` and `handle_async/3` (`nil` for pushes).
   """
 
   @enforce_keys [:opts]
@@ -18,7 +20,8 @@ defmodule Quicksilver.Gateway.Connection do
             assigns: %{},
             hello_timer: nil,
             health_timer: nil,
-            tasks: %{}
+            tasks: %{},
+            request_id: nil
 
   @type t :: %__MODULE__{
           phase: :awaiting_hello | :ready,
@@ -27,6 +30,7 @@ defmodule Quicksilver.Gateway.Connection do
           assigns: map(),
           hello_timer: reference() | nil,
           health_timer: reference() | nil,
-          tasks: %{reference() => {pid(), module(), String.t(), String.t() | nil}}
+          tasks: %{reference() => {pid(), module(), String.t(), String.t() | nil}},
+          request_id: String.t() | nil
         }
 end

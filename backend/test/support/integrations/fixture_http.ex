@@ -20,7 +20,8 @@ defmodule Quicksilver.Integrations.FixtureHTTP do
     * `{:gate, pid, spec}`: sends `{:fixture_gate, request_pid, url}` to `pid`
       and waits for `:open` before answering with `spec`.
 
-  `requests/1` returns `[{method, url, headers}]` in call order.
+  `requests/1` returns `[{method, url, headers}]` in call order;
+  `request_bodies/1` returns the decoded JSON bodies (nil for none) in the same order.
   """
 
   @behaviour Quicksilver.Integrations.HTTP
@@ -31,12 +32,15 @@ defmodule Quicksilver.Integrations.FixtureHTTP do
 
   @doc "Starts the route table (linked to the caller). Returns an adapter for `HTTP.get_json/2`."
   def start(routes) do
-    {:ok, agent} = Agent.start_link(fn -> %{routes: routes, requests: []} end)
+    {:ok, agent} = Agent.start_link(fn -> %{routes: routes, requests: [], bodies: []} end)
     {__MODULE__, agent: agent}
   end
 
   @doc "Requests made so far, oldest first."
   def requests({__MODULE__, agent: agent}), do: Agent.get(agent, &Enum.reverse(&1.requests))
+
+  @doc "Decoded JSON request bodies so far (nil when there was none), oldest first."
+  def request_bodies({__MODULE__, agent: agent}), do: Agent.get(agent, &Enum.reverse(&1.bodies))
 
   @doc "Replaces or adds routes."
   def put_routes({__MODULE__, agent: agent}, routes),
@@ -49,12 +53,14 @@ defmodule Quicksilver.Integrations.FixtureHTTP do
   end
 
   @impl true
-  def request(method, url, headers, _body, opts) do
+  def request(method, url, headers, body, opts) do
+    body = if body, do: body |> IO.iodata_to_binary() |> Jason.decode!()
+
     agent = Keyword.fetch!(opts, :agent)
 
     spec =
       Agent.get_and_update(agent, fn s ->
-        s = %{s | requests: [{method, url, headers} | s.requests]}
+        s = %{s | requests: [{method, url, headers} | s.requests], bodies: [body | s.bodies]}
 
         case Map.get(s.routes, url) do
           nil -> {nil, s}

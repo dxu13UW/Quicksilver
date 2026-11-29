@@ -903,6 +903,80 @@
         "statIds": [
           "base_reservation_efficiency_+%"
         ]
+      },
+      {
+        "id": 134966,
+        "name": "Foulborn Anathema",
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvVW5pcXVlQ3Vyc2VSaW5nIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsIm11dGF0ZWQiOnRydWV9XQ/7b5111d3ce/UniqueCurseRing.png",
+        "levelRequired": 49,
+        "baseType": "Moonstone Ring",
+        "variant": "Curse Duration",
+        "itemClass": 3,
+        "sparkLine": {
+          "totalChange": -91.44,
+          "data": [
+            0,
+            -35.45,
+            -58.44,
+            -70.54,
+            -76.77,
+            -85.7,
+            -91.44
+          ]
+        },
+        "implicitModifiers": [
+          {
+            "text": "(7-12)% increased Cast Speed",
+            "optional": false
+          }
+        ],
+        "explicitModifiers": [
+          {
+            "text": "+(30-40) to Intelligence",
+            "optional": false
+          },
+          {
+            "text": "(10-18)% increased Cast Speed",
+            "optional": false
+          },
+          {
+            "text": "Your Curse Limit is equal to your maximum Power Charges",
+            "optional": false
+          }
+        ],
+        "mutatedModifiers": [
+          {
+            "text": "Curse Skills have (1-34)% increased Skill Effect Duration",
+            "optional": true
+          },
+          {
+            "text": "Curse Skills have (1-34)% reduced Skill Effect Duration",
+            "optional": true
+          }
+        ],
+        "statIds": [
+          "additional_intelligence"
+        ],
+        "flavourText": "Enraged by the incompetence of mortals\nThe demon-lord opens a gateway\nUnleashing a litany of pain upon the world.",
+        "itemType": "Ring",
+        "chaosValue": 35.0,
+        "exaltedValue": 39.46,
+        "divineValue": 0.18,
+        "count": 270,
+        "detailsId": "foulborn-anathema-curse-duration-moonstone-ring",
+        "tradeInfo": [
+          {
+            "mod": "explicit.stat_1435748744",
+            "min": 0,
+            "max": 0
+          },
+          {
+            "mod": "explicit.stat_1435748744",
+            "min": 0,
+            "max": 0
+          }
+        ],
+        "listingCount": 270
       }
     ]
   },
@@ -928,7 +1002,7 @@
       "1331"
     ]
   ],
-  "note": "Trimmed to the first 15 of 363 lines.",
+  "note": "Trimmed to the first 15 of 363 lines (recorded 2026-11-20), plus one real line (Foulborn Anathema, optional mutated modifiers) from the 2026-11-23 recording.",
   "recorded_at": "2026-11-20T00:42:18Z",
   "request": {
     "method": "GET",

@@ -1,0 +1,110 @@
+{
+ "note": "Trimmed to 2 real lines of 408; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=DivinationCard"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:06 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/9a8e6d3044edf789c6296c07f5c205e6"
+  ],
+  [
+   "age",
+   "213"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "abandoned-wealth",
+    "primaryValue": 1,
+    "volumePrimaryValue": 0.5,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 1,
+    "sparkline": {
+     "totalChange": 200.0,
+     "data": [
+      91.22,
+      113.3,
+      47.08,
+      100.0,
+      135.2,
+      98.68,
+      200.0
+     ]
+    }
+   },
+   {
+    "id": "a-chilling-wind",
+    "primaryValue": 10.47,
+    "volumePrimaryValue": 136.2,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.09547,
+    "sparkline": {
+     "totalChange": 89.24,
+     "data": [
+      -34.35,
+      -8.12,
+      -6.66,
+      10.28,
+      46.58,
+      31.77,
+      89.24
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "abandoned-wealth",
+    "name": "Abandoned Wealth",
+    "category": "Cards",
+    "detailsId": "abandoned-wealth"
+   },
+   {
+    "id": "a-chilling-wind",
+    "name": "A Chilling Wind",
+    "category": "Cards",
+    "detailsId": "a-chilling-wind"
+   }
+  ]
+ }
+}

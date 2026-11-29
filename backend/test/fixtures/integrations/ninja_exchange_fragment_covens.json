@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 66; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Fragment"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:05 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/864b27f9a17f7581c8831679e78e634e"
+  ],
+  [
+   "age",
+   "218"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "an-audience-with-the-king",
+    "primaryValue": 64.84,
+    "volumePrimaryValue": 182280,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.01542,
+    "sparkline": {
+     "totalChange": -5.16,
+     "data": [
+      -10.74,
+      1.84,
+      -40.36,
+      -33.28,
+      -18.33,
+      -6.09,
+      -5.16
+     ]
+    }
+   },
+   {
+    "id": "awakening-fragment",
+    "primaryValue": 6.61,
+    "volumePrimaryValue": 40602,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.1514,
+    "sparkline": {
+     "totalChange": -70.45,
+     "data": [
+      -23.18,
+      -25.79,
+      -33.84,
+      -49.68,
+      -59.09,
+      -65.62,
+      -70.45
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "an-audience-with-the-king",
+    "name": "An Audience With The King",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQXptZXJpL1Zvb2Rvb0tpbmdFZmZpZ3kiLCJzY2FsZSI6MX1d/55e8fd8f34/VoodooKingEffigy.png",
+    "category": "Fragments",
+    "detailsId": "an-audience-with-the-king"
+   },
+   {
+    "id": "awakening-fragment",
+    "name": "Awakening Fragment",
+    "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyQm9zc0tleVNpcnVzIiwic2NhbGUiOjF9XQ/094681ee85/UberBossKeySirus.png",
+    "category": "Fragments",
+    "detailsId": "awakening-fragment"
+   }
+  ]
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "note": "Trimmed to 4 real lines of 7360; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=SkillGem"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:30 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/d0a866fad296ac8aa100c46854cfd674"
+  ],
+  [
+   "age",
+   "1591"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 20657,
+    "name": "Infused Channelling Support",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L1N0b3JtQmFycmllciIsInciOjEsImgiOjEsInNjYWxlIjoxfV0/7db72233e9/StormBarrier.png",
+    "levelRequired": 72,
+    "variant": "21/23c",
+    "itemClass": 4,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": []
+    },
+    "corrupted": true,
+    "gemLevel": 21,
+    "gemQuality": 23,
+    "chaosValue": 19340,
+    "exaltedValue": 21806,
+    "divineValue": 100.0,
+    "count": 1,
+    "detailsId": "infused-channelling-support-21-23c",
+    "listingCount": 1
+   },
+   {
+    "id": 135720,
+    "name": "Greater Spell Echo Support",
+    "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9TdXBwb3J0L0VjaG8iLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiZ2UiOnRydWV9XQ/d8b62c81bc/Echo.png",
+    "levelRequired": 72,
+    "variant": "1",
+    "itemClass": 4,
+    "sparkLine": {
+     "totalChange": 162.8,
+     "data": [
+      0,
+      42.26,
+      null,
+      145.2,
+      136.2,
+      125.4,
+      162.8
+     ]
+    },
+    "gemLevel": 1,
+    "chaosValue": 18180,
+    "exaltedValue": 20498,
+    "divineValue": 94.0,
+    "count": 23,
+    "detailsId": "greater-spell-echo-support-1",
+    "listingCount": 23,
+    "metadata": {
+     "gemKind": "exceptional"
+    }
+   },
+   {
+    "id": 109888,
+    "name": "Arc of Oscillating",
+    "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9BcmMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwiZ2QiOjE0fV0/a70f06f791/Arc.png",
+    "levelRequired": 70,
+    "variant": "20/20",
+    "itemClass": 4,
+    "sparkLine": {
+     "totalChange": 139.3,
+     "data": [
+      0,
+      140.8,
+      118.4,
+      140.5,
+      210.7,
+      139.3,
+      null
+     ]
+    },
+    "gemLevel": 20,
+    "gemQuality": 20,
+    "chaosValue": 9863,
+    "exaltedValue": 11121,
+    "divineValue": 51.0,
+    "count": 2,
+    "detailsId": "arc-of-oscillating-20-20",
+    "tradeFilter": {
+     "query": {
+      "type": {
+       "option": "Arc",
+       "discriminator": "alt_y"
+      },
+      "filters": {
+       "misc_filters": {
+        "filters": {
+         "gem_level": {
+          "min": 20
+         },
+         "quality": {
+          "min": 20
+         }
+        }
+       }
+      }
+     }
+    },
+    "listingCount": 2,
+    "metadata": {
+     "gemKind": "transfigured"
+    }
+   },
+   {
+    "id": 166987,
+    "name": "Vaal Ice Shot (Ice Shot of Penetration)",
+    "icon": "https://web.poecdn.com/gen/image/WzMwLDE0LHsiZiI6IjJESXRlbXMvR2Vtcy9WYWFsR2Vtcy9WYWFsSWNlU2hvdCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJnZCI6OX1d/e7f31dd1c1/VaalIceShot.png",
+    "levelRequired": 72,
+    "baseType": "Vaal Ice Shot",
+    "variant": "21/20c",
+    "itemClass": 4,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": []
+    },
+    "corrupted": true,
+    "gemLevel": 21,
+    "gemQuality": 20,
+    "chaosValue": 48195,
+    "exaltedValue": 54341,
+    "divineValue": 249.2,
+    "count": 3,
+    "detailsId": "vaal-ice-shot-ice-shot-of-penetration-21-20c",
+    "tradeFilter": {
+     "query": {
+      "type": {
+       "option": "Vaal Ice Shot",
+       "discriminator": "alt_x"
+      },
+      "filters": {
+       "misc_filters": {
+        "filters": {
+         "gem_level": {
+          "min": 21
+         },
+         "quality": {
+          "min": 20
+         },
+         "corrupted": {
+          "option": true
+         }
+        }
+       }
+      }
+     }
+    },
+    "listingCount": 3,
+    "metadata": {
+     "gemKind": "transfigured"
+    }
+   }
+  ]
+ }
+}

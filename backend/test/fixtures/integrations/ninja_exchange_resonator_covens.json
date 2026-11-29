@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 4; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Resonator"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:07 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/1a8af94608410a01c6275a65393e028b"
+  ],
+  [
+   "age",
+   "402"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "potent-chaotic-resonator",
+    "primaryValue": 0.6771,
+    "volumePrimaryValue": 1922,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 1.48,
+    "sparkline": {
+     "totalChange": 60.13,
+     "data": [
+      3.9,
+      6.42,
+      26.42,
+      42.88,
+      62.66,
+      50.9,
+      60.13
+     ]
+    }
+   },
+   {
+    "id": "powerful-chaotic-resonator",
+    "primaryValue": 2.26,
+    "volumePrimaryValue": 6068,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.4424,
+    "sparkline": {
+     "totalChange": 131.8,
+     "data": [
+      -3.33,
+      65.64,
+      170.5,
+      151.0,
+      144.2,
+      139.1,
+      131.8
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "potent-chaotic-resonator",
+    "name": "Potent Chaotic Resonator",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngxQSIsInNjYWxlIjoxfV0/bee1bcfe36/Reroll2x1A.png",
+    "category": "Delve",
+    "detailsId": "potent-chaotic-resonator"
+   },
+   {
+    "id": "powerful-chaotic-resonator",
+    "name": "Powerful Chaotic Resonator",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRGVsdmUvUmVyb2xsMngyQSIsInNjYWxlIjoxfV0/80b90b6b94/Reroll2x2A.png",
+    "category": "Delve",
+    "detailsId": "powerful-chaotic-resonator"
+   }
+  ]
+ }
+}

@@ -248,7 +248,7 @@ defmodule Quicksilver.Gateway.SocketTest do
     # These two don't need a data source to answer.
     test "dashboard types are routed, not unknown_type", ctx do
       assert Enum.sort(Quicksilver.Gateway.Routes.types()) ==
-               ~w(league.set leagues.list rates.subscribe rates.unsubscribe)
+               ~w(league.set leagues.list price.cancel price.request rates.subscribe rates.unsubscribe)
 
       WSClient.send_json(ctx.client, %{"type" => "league.set", "id" => "c-7", "payload" => %{}})
       assert %{"id" => "c-7", "payload" => %{"code" => "bad_request"}} = recv_json!(ctx.client)
@@ -297,7 +297,7 @@ defmodule Quicksilver.Gateway.SocketTest do
       end
     end
 
-    test "lists the Week 2 sources as idle at startup, in order", ctx do
+    test "lists the configured sources (Week 2 + trade_api) as idle at startup, in order", ctx do
       {_client, _welcome, health} = handshake!(ctx.port, ctx.token)
 
       assert [
@@ -311,6 +311,14 @@ defmodule Quicksilver.Gateway.SocketTest do
                },
                %{
                  "name" => "trade_leagues",
+                 "status" => "idle",
+                 "last_success" => nil,
+                 "cache_age_s" => nil,
+                 "detail" => nil,
+                 "rate_limit" => nil
+               },
+               %{
+                 "name" => "trade_api",
                  "status" => "idle",
                  "last_success" => nil,
                  "cache_age_s" => nil,

@@ -1,0 +1,264 @@
+{
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:55:50 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "last-modified",
+   "Mon, 23 Nov 2026 23:30:11 GMT"
+  ],
+  [
+   "cache-control",
+   "public, max-age=300"
+  ]
+ ],
+ "body": {
+  "result": [
+   {
+    "id": "accessory",
+    "label": "Accessories",
+    "entries": [
+     {
+      "type": "Leather Belt"
+     },
+     {
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Bear's Girdle",
+      "text": "Bear's Girdle Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Belt of the Deceiver",
+      "text": "Belt of the Deceiver Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Bisco's Leash",
+      "text": "Bisco's Leash Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Cyclopean Coil",
+      "text": "Cyclopean Coil Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Doryani's Invitation",
+      "text": "Doryani's Invitation Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Dyadian Dawn",
+      "text": "Dyadian Dawn Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Gluttony",
+      "text": "Gluttony Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Headhunter",
+      "text": "Headhunter Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Hyperboreus",
+      "text": "Hyperboreus Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Immortal Flesh",
+      "text": "Immortal Flesh Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Kaom's Binding",
+      "text": "Kaom's Binding Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Leash of Oblation",
+      "text": "Leash of Oblation Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Mageblood",
+      "text": "Mageblood Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Meginord's Girdle",
+      "text": "Meginord's Girdle Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Mother's Embrace",
+      "text": "Mother's Embrace Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Pyroshock Clasp",
+      "text": "Pyroshock Clasp Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Replica Headhunter",
+      "text": "Replica Headhunter Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Replica Siegebreaker",
+      "text": "Replica Siegebreaker Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Screams of the Desiccated",
+      "text": "Screams of the Desiccated Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Siegebreaker",
+      "text": "Siegebreaker Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "String of Servitude",
+      "text": "String of Servitude Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Survivor's Guilt",
+      "text": "Survivor's Guilt Heavy Belt",
+      "type": "Heavy Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Umbilicus Immortalis",
+      "text": "Umbilicus Immortalis Leather Belt",
+      "type": "Leather Belt"
+     },
+     {
+      "flags": {
+       "unique": true
+      },
+      "name": "Wurm's Molt",
+      "text": "Wurm's Molt Leather Belt",
+      "type": "Leather Belt"
+     }
+    ]
+   },
+   {
+    "id": "gem",
+    "label": "Gems",
+    "entries": [
+     {
+      "type": "Ice Shot"
+     },
+     {
+      "type": "Lightning Tendrils"
+     },
+     {
+      "type": "Vaal Ice Shot"
+     },
+     {
+      "disc": "alt_y",
+      "text": "Lightning Tendrils of Escalation",
+      "type": "Lightning Tendrils"
+     },
+     {
+      "disc": "alt_x",
+      "text": "Ice Shot of Penetration",
+      "type": "Ice Shot"
+     },
+     {
+      "disc": "alt_x",
+      "text": "Lightning Tendrils of Eccentricity",
+      "type": "Lightning Tendrils"
+     },
+     {
+      "disc": "alt_x",
+      "text": "Vaal Ice Shot (Ice Shot of Penetration)",
+      "type": "Vaal Ice Shot"
+     }
+    ]
+   }
+  ]
+ }
+}

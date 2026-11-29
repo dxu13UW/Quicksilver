@@ -56,7 +56,7 @@ defmodule Quicksilver.Health do
   @statuses [:idle, :ok, :degraded, :down]
   @protocol_order ~w(poe_ninja trade_leagues trade_api client_log)
   @attr_keys [:status, :last_success, :cached_at, :detail, :rate_limit]
-  @default_sources ~w(poe_ninja trade_leagues)
+  @default_sources ~w(poe_ninja trade_leagues trade_api)
 
   @type source :: atom() | String.t()
   @type status :: :idle | :ok | :degraded | :down

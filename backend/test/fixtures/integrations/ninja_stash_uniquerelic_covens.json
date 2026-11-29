@@ -1,0 +1,127 @@
+{
+ "note": "Trimmed to 2 real lines of 12; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=UniqueRelic"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:29 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/3bc4efb772449788675e71edd6d47c7b"
+  ],
+  [
+   "age",
+   "1343"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 107858,
+    "name": "The Original Scripture",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmVsaWNzL1JlbGljVW5pcXVlNHgxIiwidyI6NCwiaCI6MSwic2NhbGUiOjF9XQ/e6e8bfb6e4/RelicUnique4x1.png",
+    "baseType": "Papyrus Relic",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 330.4,
+     "data": [
+      0,
+      65.57,
+      97.99,
+      148.4,
+      231.9,
+      null,
+      330.4
+     ]
+    },
+    "explicitModifiers": [
+     {
+      "text": "The Herald of the Scourge drops the Original Sin",
+      "optional": false
+     },
+     {
+      "text": "Cannot have Inspiration",
+      "optional": false
+     },
+     {
+      "text": "Maximum Resolve is 1",
+      "optional": false
+     },
+     {
+      "text": "Cannot be used with Forbidden Tomes below level 83",
+      "optional": false
+     },
+     {
+      "text": "This item is destroyed when applied to a Sanctum",
+      "optional": false
+     }
+    ],
+    "flavourText": "\"It's all here. The lie at the core of my faith. Maxarius was not the first chosen of Innocence. Maxarius was Innocence himself. A charlatan, a liar, and a power-seeker.\" - Lycia, the Heretic",
+    "chaosValue": 133855,
+    "exaltedValue": 150925,
+    "divineValue": 692.1,
+    "count": 12,
+    "detailsId": "the-original-scripture-relic",
+    "listingCount": 12
+   },
+   {
+    "id": 107850,
+    "name": "The Gilded Chalice",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmVsaWNzL1JlbGljVW5pcXVlMXgzIiwidyI6MSwiaCI6Mywic2NhbGUiOjF9XQ/7a0ff8a041/RelicUnique1x3.png",
+    "baseType": "Processional Relic",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 231.7,
+     "data": [
+      0,
+      112.7,
+      160.7,
+      197.6,
+      191.6,
+      262.6,
+      231.7
+     ]
+    },
+    "explicitModifiers": [
+     {
+      "text": "Duplicates up to 4 random Offer Rewards upon defeating the Herald of the Scourge",
+      "optional": false
+     },
+     {
+      "text": "Cannot recover Resolve",
+      "optional": false
+     },
+     {
+      "text": "Cannot be used with Forbidden Tomes below level 75",
+      "optional": false
+     },
+     {
+      "text": "This item is destroyed when applied to a Sanctum",
+      "optional": false
+     }
+    ],
+    "flavourText": "\"He took the newcomers' symbol and made it his own. Finally, they flocked to him. Finally, he had the power and wealth he so desired.\" - Lycia, the Heretic",
+    "chaosValue": 967.0,
+    "exaltedValue": 1090,
+    "divineValue": 5.0,
+    "count": 200,
+    "detailsId": "the-gilded-chalice-relic",
+    "listingCount": 200
+   }
+  ]
+ }
+}

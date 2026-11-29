@@ -1,0 +1,11 @@
+Item Class: Support Gems
+Rarity: Gem
+Anomalous Added Fire Damage Support
+--------
+Support, Fire
+Level: 1
+Quality: +5%
+--------
+Supports any skill that hits enemies.
+--------
+Experience: 1,234/285,815

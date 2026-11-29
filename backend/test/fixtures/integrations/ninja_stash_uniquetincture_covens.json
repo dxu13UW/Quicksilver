@@ -1,0 +1,139 @@
+{
+ "note": "Trimmed to 2 real lines of 5; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=UniqueTincture"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:30 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/c5733369657be73aebc51dec26cad0d6"
+  ],
+  [
+   "age",
+   "1095"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 124641,
+    "name": "Mightblood Ire",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRmxhc2tzL1VuaXF1ZUlyb253b29kIiwidyI6MSwiaCI6Miwic2NhbGUiOjF9XQ/204dc321f7/UniqueIronwood.png",
+    "levelRequired": 18,
+    "baseType": "Ironwood Tincture",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "implicitModifiers": [
+     {
+      "text": "(40-52)% reduced Enemy Stun Threshold with Melee Weapons",
+      "optional": false
+     },
+     {
+      "text": "(15-32)% increased Stun Duration with Melee Weapons",
+      "optional": false
+     }
+    ],
+    "explicitModifiers": [
+     {
+      "text": "Melee Strike Skills deal Splash Damage to surrounding targets",
+      "optional": false
+     },
+     {
+      "text": "(15-32)% reduced Mana Burn rate",
+      "optional": false
+     }
+    ],
+    "statIds": [
+     "melee_splash_area_of_effect_+%",
+     "melee_splash_with_tinctured_weapons"
+    ],
+    "flavourText": "The liquid within boils and fumes,\nready to erupt at any provocation.",
+    "itemType": "Tincture",
+    "chaosValue": 1.0,
+    "exaltedValue": 1.13,
+    "divineValue": 0.01,
+    "count": 399,
+    "detailsId": "mightblood-ire-tincture",
+    "listingCount": 453
+   },
+   {
+    "id": 124642,
+    "name": "The Battle Within",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvRmxhc2tzL1VuaXF1ZU9ha2JyYW5jaCIsInciOjEsImgiOjIsInNjYWxlIjoxfV0/3200ef2d9b/UniqueOakbranch.png",
+    "levelRequired": 60,
+    "baseType": "Oakbranch Tincture",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "implicitModifiers": [
+     {
+      "text": "Gain 3 Rage on Melee Weapon Hit",
+      "optional": false
+     }
+    ],
+    "explicitModifiers": [
+     {
+      "text": "Does not inflict Mana Burn over time",
+      "optional": false
+     },
+     {
+      "text": "Inflicts Mana Burn on you when you Hit an Enemy with a Melee Weapon",
+      "optional": false
+     },
+     {
+      "text": "+(1-6)% to Item Rarity per Mana Burn, up to a maximum of 100%",
+      "optional": false
+     },
+     {
+      "text": "Melee Weapon Attacks have Culling Strike",
+      "optional": false
+     }
+    ],
+    "flavourText": "The struggle for balance never ends.",
+    "itemType": "Tincture",
+    "chaosValue": 1.0,
+    "exaltedValue": 1.13,
+    "divineValue": 0.01,
+    "count": 381,
+    "detailsId": "the-battle-within-tincture",
+    "listingCount": 381
+   }
+  ]
+ }
+}

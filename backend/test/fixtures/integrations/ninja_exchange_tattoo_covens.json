@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 53; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Tattoo"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:08 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/4fb41fbd74cbfa71ae560df0b19eb955"
+  ],
+  [
+   "age",
+   "470"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "tattoo-of-the-arohongui-warmonger",
+    "primaryValue": 107.7,
+    "volumePrimaryValue": 17094,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.009282,
+    "sparkline": {
+     "totalChange": 888.1,
+     "data": [
+      45.08,
+      194.1,
+      398.2,
+      534.6,
+      588.5,
+      708.8,
+      888.1
+     ]
+    }
+   },
+   {
+    "id": "tattoo-of-the-arohongui-warrior",
+    "primaryValue": 110.7,
+    "volumePrimaryValue": 55170,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.009033,
+    "sparkline": {
+     "totalChange": 924.2,
+     "data": [
+      30.95,
+      184.6,
+      375.8,
+      533.2,
+      574.7,
+      736.3,
+      924.2
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "tattoo-of-the-arohongui-warmonger",
+    "name": "Tattoo of the Arohongui Warmonger",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkludFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/ccfb032651/CommonIntTatttooEquipment.png",
+    "category": "Ancestor",
+    "detailsId": "tattoo-of-the-arohongui-warmonger"
+   },
+   {
+    "id": "tattoo-of-the-arohongui-warrior",
+    "name": "Tattoo of the Arohongui Warrior",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQW5jZXN0b3JzL0NvbW1vbkRleFRhdHR0b29FcXVpcG1lbnQiLCJzY2FsZSI6MX1d/de9fca75ad/CommonDexTatttooEquipment.png",
+    "category": "Ancestor",
+    "detailsId": "tattoo-of-the-arohongui-warrior"
+   }
+  ]
+ }
+}

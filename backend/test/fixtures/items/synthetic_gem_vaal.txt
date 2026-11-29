@@ -1,0 +1,19 @@
+Item Class: Skill Gems
+Rarity: Gem
+Vaal Grace
+--------
+Aura, Spell, AoE, Duration, Vaal
+Level: 21 (Max)
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 72
+Dex: 158
+--------
+Casts an aura that grants evasion to you and nearby allies.
+--------
+Experience: 1/1
+--------
+Place into an item socket of the right colour to gain this skill.
+--------
+Corrupted

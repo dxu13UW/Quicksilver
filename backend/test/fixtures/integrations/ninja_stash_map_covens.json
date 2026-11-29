@@ -1,0 +1,94 @@
+{
+ "note": "Trimmed to 2 real lines of 35; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=Map"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:30 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/6ae4f7128ff625e4b48efcc25a0eaea1"
+  ],
+  [
+   "age",
+   "1568"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 135350,
+    "name": "Map (Tier 16)",
+    "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhczJNYXBzL05ldy9NYXBOdW1iZXJzMTYiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MH1d/b4b8302406/MapNumbers16.png",
+    "variant": "Gen-24",
+    "itemClass": 2,
+    "sparkLine": {
+     "totalChange": 45,
+     "data": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      45
+     ]
+    },
+    "chaosValue": 2.9,
+    "exaltedValue": 3.27,
+    "divineValue": 0.01,
+    "count": 399,
+    "detailsId": "map-tier-16-t0-gen-24",
+    "listingCount": 181826
+   },
+   {
+    "id": 139821,
+    "name": "Baran Vaal Temple Map",
+    "icon": "https://web.poecdn.com/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvVmFhbFRlbXBsZTMiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwibW4iOjI0LCJtdCI6MCwibWMiOjF9XQ/13f71e3a1d/VaalTemple3.png",
+    "baseType": "Vaal Temple Map",
+    "variant": "Atlas",
+    "itemClass": 2,
+    "sparkLine": {
+     "totalChange": 940.3,
+     "data": [
+      null,
+      0,
+      null,
+      null,
+      null,
+      null,
+      940.3
+     ]
+    },
+    "chaosValue": 312.1,
+    "exaltedValue": 351.9,
+    "divineValue": 1.61,
+    "count": 7,
+    "detailsId": "baran-vaal-temple-map-t0-atlas",
+    "tradeInfo": [
+     {
+      "mod": "implicit.stat_2563183002",
+      "min": 0,
+      "max": 0,
+      "option": "1"
+     }
+    ],
+    "listingCount": 7
+   }
+  ]
+ }
+}

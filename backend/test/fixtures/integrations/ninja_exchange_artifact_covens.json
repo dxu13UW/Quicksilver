@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 4; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Artifact"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:08 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/8d7febb98615b767ab7fff94f04ddd3f"
+  ],
+  [
+   "age",
+   "404"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "burial-medallion",
+    "primaryValue": 1.38,
+    "volumePrimaryValue": 479.7,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.7227,
+    "sparkline": {
+     "totalChange": -58.52,
+     "data": [
+      5.55,
+      9.0,
+      -18.57,
+      -42.04,
+      -46.96,
+      -47.22,
+      -58.52
+     ]
+    }
+   },
+   {
+    "id": "astragali",
+    "primaryValue": 0.09553,
+    "volumePrimaryValue": 36.67,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 10.47,
+    "sparkline": {
+     "totalChange": -2.54,
+     "data": [
+      27.16,
+      11.69,
+      20.3,
+      41.49,
+      30.71,
+      -7.04,
+      -2.54
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "burial-medallion",
+    "name": "Burial Medallion",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9EYW5uaWdSZXJvbGxDdXJyZW5jeSIsInNjYWxlIjoxfV0/58eed604a2/DannigRerollCurrency.png",
+    "category": "Expedition",
+    "detailsId": "burial-medallion"
+   },
+   {
+    "id": "astragali",
+    "name": "Astragali",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXhwZWRpdGlvbi9HYW1ibGVyUmVmcmVzaEN1cnJlbmN5Iiwic2NhbGUiOjF9XQ/ff5640db4c/GamblerRefreshCurrency.png",
+    "category": "Expedition",
+    "detailsId": "astragali"
+   }
+  ]
+ }
+}

@@ -17,6 +17,51 @@ defmodule Quicksilver.Integrations.Urls do
   @spec trade_leagues() :: String.t()
   def trade_leagues, do: @pathofexile <> "/api/trade/data/leagues"
 
+  @doc "Trade search (POST, JSON body). Policy `trade-search-request-limit`."
+  @spec trade_search(String.t()) :: String.t()
+  def trade_search(league), do: @pathofexile <> "/api/trade/search/" <> segment(league)
+
+  @doc "Trade fetch for up to 10 listing ids of search `search_id`. Policy `trade-fetch-request-limit`."
+  @spec trade_fetch([String.t()], String.t()) :: String.t()
+  def trade_fetch(ids, search_id) do
+    @pathofexile <>
+      "/api/trade/fetch/" <>
+      Enum.map_join(ids, ",", &segment/1) <>
+      "?" <> URI.encode_query([{"query", search_id}], :rfc3986)
+  end
+
+  @doc "Trade static data: `:stats`, `:items` or `:static`."
+  @spec trade_data(:stats | :items | :static) :: String.t()
+  def trade_data(kind) when kind in [:stats, :items, :static],
+    do: @pathofexile <> "/api/trade/data/" <> Atom.to_string(kind)
+
+  @doc """
+  Trade **website** link for a search that was made (opens the same results in
+  the browser): `https://www.pathofexile.com/trade/search/<league>/<search id>`.
+  Only ever opened by the user (PROTOCOL `trade_url`).
+  """
+  @spec trade_site_search(String.t(), String.t()) :: String.t()
+  def trade_site_search(league, search_id),
+    do: @pathofexile <> "/trade/search/" <> segment(league) <> "/" <> segment(search_id)
+
+  @doc """
+  Trade **website** link that opens a query that was never sent to the API
+  (kill switch off, or the API locked out): the search body as JSON in the
+  `q` parameter, `https://www.pathofexile.com/trade/search/<league>?q=<json>`.
+  With `nil` it links to the empty search page of the league. The `q`
+  parameter is the trade site's own query-in-URL form (unverified that the
+  site keeps supporting it; see DATA_SOURCES.md).
+  """
+  @spec trade_site_query(String.t(), map() | nil) :: String.t()
+  def trade_site_query(league, nil), do: @pathofexile <> "/trade/search/" <> segment(league)
+
+  def trade_site_query(league, body) when is_map(body) do
+    trade_site_query(league, nil) <>
+      "?" <> URI.encode_query([{"q", Jason.encode!(body)}], :rfc3986)
+  end
+
+  defp segment(s), do: URI.encode(s, &URI.char_unreserved?/1)
+
   # --- poe.ninja ----------------------------------------------------------------
 
   @doc "poe.ninja index state: which leagues poe.ninja has economy data for."

@@ -11,8 +11,8 @@ config :quicksilver,
   announce_ready: true,
   hello_timeout_ms: 5_000,
   health_interval_ms: 5_000,
-  # Data sources shown as `idle` in `health` from startup (PROTOCOL.md, Week 2).
-  health_sources: ["poe_ninja", "trade_leagues"],
+  # Data sources shown as `idle` in `health` from startup (PROTOCOL.md "health").
+  health_sources: ["poe_ninja", "trade_leagues", "trade_api"],
   # nil = :filename.basedir(:user_config, "Quicksilver")
   settings_dir: nil
 

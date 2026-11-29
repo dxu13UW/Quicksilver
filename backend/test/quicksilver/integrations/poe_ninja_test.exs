@@ -284,6 +284,8 @@ defmodule Quicksilver.Integrations.PoeNinjaTest do
     assert Enum.member?(requested_urls(b), Urls.poe_ninja_exchange_overview(hc, "Currency"))
 
     # Back to Covens: still fresh, so pushed from cache without a request.
+    # (The push comes as soon as Currency arrives; let the cycle finish first.)
+    idle?(b)
     count = length(requested_urls(b))
     :ok = Leagues.set_current(b.leagues, "Covens")
     assert_receive {Quicksilver.Integrations, :rates, %{league: "Covens"}}, 2_000
@@ -308,6 +310,9 @@ defmodule Quicksilver.Integrations.PoeNinjaTest do
 
     send(gate, :open)
     assert {:ok, %{league: "Covens", divine_chaos: 216.2, stale: false}} = Task.await(caller)
+
+    # Rates are answered as soon as Currency arrives; the rest of the cycle follows.
+    eventually(fn -> length(requested_urls(b)) == 4 end)
 
     assert requested_urls(b) == [
              Urls.trade_leagues(),
@@ -362,5 +367,194 @@ defmodule Quicksilver.Integrations.PoeNinjaTest do
   test "space in league names is encoded as %20" do
     assert Urls.poe_ninja_exchange_overview("Hardcore Covens", "Currency") ==
              "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Hardcore%20Covens&type=Currency"
+  end
+
+  # --- Week 3: every ADR-004 poe.ninja type (PC-3, NFR-PERF-1) ------------------
+
+  @all_types Quicksilver.Integrations.Config.get(:poe_ninja_types)
+
+  # A route for every default type, each to its recorded Covens fixture.
+  defp all_routes(overrides \\ %{}) do
+    types =
+      for t <- @all_types, into: %{} do
+        {kind, type} = {elem(t, 0), elem(t, 1)}
+        lower = String.downcase(type)
+
+        case kind do
+          :exchange ->
+            {exchange_url(type), {:fixture, "ninja_exchange_#{lower}_covens"}}
+
+          :stash ->
+            {stash_url(type), {:fixture, "ninja_stash_#{lower}_covens"}}
+        end
+      end
+
+    routes() |> Map.merge(types) |> Map.merge(overrides)
+  end
+
+  defp stash_url(type), do: Urls.poe_ninja_stash_overview("Covens", type)
+  defp exchange_url(type), do: Urls.poe_ninja_exchange_overview("Covens", type)
+  defp idle?(b), do: eventually(fn -> :sys.get_state(b.ninja).cycle == nil end)
+
+  test "all eager types are fetched once, one by one; BaseType only on demand", ctx do
+    b = stack(ctx, all_routes(), types: @all_types)
+    assert {:ok, _} = PoeNinja.rates(b.ninja)
+    eager = Enum.count(@all_types, &(tuple_size(&1) == 2))
+    idle?(b)
+
+    urls = requested_urls(b) -- [Urls.trade_leagues(), Urls.poe_ninja_index_state()]
+    assert length(urls) == eager
+    assert hd(urls) == exchange_url("Currency")
+    assert urls == Enum.uniq(urls)
+    refute stash_url("BaseType") in urls
+
+    # Every tracked type answers from cache, with B4's fields.
+    for t <- @all_types, tuple_size(t) == 2 do
+      assert {:ok, %{type: type, stale: false, source: "poe_ninja"} = p} =
+               PoeNinja.items(b.ninja, elem(t, 1), timeout: 0)
+
+      assert p.divine_chaos == 216.2
+      assert p.items != [], "#{type} has no lines"
+    end
+
+    assert {:ok, %{kind: :stash, items: [gem | _]}} = PoeNinja.items(b.ninja, "SkillGem")
+    assert %{gem_level: 21, gem_quality: 23, corrupted: true, listing_count: 1} = gem
+
+    # Scarabs were removed in 3.30: the type is never requested.
+    refute exchange_url("Scarab") in urls
+
+    assert %{status: :ok} =
+             eventually(fn ->
+               e = health_entry(b.health, "poe_ninja")
+               e.status == :ok && e
+             end)
+  end
+
+  test "items/3 filters by name and base type", ctx do
+    b = stack(ctx, all_routes(), types: @all_types)
+
+    assert {:ok, %{items: [a]}} =
+             PoeNinja.items(b.ninja, "UniqueWeapon", name: "Foulborn Tremor Rod")
+
+    assert a.links == 6
+
+    assert {:ok, %{items: [_]}} =
+             PoeNinja.items(b.ninja, "ClusterJewel", base_type: "Small Cluster Jewel")
+
+    assert {:ok, %{items: []}} = PoeNinja.items(b.ninja, "UniqueWeapon", name: "Nope")
+
+    assert {:ok, %{items: [%{name: "Divine Orb", chaos: 216.2}]}} =
+             PoeNinja.items(b.ninja, "Currency", name: "Divine Orb")
+  end
+
+  test "on-demand BaseType: first use waits for the fetch, later uses are cached", ctx do
+    types = [{:exchange, "Currency"}, {:stash, "BaseType", :on_demand}]
+    b = stack(ctx, all_routes(), types: types)
+    assert {:ok, _} = PoeNinja.rates(b.ninja)
+    idle?(b)
+    refute stash_url("BaseType") in requested_urls(b)
+
+    # timeout: 0 never waits (without auto refresh it doesn't start a fetch either).
+    assert {:error, :unavailable} = PoeNinja.items(b.ninja, "BaseType", timeout: 0)
+
+    assert {:ok, %{items: [ring]}} = PoeNinja.items(b.ninja, "BaseType", name: "Unset Ring")
+    assert %{ilvl: 85, influences: ["Shaper", "Hunter"]} = ring
+    assert {:ok, _} = PoeNinja.items(b.ninja, "BaseType")
+    assert Enum.count(requested_urls(b), &(&1 == stash_url("BaseType"))) == 1
+
+    assert [_, %{type: "BaseType", kind: :stash, refresh: :on_demand}] = PoeNinja.types(b.ninja)
+  end
+
+  test "an idle on-demand type isn't refreshed and its expired data is dropped", ctx do
+    types = [{:exchange, "Currency"}, {:stash, "BaseType", :on_demand}]
+    b = stack(ctx, all_routes(), types: types)
+
+    assert {:ok, _} = PoeNinja.items(b.ninja, "BaseType")
+    idle?(b)
+    key = {"Covens", :stash, "BaseType"}
+    past = System.monotonic_time(:millisecond) - 1
+
+    :sys.replace_state(b.ninja, fn s ->
+      s
+      |> put_in([:entries, key, :expires_at], past)
+      |> put_in([:last_used, "BaseType"], past - 7_200_000)
+    end)
+
+    PoeNinja.refresh(b.ninja)
+    idle?(b)
+    assert Enum.count(requested_urls(b), &(&1 == stash_url("BaseType"))) == 1
+    refute Map.has_key?(:sys.get_state(b.ninja).entries, key)
+  end
+
+  test "a type a caller waits for jumps the queue", ctx do
+    gated =
+      all_routes(%{
+        exchange_url("Currency") => {:gate, self(), {:fixture, "ninja_exchange_currency_covens"}}
+      })
+
+    b = stack(ctx, gated, types: @all_types, request_gap_ms: 50)
+    rates = Task.async(fn -> PoeNinja.rates(b.ninja) end)
+    assert_receive {:fixture_gate, gate, _}, 1_000
+
+    # While Currency is in flight, a price check asks for ClusterJewel.
+    check = Task.async(fn -> PoeNinja.items(b.ninja, "ClusterJewel") end)
+    eventually(fn -> :sys.get_state(b.ninja).item_waiters != [] end)
+    send(gate, :open)
+
+    assert {:ok, _} = Task.await(rates)
+    assert {:ok, %{items: [_ | _]}} = Task.await(check)
+
+    urls = requested_urls(b) -- [Urls.trade_leagues(), Urls.poe_ninja_index_state()]
+    assert Enum.take(urls, 2) == [exchange_url("Currency"), stash_url("ClusterJewel")]
+  end
+
+  test "any failed type makes health degraded; its stale data is still served", ctx do
+    expired = [headers: [{"cache-control", "max-age=1"}, {"age", "1"}]]
+
+    b =
+      stack(
+        ctx,
+        all_routes(%{
+          stash_url("SkillGem") => [
+            {:fixture, "ninja_stash_skillgem_covens", expired},
+            {:error, :econnrefused}
+          ]
+        }),
+        types: [{:exchange, "Currency"}, {:stash, "SkillGem"}, {:stash, "Map"}],
+        floor_ttl_s: 0
+      )
+
+    assert {:ok, %{stale: false}} = PoeNinja.items(b.ninja, "SkillGem")
+    idle?(b)
+    PoeNinja.refresh(b.ninja)
+
+    assert %{status: :degraded, detail: "showing cached data: network error"} =
+             eventually(fn ->
+               e = health_entry(b.health, "poe_ninja")
+               e.status == :degraded && e
+             end)
+
+    assert {:ok, %{stale: true, items: [_ | _]}} = PoeNinja.items(b.ninja, "SkillGem")
+    assert {:ok, %{stale: false}} = PoeNinja.rates(b.ninja)
+  end
+
+  test "a type that never loaded: :unavailable at once while backing off, health degraded",
+       ctx do
+    failing = {:fixture, "ninja_stash_skillgem_covens", status: 503}
+
+    b =
+      stack(ctx, all_routes(%{stash_url("SkillGem") => failing}),
+        types: [{:exchange, "Currency"}, {:stash, "SkillGem"}]
+      )
+
+    assert {:error, :unavailable} = PoeNinja.items(b.ninja, "SkillGem")
+    assert {:error, :unavailable} = PoeNinja.items(b.ninja, "SkillGem")
+    assert Enum.count(requested_urls(b), &(&1 == stash_url("SkillGem"))) == 1
+
+    assert %{status: :degraded, detail: "some prices unavailable: HTTP 503"} =
+             eventually(fn ->
+               e = health_entry(b.health, "poe_ninja")
+               e.status == :degraded && e
+             end)
   end
 end

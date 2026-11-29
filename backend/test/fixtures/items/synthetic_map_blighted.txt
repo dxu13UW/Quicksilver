@@ -1,0 +1,17 @@
+Item Class: Maps
+Rarity: Rare
+Grim Halls
+Blighted Strand Map
+--------
+Map Tier: 16
+Item Quantity: +72% (augmented)
+Item Rarity: +38% (augmented)
+Monster Pack Size: +24% (augmented)
+Quality: +20% (augmented)
+--------
+Item Level: 83
+--------
+Monsters deal 98% extra Physical Damage as Fire
+Players have 40% less Recovery Rate of Life and Energy Shield
+--------
+Travel to this Map by using it in a personal Map Device. Maps can only be used once.

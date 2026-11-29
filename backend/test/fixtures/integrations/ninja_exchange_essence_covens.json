@@ -1,0 +1,112 @@
+{
+ "note": "Trimmed to 2 real lines of 101; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/exchange/current/overview?league=Covens&type=Essence"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:06 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/5a716d00912e2029e33c4b2c68d0c432"
+  ],
+  [
+   "age",
+   "472"
+  ]
+ ],
+ "body": {
+  "core": {
+   "items": [
+    {
+     "id": "chaos",
+     "name": "Chaos Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png",
+     "category": "Currency",
+     "detailsId": "chaos-orb"
+    },
+    {
+     "id": "divine",
+     "name": "Divine Orb",
+     "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNb2RWYWx1ZXMiLCJzY2FsZSI6MX1d/ec48896769/CurrencyModValues.png",
+     "category": "Currency",
+     "detailsId": "divine-orb"
+    }
+   ],
+   "rates": {
+    "divine": 0.005147
+   },
+   "primary": "chaos",
+   "secondary": "divine"
+  },
+  "lines": [
+   {
+    "id": "deafening-essence-of-doubt",
+    "primaryValue": 6.77,
+    "volumePrimaryValue": 35536,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.1478,
+    "sparkline": {
+     "totalChange": 94.57,
+     "data": [
+      9.25,
+      17.79,
+      50.85,
+      78.33,
+      77.9,
+      59.41,
+      94.57
+     ]
+    }
+   },
+   {
+    "id": "deafening-essence-of-fear",
+    "primaryValue": 7.06,
+    "volumePrimaryValue": 43431,
+    "maxVolumeCurrency": "chaos",
+    "maxVolumeRate": 0.1417,
+    "sparkline": {
+     "totalChange": 76.56,
+     "data": [
+      5.21,
+      11.72,
+      44.59,
+      67.57,
+      61.3,
+      48.27,
+      76.56
+     ]
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "deafening-essence-of-doubt",
+    "name": "Deafening Essence of Doubt",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9Eb3VidDciLCJzY2FsZSI6MX1d/663b299868/Doubt7.png",
+    "category": "Essences",
+    "detailsId": "deafening-essence-of-doubt"
+   },
+   {
+    "id": "deafening-essence-of-fear",
+    "name": "Deafening Essence of Fear",
+    "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRXNzZW5jZS9GZWFyNyIsInNjYWxlIjoxfV0/0b0dcd4320/Fear7.png",
+    "category": "Essences",
+    "detailsId": "deafening-essence-of-fear"
+   }
+  ]
+ }
+}

@@ -1,0 +1,171 @@
+{
+  "recorded_at": "2026-11-23T22:27:38Z",
+  "request": {
+    "method": "GET",
+    "url": "https://www.pathofexile.com/api/trade/data/static"
+  },
+  "status": 200,
+  "headers": [
+    [
+      "date",
+      "Mon, 23 Nov 2026 22:27:55 GMT"
+    ],
+    [
+      "content-type",
+      "application/json"
+    ],
+    [
+      "last-modified",
+      "Mon, 23 Nov 2026 22:00:26 GMT"
+    ],
+    [
+      "cache-control",
+      "public, max-age=300"
+    ],
+    [
+      "age",
+      "147"
+    ],
+    [
+      "expires",
+      "Mon, 23 Nov 2026 22:32:55 GMT"
+    ]
+  ],
+  "note": "Trimmed: Currency and Fragments groups, first 12 entries each. Live: 21 groups.",
+  "body": {
+    "result": [
+      {
+        "id": "Currency",
+        "label": "Currency",
+        "entries": [
+          {
+            "id": "alt",
+            "text": "Orb of Alteration",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxNYWdpYyIsInNjYWxlIjoxfV0/6308fc8ca2/CurrencyRerollMagic.png"
+          },
+          {
+            "id": "fusing",
+            "text": "Orb of Fusing",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXRMaW5rcyIsInNjYWxlIjoxfV0/c5e1959880/CurrencyRerollSocketLinks.png"
+          },
+          {
+            "id": "alch",
+            "text": "Orb of Alchemy",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlVG9SYXJlIiwic2NhbGUiOjF9XQ/0c72cd1d44/CurrencyUpgradeToRare.png"
+          },
+          {
+            "id": "chaos",
+            "text": "Chaos Orb",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxSYXJlIiwic2NhbGUiOjF9XQ/46a2347805/CurrencyRerollRare.png"
+          },
+          {
+            "id": "gcp",
+            "text": "Gemcutter's Prism",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lHZW1RdWFsaXR5Iiwic2NhbGUiOjF9XQ/dbe9678a28/CurrencyGemQuality.png"
+          },
+          {
+            "id": "exalted",
+            "text": "Exalted Orb",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lBZGRNb2RUb1JhcmUiLCJzY2FsZSI6MX1d/33f2656aea/CurrencyAddModToRare.png"
+          },
+          {
+            "id": "chrome",
+            "text": "Chromatic Orb",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXRDb2xvdXJzIiwic2NhbGUiOjF9XQ/19c8ddae20/CurrencyRerollSocketColours.png"
+          },
+          {
+            "id": "jewellers",
+            "text": "Jeweller's Orb",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lSZXJvbGxTb2NrZXROdW1iZXJzIiwic2NhbGUiOjF9XQ/ba411ff58a/CurrencyRerollSocketNumbers.png"
+          },
+          {
+            "id": "engineers",
+            "text": "Engineer's Orb",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvRW5naW5lZXJzT3JiIiwic2NhbGUiOjF9XQ/114b671d41/EngineersOrb.png"
+          },
+          {
+            "id": "infused-engineers-orb",
+            "text": "Infused Engineer's Orb",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvSW5mdXNlZEVuZ2luZWVyc09yYiIsInNjYWxlIjoxfV0/55774baf2f/InfusedEngineersOrb.png"
+          },
+          {
+            "id": "chance",
+            "text": "Orb of Chance",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lVcGdyYWRlUmFuZG9tbHkiLCJzY2FsZSI6MX1d/a3f9bf0917/CurrencyUpgradeRandomly.png"
+          },
+          {
+            "id": "chisel",
+            "text": "Cartographer's Chisel",
+            "image": "/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQ3VycmVuY3kvQ3VycmVuY3lNYXBRdWFsaXR5Iiwic2NhbGUiOjF9XQ/0246313b99/CurrencyMapQuality.png"
+          }
+        ]
+      },
+      {
+        "id": "Fragments",
+        "label": "Fragments, Threads & Mapping",
+        "entries": [
+          {
+            "id": "hydra",
+            "text": "Fragment of the Hydra",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRIeWRyYSIsInNjYWxlIjoxfV0/975dcd6b1c/FragmentHydra.png"
+          },
+          {
+            "id": "phoenix",
+            "text": "Fragment of the Phoenix",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRQaG9lbml4Iiwic2NhbGUiOjF9XQ/3091d971ad/FragmentPhoenix.png"
+          },
+          {
+            "id": "minot",
+            "text": "Fragment of the Minotaur",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRNaW5vdGF1ciIsInNjYWxlIjoxfV0/e976236f7a/FragmentMinotaur.png"
+          },
+          {
+            "id": "chimer",
+            "text": "Fragment of the Chimera",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcHMvRnJhZ21lbnRDaGltZXJhIiwic2NhbGUiOjF9XQ/191b838e55/FragmentChimera.png"
+          },
+          {
+            "id": "fragment-of-enslavement",
+            "text": "Fragment of Enslavement",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuRmlyZSIsInNjYWxlIjoxfV0/7497ffd64d/AtlasMapGuardianFire.png"
+          },
+          {
+            "id": "fragment-of-eradication",
+            "text": "Fragment of Eradication",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuTGlnaHRuaW5nIiwic2NhbGUiOjF9XQ/e6e792e80e/AtlasMapGuardianLightning.png"
+          },
+          {
+            "id": "fragment-of-constriction",
+            "text": "Fragment of Constriction",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuSG9seSIsInNjYWxlIjoxfV0/b9ef66f983/AtlasMapGuardianHoly.png"
+          },
+          {
+            "id": "fragment-of-purification",
+            "text": "Fragment of Purification",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9BdGxhc01hcEd1YXJkaWFuQ2hhb3MiLCJzY2FsZSI6MX1d/7938e7a7ee/AtlasMapGuardianChaos.png"
+          },
+          {
+            "id": "fragment-of-terror",
+            "text": "Fragment of Terror",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMSIsInNjYWxlIjoxfV0/322988dd38/UberElder01.png"
+          },
+          {
+            "id": "fragment-of-emptiness",
+            "text": "Fragment of Emptiness",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMiIsInNjYWxlIjoxfV0/085f7abd0b/UberElder02.png"
+          },
+          {
+            "id": "fragment-of-shape",
+            "text": "Fragment of Shape",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwMyIsInNjYWxlIjoxfV0/4a8c196777/UberElder03.png"
+          },
+          {
+            "id": "fragment-of-knowledge",
+            "text": "Fragment of Knowledge",
+            "image": "/gen/image/WzI4LDE0LHsiZiI6IjJESXRlbXMvTWFwcy9VYmVyRWxkZXIwNCIsInNjYWxlIjoxfV0/096ec774b0/UberElder04.png"
+          }
+        ]
+      }
+    ]
+  }
+}

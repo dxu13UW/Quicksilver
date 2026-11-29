@@ -1,0 +1,123 @@
+{
+ "note": "Trimmed to 2 real lines of 39; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=UniqueFlask"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:29 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/6201276de84e02f27414b08c59159624"
+  ],
+  [
+   "age",
+   "1570"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 100499,
+    "name": "Progenesis",
+    "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvVWJlck1hdmVuRmxhc2siLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MSwibGV2ZWwiOjEsImZpIjp0cnVlfV0/1883213ee8/UberMavenFlask.png",
+    "levelRequired": 60,
+    "baseType": "Amethyst Flask",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 177.3,
+     "data": [
+      0,
+      40.93,
+      90.42,
+      127.2,
+      151.0,
+      165.6,
+      177.3
+     ]
+    },
+    "explicitModifiers": [
+     {
+      "text": "(10-20)% reduced Charges per use",
+      "optional": false
+     },
+     {
+      "text": "(1-35)% reduced Duration",
+      "optional": true
+     },
+     {
+      "text": "(1-35)% increased Duration",
+      "optional": true
+     },
+     {
+      "text": "When Hit during effect, 25% of Life loss from Damage taken occurs over 4 seconds instead",
+      "optional": false
+     }
+    ],
+    "flavourText": "They were bred in a cosmic ocean of raw creation.\nFeasting and drinking of the milk of the mother,\nthey fought to the death for every last drop.",
+    "itemType": "Utility Flask",
+    "chaosValue": 26883,
+    "exaltedValue": 30311,
+    "divineValue": 139.0,
+    "count": 81,
+    "detailsId": "progenesis",
+    "listingCount": 81
+   },
+   {
+    "id": 124913,
+    "name": "Wine of the Prophet",
+    "icon": "https://web.poecdn.com/gen/image/WzksMTQseyJmIjoiMkRJdGVtcy9GbGFza3MvQm90dGxlZEZ1dHVyZXMiLCJ3IjoxLCJoIjoyLCJzY2FsZSI6MSwibGV2ZWwiOjF9XQ/70846e66e7/BottledFutures.png",
+    "levelRequired": 33,
+    "baseType": "Gold Flask",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 666.0,
+     "data": [
+      0,
+      87.45,
+      293.1,
+      415.1,
+      504.7,
+      689.5,
+      666.0
+     ]
+    },
+    "explicitModifiers": [
+     {
+      "text": "+60 to Maximum Charges",
+      "optional": false
+     },
+     {
+      "text": "(20-100)% increased Charges per use",
+      "optional": false
+     },
+     {
+      "text": "Grants a random Divination Buff for 20 seconds when Used",
+      "optional": false
+     }
+    ],
+    "flavourText": "\"To proclaim a vision of the future is to make it so,\nfor those that have the will, and the way!\"\n- High Templar Andronicus",
+    "itemType": "Utility Flask",
+    "chaosValue": 14118,
+    "exaltedValue": 15919,
+    "divineValue": 73.0,
+    "count": 72,
+    "detailsId": "wine-of-the-prophet",
+    "listingCount": 72
+   }
+  ]
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "note": "Trimmed to 2 real lines of 4; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=Invitation"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:32 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/4bfeb44f3ce4458fe37bdc2019583e43"
+  ],
+  [
+   "age",
+   "1584"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 93814,
+    "name": "Incandescent Invitation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9DbGVhbnNpbmdGaXJlT3JiUXVlc3Q1IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/e6f9234053/CleansingFireOrbQuest5.png",
+    "itemClass": 0,
+    "sparkLine": {
+     "totalChange": 409.0,
+     "data": [
+      0,
+      51.32,
+      71.05,
+      163.2,
+      163.2,
+      182.2,
+      409.0
+     ]
+    },
+    "flavourText": "From the corona of an ancient star,\nthe Searing Exarch seeks to master the Atlas.",
+    "chaosValue": 386.8,
+    "exaltedValue": 436.1,
+    "divineValue": 2.0,
+    "count": 399,
+    "detailsId": "incandescent-invitation",
+    "listingCount": 3265
+   },
+   {
+    "id": 93816,
+    "name": "Screaming Invitation",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUXVlc3RJdGVtcy9UYW5nbGVkT3JiUXVlc3Q1IiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/75de691c2b/TangledOrbQuest5.png",
+    "itemClass": 0,
+    "sparkLine": {
+     "totalChange": 79.07,
+     "data": [
+      0,
+      34.26,
+      29.63,
+      34.26,
+      28.7,
+      20.37,
+      79.07
+     ]
+    },
+    "flavourText": "From the heart of the Tangle, the Eater of Worlds\nreaches out for control of the Atlas.",
+    "chaosValue": 193.4,
+    "exaltedValue": 218.1,
+    "divineValue": 1.0,
+    "count": 399,
+    "detailsId": "screaming-invitation",
+    "listingCount": 3046
+   }
+  ]
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "note": "Trimmed to 2 real lines of 591; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=ClusterJewel"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:31 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/4b3efe6b9d74a6ff82811d7825864fa7"
+  ],
+  [
+   "age",
+   "1579"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 63971,
+    "name": "Minions deal 10% increased Damage",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UzIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/db35e60885/NewGemBase3.png",
+    "levelRequired": 84,
+    "baseType": "Large Cluster Jewel",
+    "variant": "12 passives",
+    "itemClass": 2,
+    "sparkLine": {
+     "totalChange": 51.37,
+     "data": [
+      0,
+      20.67,
+      88.42,
+      89.22,
+      86.02,
+      85.89,
+      51.37
+     ]
+    },
+    "itemType": "Cluster Jewel",
+    "chaosValue": 4835,
+    "exaltedValue": 5452,
+    "divineValue": 25.0,
+    "count": 312,
+    "detailsId": "minions-deal-10-increased-damage-12-passives-84",
+    "tradeInfo": [
+     {
+      "mod": "enchant.stat_3948993189",
+      "min": 0,
+      "max": 0,
+      "option": "17"
+     },
+     {
+      "mod": "enchant.stat_3086156145",
+      "min": 12,
+      "max": 12
+     }
+    ],
+    "listingCount": 312
+   },
+   {
+    "id": 71084,
+    "name": "6% increased Mana Reservation Efficiency of Skills",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL05ld0dlbUJhc2UxIiwidyI6MSwiaCI6MSwic2NhbGUiOjF9XQ/0eb1a9d981/NewGemBase1.png",
+    "levelRequired": 84,
+    "baseType": "Small Cluster Jewel",
+    "variant": "3 passives",
+    "itemClass": 2,
+    "sparkLine": {
+     "totalChange": 125.5,
+     "data": [
+      0,
+      51.74,
+      74.91,
+      134.8,
+      121.7,
+      98.6,
+      125.5
+     ]
+    },
+    "itemType": "Jewel",
+    "chaosValue": 2901,
+    "exaltedValue": 3271,
+    "divineValue": 15.0,
+    "count": 396,
+    "detailsId": "6-increased-mana-reservation-efficiency-of-skills-3-passives-84",
+    "tradeInfo": [
+     {
+      "mod": "enchant.stat_3948993189",
+      "min": 0,
+      "max": 0,
+      "option": "54"
+     },
+     {
+      "mod": "enchant.stat_3086156145",
+      "min": 3,
+      "max": 3
+     }
+    ],
+    "listingCount": 396
+   }
+  ]
+ }
+}

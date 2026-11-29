@@ -1,0 +1,16 @@
+Item Class: Helmets
+Rarity: Rare
+Doom Visor
+Hubris Circlet
+--------
+Item Level: 86
+--------
+{ Implicit Modifier — Life }
++30(25-40) to maximum Life (implicit)
+--------
+{ Prefix Modifier "Prime" (Tier: 1) — Defences, Energy Shield }
++48(48-50) to maximum Energy Shield
+{ Suffix Modifier "of the Rainbow" (Tier: 2) — Elemental, Fire, Cold, Lightning, Resistance }
++14(13-15)% to all Elemental Resistances
+--------
+Eater of Worlds Item

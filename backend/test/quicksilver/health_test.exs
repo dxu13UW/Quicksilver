@@ -10,10 +10,10 @@ defmodule Quicksilver.HealthTest do
     %{health: name}
   end
 
-  test "Week 2 sources start idle, in PROTOCOL order", %{health: h} do
+  test "configured sources (incl. trade_api, Week 3) start idle, in PROTOCOL order", %{health: h} do
     assert %{uptime_s: up, sources: sources} = Health.payload(h)
     assert is_integer(up)
-    assert Enum.map(sources, & &1.name) == ["poe_ninja", "trade_leagues"]
+    assert Enum.map(sources, & &1.name) == ["poe_ninja", "trade_leagues", "trade_api"]
     assert Enum.all?(sources, &(&1.status == "idle"))
   end
 
@@ -33,7 +33,7 @@ defmodule Quicksilver.HealthTest do
 
     given = ~U[2026-11-19 21:00:00.000Z]
     Health.report(h, :trade_leagues, status: :ok, last_success: given)
-    [_, leagues] = Health.snapshot(h)
+    [_, leagues | _] = Health.snapshot(h)
     assert leagues.last_success == given
   end
 

@@ -1,0 +1,12 @@
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 20 (Max)
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Str: 98
+Dex: 68

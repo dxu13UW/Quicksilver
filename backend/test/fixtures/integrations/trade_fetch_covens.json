@@ -1,0 +1,2055 @@
+{
+  "recorded_at": "2026-11-23T22:27:38Z",
+  "request": {
+    "method": "GET",
+    "url": "https://www.pathofexile.com/api/trade/fetch/<10 ids>?query=<search id>"
+  },
+  "status": 200,
+  "headers": [
+    [
+      "date",
+      "Mon, 23 Nov 2026 22:27:46 GMT"
+    ],
+    [
+      "content-type",
+      "application/json"
+    ],
+    [
+      "x-rate-limit-policy",
+      "trade-fetch-request-limit"
+    ],
+    [
+      "x-rate-limit-rules",
+      "Ip"
+    ],
+    [
+      "x-rate-limit-ip",
+      "12:4:10,16:12:300,50:300:300,1000:21600:1800"
+    ],
+    [
+      "x-rate-limit-ip-state",
+      "1:4:0,1:12:0,1:300:0,4:21600:0"
+    ]
+  ],
+  "note": "10 listings. Seller account and character names replaced with placeholders (SellerAccountN#0000 / SellerCharacterN); icons trimmed.",
+  "body": {
+    "result": [
+      {
+        "id": "409e3351985074996b068c807715c88374b72072ece8cf05f4c00adcdb23a19b",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-13T20:27:10Z",
+          "stash": {
+            "name": "~price 1 alch",
+            "x": 23,
+            "y": 1
+          },
+          "price": {
+            "type": "~price",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount0#0000",
+            "online": {
+              "league": "Covens",
+              "status": "afk"
+            },
+            "lastCharacterName": "SellerCharacter0",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter0 Hi, I would like to buy your Kraken Knuckle Two-Stone Ring listed for 1 alch in Covens (stash tab \"~price 1 alch\"; position: left 24, top 2)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "409e3351985074996b068c807715c88374b72072ece8cf05f4c00adcdb23a19b",
+          "name": "Kraken Knuckle",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 21,
+          "identified": true,
+          "note": "~price 1 alch",
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "20",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+16% to Fire and Cold Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_2915988346",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "Adds 1 to 2 Physical Damage to Attacks",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3032590688",
+              "mods": [
+                {
+                  "name": "Glinting",
+                  "tier": "P6",
+                  "level": 5,
+                  "magnitudes": [
+                    {
+                      "min": "1",
+                      "max": "1"
+                    },
+                    {
+                      "min": "2",
+                      "max": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "14% increased Global Accuracy Rating",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_624954515",
+              "mods": [
+                {
+                  "name": "of Light",
+                  "tier": "S2",
+                  "level": 15,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "15"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+4 to maximum Energy Shield",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3489782002",
+              "mods": [
+                {
+                  "name": "Glimmering",
+                  "tier": "P10",
+                  "level": 11,
+                  "magnitudes": [
+                    {
+                      "min": "4",
+                      "max": "8"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Regenerate 3.3 Life per second",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3325883026",
+              "mods": [
+                {
+                  "name": "of the Lizard",
+                  "tier": "S6",
+                  "level": 7,
+                  "magnitudes": [
+                    {
+                      "min": "2.1",
+                      "max": "8"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "17% increased Light Radius",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1263695895",
+              "mods": [
+                {
+                  "name": "of Light",
+                  "tier": "S2",
+                  "level": 15,
+                  "magnitudes": [
+                    {
+                      "min": "16",
+                      "max": "20"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_3032590688",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_624954515",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_3489782002",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_3325883026",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_1263695895",
+                  [
+                    2
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_2915988346",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KS3Jha2VuIEtudWNrbGUNClR3by1TdG9uZSBSaW5nDQotLS0tLS0tLQ0KUmVxdWlyZW1lbnRzOg0KTGV2ZWw6IDIwDQotLS0tLS0tLQ0KSXRlbSBMZXZlbDogMjENCi0tLS0tLS0tDQorMTYlIHRvIEZpcmUgYW5kIENvbGQgUmVzaXN0YW5jZXMNCi0tLS0tLS0tDQpBZGRzIDEgdG8gMiBQaHlzaWNhbCBEYW1hZ2UgdG8gQXR0YWNrcw0KMTQlIGluY3JlYXNlZCBHbG9iYWwgQWNjdXJhY3kgUmF0aW5nDQorNCB0byBtYXhpbXVtIEVuZXJneSBTaGllbGQNClJlZ2VuZXJhdGUgMy4zIExpZmUgcGVyIHNlY29uZA0KMTclIGluY3JlYXNlZCBMaWdodCBSYWRpdXMNCi0tLS0tLS0tDQpOb3RlOiB+cHJpY2UgMSBhbGNoDQo="
+          }
+        }
+      },
+      {
+        "id": "6ab5d0b02f3de8841af44a6a1f14f9a308224bc510cea452821a2d9a0d39354c",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-15T21:54:10Z",
+          "stash": {
+            "name": "~price 1 alch",
+            "x": 4,
+            "y": 0
+          },
+          "price": {
+            "type": "~price",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount1#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter1",
+            "language": "es_ES",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter1 Hola, quisiera comprar tu Espiral de desprecio Anillo de dos piedras listado por 1 alch en Covens (pestaÃ±a de alijo \"~price 1 alch\"; posiciÃ³n: izquierda 5, arriba 1)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "6ab5d0b02f3de8841af44a6a1f14f9a308224bc510cea452821a2d9a0d39354c",
+          "name": "Loath Spiral",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 55,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "42",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+13% to Cold and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_4277795662",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "Adds 3 to 5 Physical Damage to Attacks",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3032590688",
+              "mods": [
+                {
+                  "name": "Burnished",
+                  "tier": "P5",
+                  "level": 13,
+                  "magnitudes": [
+                    {
+                      "min": "2",
+                      "max": "3"
+                    },
+                    {
+                      "min": "4",
+                      "max": "5"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+28% to [PlayerItemRarity|Item Rarity]",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3917489142",
+              "mods": [
+                {
+                  "name": "Magpie's",
+                  "tier": "P4",
+                  "level": 20,
+                  "magnitudes": [
+                    {
+                      "min": "8",
+                      "max": "12"
+                    }
+                  ]
+                },
+                {
+                  "name": "of Archaeology",
+                  "tier": "S2",
+                  "level": 53,
+                  "magnitudes": [
+                    {
+                      "min": "15",
+                      "max": "20"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Gain 2 Life per Enemy Hit with Attacks",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2797971005",
+              "mods": [
+                {
+                  "name": "of Rejuvenation",
+                  "tier": "S1",
+                  "level": 8,
+                  "magnitudes": [
+                    {
+                      "min": "2",
+                      "max": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Gain 9 Mana per Enemy Killed",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1368271171",
+              "mods": [
+                {
+                  "name": "of Osmosis",
+                  "tier": "S5",
+                  "level": 24,
+                  "magnitudes": [
+                    {
+                      "min": "7",
+                      "max": "10"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_3032590688",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_3917489142",
+                  [
+                    2,
+                    4
+                  ]
+                ],
+                [
+                  "explicit.stat_2797971005",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_1368271171",
+                  [
+                    0
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_4277795662",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KTG9hdGggU3BpcmFsDQpUd28tU3RvbmUgUmluZw0KLS0tLS0tLS0NClJlcXVpcmVtZW50czoNCkxldmVsOiA0Mg0KLS0tLS0tLS0NCkl0ZW0gTGV2ZWw6IDU1DQotLS0tLS0tLQ0KKzEzJSB0byBDb2xkIGFuZCBMaWdodG5pbmcgUmVzaXN0YW5jZXMNCi0tLS0tLS0tDQpBZGRzIDMgdG8gNSBQaHlzaWNhbCBEYW1hZ2UgdG8gQXR0YWNrcw0KKzI4JSB0byBJdGVtIFJhcml0eQ0KR2FpbiAyIExpZmUgcGVyIEVuZW15IEhpdCB3aXRoIEF0dGFja3MNCkdhaW4gOSBNYW5hIHBlciBFbmVteSBLaWxsZWQNCg=="
+          }
+        }
+      },
+      {
+        "id": "d30241d4ffdb4636350b84d9000ff8f419547036e3dfea752e18986f9129fae5",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-22T17:18:55Z",
+          "stash": {
+            "name": "~price 1 alch",
+            "x": 6,
+            "y": 5
+          },
+          "price": {
+            "type": "~price",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount2#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter2",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter2 Hi, I would like to buy your Pandemonium Grasp Two-Stone Ring listed for 1 alch in Covens (stash tab \"~price 1 alch\"; position: left 7, top 6)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "d30241d4ffdb4636350b84d9000ff8f419547036e3dfea752e18986f9129fae5",
+          "name": "Pandemonium Grasp",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 29,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "23",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+16% to Cold and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_4277795662",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "+14 to Dexterity",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3261801346",
+              "mods": [
+                {
+                  "name": "of the Lynx",
+                  "tier": "S8",
+                  "level": 11,
+                  "magnitudes": [
+                    {
+                      "min": "13",
+                      "max": "17"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+23 to Evasion Rating",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2144192055",
+              "mods": [
+                {
+                  "name": "Dancer's",
+                  "tier": "P6",
+                  "level": 18,
+                  "magnitudes": [
+                    {
+                      "min": "11",
+                      "max": "35"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Regenerate 1.9 Life per second",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3325883026",
+              "mods": [
+                {
+                  "name": "of the Newt",
+                  "tier": "S7",
+                  "magnitudes": [
+                    {
+                      "min": "1",
+                      "max": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+30 to maximum Mana",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1050105434",
+              "mods": [
+                {
+                  "name": "Sapphire",
+                  "tier": "P10",
+                  "level": 23,
+                  "magnitudes": [
+                    {
+                      "min": "30",
+                      "max": "34"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "32% increased Mana Regeneration Rate",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_789117908",
+              "mods": [
+                {
+                  "name": "of Elation",
+                  "tier": "S4",
+                  "level": 29,
+                  "magnitudes": [
+                    {
+                      "min": "30",
+                      "max": "39"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_3261801346",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_2144192055",
+                  [
+                    4
+                  ]
+                ],
+                [
+                  "explicit.stat_3325883026",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_1050105434",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_789117908",
+                  [
+                    2
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_4277795662",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KUGFuZGVtb25pdW0gR3Jhc3ANClR3by1TdG9uZSBSaW5nDQotLS0tLS0tLQ0KUmVxdWlyZW1lbnRzOg0KTGV2ZWw6IDIzDQotLS0tLS0tLQ0KSXRlbSBMZXZlbDogMjkNCi0tLS0tLS0tDQorMTYlIHRvIENvbGQgYW5kIExpZ2h0bmluZyBSZXNpc3RhbmNlcw0KLS0tLS0tLS0NCisxNCB0byBEZXh0ZXJpdHkNCisyMyB0byBFdmFzaW9uIFJhdGluZw0KUmVnZW5lcmF0ZSAxLjkgTGlmZSBwZXIgc2Vjb25kDQorMzAgdG8gbWF4aW11bSBNYW5hDQozMiUgaW5jcmVhc2VkIE1hbmEgUmVnZW5lcmF0aW9uIFJhdGUNCg=="
+          }
+        }
+      },
+      {
+        "id": "f343ddef791666e17749168cc1b7e4ef01d582903fde78470a66dc99d68194ec",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-22T19:27:09Z",
+          "stash": {
+            "name": "~price 1 alch",
+            "x": 0,
+            "y": 4
+          },
+          "price": {
+            "type": "~price",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount3#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter3",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter3 Hi, I would like to buy your Brimstone Whorl Two-Stone Ring listed for 1 alch in Covens (stash tab \"~price 1 alch\"; position: left 1, top 5)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "f343ddef791666e17749168cc1b7e4ef01d582903fde78470a66dc99d68194ec",
+          "name": "Brimstone Whorl",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 47,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "28",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+15% to Fire and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_3441501978",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "14% increased Cast Speed",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2891184298",
+              "mods": [
+                {
+                  "name": "of Expertise",
+                  "tier": "S1",
+                  "level": 30,
+                  "magnitudes": [
+                    {
+                      "min": "13",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+9 to maximum Life",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3299347043",
+              "mods": [
+                {
+                  "name": "Hale",
+                  "tier": "P8",
+                  "magnitudes": [
+                    {
+                      "min": "3",
+                      "max": "9"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+44 to maximum Mana",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1050105434",
+              "mods": [
+                {
+                  "name": "Aqua",
+                  "tier": "P8",
+                  "level": 35,
+                  "magnitudes": [
+                    {
+                      "min": "40",
+                      "max": "44"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+7% to all Elemental Resistances",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2901986750",
+              "mods": [
+                {
+                  "name": "of the Prism",
+                  "tier": "S4",
+                  "level": 24,
+                  "magnitudes": [
+                    {
+                      "min": "6",
+                      "max": "8"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_2891184298",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_3299347043",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_1050105434",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_2901986750",
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_3441501978",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KQnJpbXN0b25lIFdob3JsDQpUd28tU3RvbmUgUmluZw0KLS0tLS0tLS0NClJlcXVpcmVtZW50czoNCkxldmVsOiAyOA0KLS0tLS0tLS0NCkl0ZW0gTGV2ZWw6IDQ3DQotLS0tLS0tLQ0KKzE1JSB0byBGaXJlIGFuZCBMaWdodG5pbmcgUmVzaXN0YW5jZXMNCi0tLS0tLS0tDQoxNCUgaW5jcmVhc2VkIENhc3QgU3BlZWQNCis5IHRvIG1heGltdW0gTGlmZQ0KKzQ0IHRvIG1heGltdW0gTWFuYQ0KKzclIHRvIGFsbCBFbGVtZW50YWwgUmVzaXN0YW5jZXMNCg=="
+          }
+        }
+      },
+      {
+        "id": "c17234d08bfe96ed44ea6237ffea1a872ad6a08772baa37740f4caefb8ab41c3",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-15T22:51:10Z",
+          "stash": {
+            "name": "~b/o 1 alch",
+            "x": 2,
+            "y": 11
+          },
+          "price": {
+            "type": "~b/o",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount4#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter4",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter4 Hi, I would like to buy your Carrion Knuckle Two-Stone Ring listed for 1 alch in Covens (stash tab \"~b/o 1 alch\"; position: left 3, top 12)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "c17234d08bfe96ed44ea6237ffea1a872ad6a08772baa37740f4caefb8ab41c3",
+          "name": "Carrion Knuckle",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 42,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "20",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+14% to Fire and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_3441501978",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "14% increased Fire Damage",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3962278098",
+              "mods": [
+                {
+                  "name": "of Coals",
+                  "tier": "S3",
+                  "level": 22,
+                  "magnitudes": [
+                    {
+                      "min": "13",
+                      "max": "15"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "5% increased Cast Speed",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2891184298",
+              "mods": [
+                {
+                  "name": "of Talent",
+                  "tier": "S3",
+                  "level": 2,
+                  "magnitudes": [
+                    {
+                      "min": "5",
+                      "max": "8"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+23 to maximum Life",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3299347043",
+              "mods": [
+                {
+                  "name": "Healthy",
+                  "tier": "P7",
+                  "level": 5,
+                  "magnitudes": [
+                    {
+                      "min": "10",
+                      "max": "24"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+9% to Lightning Resistance",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1671376347",
+              "mods": [
+                {
+                  "name": "of the Cloud",
+                  "tier": "S8",
+                  "magnitudes": [
+                    {
+                      "min": "6",
+                      "max": "11"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_3962278098",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_2891184298",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_3299347043",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_1671376347",
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_3441501978",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KQ2FycmlvbiBLbnVja2xlDQpUd28tU3RvbmUgUmluZw0KLS0tLS0tLS0NClJlcXVpcmVtZW50czoNCkxldmVsOiAyMA0KLS0tLS0tLS0NCkl0ZW0gTGV2ZWw6IDQyDQotLS0tLS0tLQ0KKzE0JSB0byBGaXJlIGFuZCBMaWdodG5pbmcgUmVzaXN0YW5jZXMNCi0tLS0tLS0tDQoxNCUgaW5jcmVhc2VkIEZpcmUgRGFtYWdlDQo1JSBpbmNyZWFzZWQgQ2FzdCBTcGVlZA0KKzIzIHRvIG1heGltdW0gTGlmZQ0KKzklIHRvIExpZ2h0bmluZyBSZXNpc3RhbmNlDQo="
+          }
+        }
+      },
+      {
+        "id": "588835781bcc421342195378f5bd87790fc507e5c9e01ce91c8c5264b320fefb",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-23T01:14:33Z",
+          "stash": {
+            "name": "~price 1 alchB",
+            "x": 1,
+            "y": 18
+          },
+          "price": {
+            "type": "~price",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount5#0000",
+            "online": {
+              "league": "Covens",
+              "status": "afk"
+            },
+            "lastCharacterName": "SellerCharacter5",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter5 Hi, I would like to buy your Demon Twirl Two-Stone Ring listed for 1 alch in Covens (stash tab \"~price 1 alchB\"; position: left 2, top 19)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "588835781bcc421342195378f5bd87790fc507e5c9e01ce91c8c5264b320fefb",
+          "name": "Demon Twirl",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 44,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "35",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+16% to Fire and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_3441501978",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "+23 to Intelligence",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_328541901",
+              "mods": [
+                {
+                  "name": "of the Augur",
+                  "tier": "S6",
+                  "level": 33,
+                  "magnitudes": [
+                    {
+                      "min": "23",
+                      "max": "27"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+12 to maximum Energy Shield",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3489782002",
+              "mods": [
+                {
+                  "name": "Glittering",
+                  "tier": "P9",
+                  "level": 17,
+                  "magnitudes": [
+                    {
+                      "min": "9",
+                      "max": "12"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+26 to maximum Mana",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1050105434",
+              "mods": [
+                {
+                  "name": "Azure",
+                  "tier": "P11",
+                  "level": 17,
+                  "magnitudes": [
+                    {
+                      "min": "25",
+                      "max": "29"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+8% to Cold Resistance",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_4220027924",
+              "mods": [
+                {
+                  "name": "of the Inuit",
+                  "tier": "S8",
+                  "magnitudes": [
+                    {
+                      "min": "6",
+                      "max": "11"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "4% of Damage taken Recouped as Life",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1444556985",
+              "mods": [
+                {
+                  "name": "of Bandaging",
+                  "tier": "S4",
+                  "level": 44,
+                  "magnitudes": [
+                    {
+                      "min": "4",
+                      "max": "6"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_328541901",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_3489782002",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_1050105434",
+                  [
+                    4
+                  ]
+                ],
+                [
+                  "explicit.stat_4220027924",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_1444556985",
+                  [
+                    2
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_3441501978",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KRGVtb24gVHdpcmwNClR3by1TdG9uZSBSaW5nDQotLS0tLS0tLQ0KUmVxdWlyZW1lbnRzOg0KTGV2ZWw6IDM1DQotLS0tLS0tLQ0KSXRlbSBMZXZlbDogNDQNCi0tLS0tLS0tDQorMTYlIHRvIEZpcmUgYW5kIExpZ2h0bmluZyBSZXNpc3RhbmNlcw0KLS0tLS0tLS0NCisyMyB0byBJbnRlbGxpZ2VuY2UNCisxMiB0byBtYXhpbXVtIEVuZXJneSBTaGllbGQNCisyNiB0byBtYXhpbXVtIE1hbmENCis4JSB0byBDb2xkIFJlc2lzdGFuY2UNCjQlIG9mIERhbWFnZSB0YWtlbiBSZWNvdXBlZCBhcyBMaWZlDQo="
+          }
+        }
+      },
+      {
+        "id": "216a29d4fd0a95c17154904ae9f17bc73551dc451ad64f23d83eb9db7911e862",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-14T17:11:19Z",
+          "stash": {
+            "name": "~price 1 alch",
+            "x": 0,
+            "y": 2
+          },
+          "price": {
+            "type": "~price",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount6#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter6",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter6 Hi, I would like to buy your Sorrow Knuckle Two-Stone Ring listed for 1 alch in Covens (stash tab \"~price 1 alch\"; position: left 1, top 3)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "216a29d4fd0a95c17154904ae9f17bc73551dc451ad64f23d83eb9db7911e862",
+          "name": "Sorrow Knuckle",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 29,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "20",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+12% to Fire and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_3441501978",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "5% increased Attack Speed",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_681332047",
+              "mods": [
+                {
+                  "name": "of Skill",
+                  "tier": "S1",
+                  "magnitudes": [
+                    {
+                      "min": "5",
+                      "max": "7"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+43 to maximum Life",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3299347043",
+              "mods": [
+                {
+                  "name": "Stalwart",
+                  "tier": "P5",
+                  "level": 18,
+                  "magnitudes": [
+                    {
+                      "min": "40",
+                      "max": "54"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Regenerate 1.5 Life per second",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3325883026",
+              "mods": [
+                {
+                  "name": "of the Newt",
+                  "tier": "S7",
+                  "magnitudes": [
+                    {
+                      "min": "1",
+                      "max": "2"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+21% to Lightning Resistance",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1671376347",
+              "mods": [
+                {
+                  "name": "of the Storm",
+                  "tier": "S6",
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "18",
+                      "max": "23"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_681332047",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_3299347043",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_3325883026",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_1671376347",
+                  [
+                    3
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_3441501978",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KU29ycm93IEtudWNrbGUNClR3by1TdG9uZSBSaW5nDQotLS0tLS0tLQ0KUmVxdWlyZW1lbnRzOg0KTGV2ZWw6IDIwDQotLS0tLS0tLQ0KSXRlbSBMZXZlbDogMjkNCi0tLS0tLS0tDQorMTIlIHRvIEZpcmUgYW5kIExpZ2h0bmluZyBSZXNpc3RhbmNlcw0KLS0tLS0tLS0NCjUlIGluY3JlYXNlZCBBdHRhY2sgU3BlZWQNCis0MyB0byBtYXhpbXVtIExpZmUNClJlZ2VuZXJhdGUgMS41IExpZmUgcGVyIHNlY29uZA0KKzIxJSB0byBMaWdodG5pbmcgUmVzaXN0YW5jZQ0K"
+          }
+        }
+      },
+      {
+        "id": "080b77c94219211ba467063497046c68d4ef07f9ea9c2b242853cd00927b1123",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-23T22:16:47Z",
+          "stash": {
+            "name": "~b/o 1 alch",
+            "x": 6,
+            "y": 14
+          },
+          "price": {
+            "type": "~b/o",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount7#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter7",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter7 Hi, I would like to buy your Blood Nail Two-Stone Ring listed for 1 alch in Covens (stash tab \"~b/o 1 alch\"; position: left 7, top 15)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "080b77c94219211ba467063497046c68d4ef07f9ea9c2b242853cd00927b1123",
+          "name": "Blood Nail",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 82,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "54",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+15% to Fire and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_3441501978",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "+24 to Dexterity",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3261801346",
+              "mods": [
+                {
+                  "name": "of the Falcon",
+                  "tier": "S6",
+                  "level": 33,
+                  "magnitudes": [
+                    {
+                      "min": "23",
+                      "max": "27"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+39 to maximum Energy Shield",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3489782002",
+              "mods": [
+                {
+                  "name": "Incandescent",
+                  "tier": "P2",
+                  "level": 68,
+                  "magnitudes": [
+                    {
+                      "min": "38",
+                      "max": "43"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+84 to maximum Life",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3299347043",
+              "mods": [
+                {
+                  "name": "Robust",
+                  "tier": "P3",
+                  "level": 30,
+                  "magnitudes": [
+                    {
+                      "min": "70",
+                      "max": "84"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+15% to Cold Resistance",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_4220027924",
+              "mods": [
+                {
+                  "name": "of the Seal",
+                  "tier": "S7",
+                  "level": 14,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "17"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "0.21% of Physical Attack Damage Leeched as Mana",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3237948413",
+              "mods": [
+                {
+                  "name": "of Thirst",
+                  "tier": "S1",
+                  "level": 50,
+                  "magnitudes": [
+                    {
+                      "min": "0.2",
+                      "max": "0.4"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_3261801346",
+                  [
+                    0
+                  ]
+                ],
+                [
+                  "explicit.stat_3489782002",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_3299347043",
+                  [
+                    4
+                  ]
+                ],
+                [
+                  "explicit.stat_4220027924",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_3237948413",
+                  [
+                    1
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_3441501978",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KQmxvb2QgTmFpbA0KVHdvLVN0b25lIFJpbmcNCi0tLS0tLS0tDQpSZXF1aXJlbWVudHM6DQpMZXZlbDogNTQNCi0tLS0tLS0tDQpJdGVtIExldmVsOiA4Mg0KLS0tLS0tLS0NCisxNSUgdG8gRmlyZSBhbmQgTGlnaHRuaW5nIFJlc2lzdGFuY2VzDQotLS0tLS0tLQ0KKzI0IHRvIERleHRlcml0eQ0KKzM5IHRvIG1heGltdW0gRW5lcmd5IFNoaWVsZA0KKzg0IHRvIG1heGltdW0gTGlmZQ0KKzE1JSB0byBDb2xkIFJlc2lzdGFuY2UNCjAuMjElIG9mIFBoeXNpY2FsIEF0dGFjayBEYW1hZ2UgTGVlY2hlZCBhcyBNYW5hDQo="
+          }
+        }
+      },
+      {
+        "id": "a7571e33e989f02820adce6f24fe2456568257e249b56f73bc27febc799ba4b1",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-14T08:50:58Z",
+          "stash": {
+            "name": "~b/o 1 alch",
+            "x": 1,
+            "y": 9
+          },
+          "price": {
+            "type": "~b/o",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount8#0000",
+            "online": {
+              "league": "Covens",
+              "status": "afk"
+            },
+            "lastCharacterName": "SellerCharacter8",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter8 Hi, I would like to buy your Rune Band Two-Stone Ring listed for 1 alch in Covens (stash tab \"~b/o 1 alch\"; position: left 2, top 10)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "a7571e33e989f02820adce6f24fe2456568257e249b56f73bc27febc799ba4b1",
+          "name": "Rune Band",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 42,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "20",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+15% to Cold and Lightning Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_4277795662",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "+21 to Strength",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_4080418644",
+              "mods": [
+                {
+                  "name": "of the Bear",
+                  "tier": "S7",
+                  "level": 22,
+                  "magnitudes": [
+                    {
+                      "min": "18",
+                      "max": "22"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Adds 6 to 10 Cold Damage to Attacks",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_4067062424",
+              "mods": [
+                {
+                  "name": "Icy",
+                  "tier": "P7",
+                  "level": 21,
+                  "magnitudes": [
+                    {
+                      "min": "5",
+                      "max": "7"
+                    },
+                    {
+                      "min": "10",
+                      "max": "12"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "7% increased Cast Speed",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2891184298",
+              "mods": [
+                {
+                  "name": "of Talent",
+                  "tier": "S3",
+                  "level": 2,
+                  "magnitudes": [
+                    {
+                      "min": "5",
+                      "max": "8"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "Regenerate 10.2 Life per second",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3325883026",
+              "mods": [
+                {
+                  "name": "of the Flatworm",
+                  "tier": "S5",
+                  "level": 19,
+                  "magnitudes": [
+                    {
+                      "min": "8.1",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_4080418644",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_4067062424",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_2891184298",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_3325883026",
+                  [
+                    0
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_4277795662",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KUnVuZSBCYW5kDQpUd28tU3RvbmUgUmluZw0KLS0tLS0tLS0NClJlcXVpcmVtZW50czoNCkxldmVsOiAyMA0KLS0tLS0tLS0NCkl0ZW0gTGV2ZWw6IDQyDQotLS0tLS0tLQ0KKzE1JSB0byBDb2xkIGFuZCBMaWdodG5pbmcgUmVzaXN0YW5jZXMNCi0tLS0tLS0tDQorMjEgdG8gU3RyZW5ndGgNCkFkZHMgNiB0byAxMCBDb2xkIERhbWFnZSB0byBBdHRhY2tzDQo3JSBpbmNyZWFzZWQgQ2FzdCBTcGVlZA0KUmVnZW5lcmF0ZSAxMC4yIExpZmUgcGVyIHNlY29uZA0K"
+          }
+        }
+      },
+      {
+        "id": "dae05dbfd4472ecc681aaeb59153dec8556a70521a077c1a5cc6eb2c039cc471",
+        "listing": {
+          "method": "psapi",
+          "indexed": "2026-11-14T06:05:21Z",
+          "stash": {
+            "name": "~b/o 1 alch",
+            "x": 2,
+            "y": 3
+          },
+          "price": {
+            "type": "~b/o",
+            "amount": 1,
+            "currency": "alch"
+          },
+          "account": {
+            "name": "SellerAccount9#0000",
+            "online": {
+              "league": "Covens"
+            },
+            "lastCharacterName": "SellerCharacter9",
+            "language": "en_US",
+            "realm": "pc"
+          },
+          "whisper": "@SellerCharacter9 Hi, I would like to buy your Entropy Nail Two-Stone Ring listed for 1 alch in Covens (stash tab \"~b/o 1 alch\"; position: left 3, top 4)"
+        },
+        "item": {
+          "verified": true,
+          "w": 1,
+          "h": 1,
+          "icon": "https://web.poecdn.com/gen/image/trimmed.png",
+          "league": "Covens",
+          "id": "dae05dbfd4472ecc681aaeb59153dec8556a70521a077c1a5cc6eb2c039cc471",
+          "name": "Entropy Nail",
+          "typeLine": "Two-Stone Ring",
+          "baseType": "Two-Stone Ring",
+          "rarity": "Rare",
+          "ilvl": 37,
+          "identified": true,
+          "requirements": [
+            {
+              "name": "Level",
+              "values": [
+                [
+                  "28",
+                  0
+                ]
+              ],
+              "displayMode": 0,
+              "type": 62
+            }
+          ],
+          "implicitMods": [
+            {
+              "description": "+13% to Fire and Cold Resistances",
+              "domain": "implicit",
+              "hash": "stat.implicit.stat_2915988346",
+              "mods": [
+                {
+                  "level": 25,
+                  "magnitudes": [
+                    {
+                      "min": "12",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "explicitMods": [
+            {
+              "description": "Adds 7 to 11 Fire Damage to Attacks",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_1573130764",
+              "mods": [
+                {
+                  "name": "Smoking",
+                  "tier": "P7",
+                  "level": 20,
+                  "magnitudes": [
+                    {
+                      "min": "5",
+                      "max": "7"
+                    },
+                    {
+                      "min": "11",
+                      "max": "13"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "15% increased Cast Speed",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_2891184298",
+              "mods": [
+                {
+                  "name": "of Expertise",
+                  "tier": "S1",
+                  "level": 30,
+                  "magnitudes": [
+                    {
+                      "min": "13",
+                      "max": "16"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+2 to maximum Energy Shield",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3489782002",
+              "mods": [
+                {
+                  "name": "Shining",
+                  "tier": "P11",
+                  "level": 3,
+                  "magnitudes": [
+                    {
+                      "min": "1",
+                      "max": "3"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "+24% to Fire Resistance",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_3372524247",
+              "mods": [
+                {
+                  "name": "of the Kiln",
+                  "tier": "S5",
+                  "level": 36,
+                  "magnitudes": [
+                    {
+                      "min": "24",
+                      "max": "29"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "description": "25% increased Elemental Damage with Attack Skills",
+              "domain": "explicit",
+              "hash": "stat.explicit.stat_387439868",
+              "mods": [
+                {
+                  "name": "Empowering",
+                  "tier": "P3",
+                  "level": 30,
+                  "magnitudes": [
+                    {
+                      "min": "21",
+                      "max": "30"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "frameType": 2,
+          "frameTypeId": "Rare",
+          "extended": {
+            "hashes": {
+              "explicit": [
+                [
+                  "explicit.stat_1573130764",
+                  [
+                    1
+                  ]
+                ],
+                [
+                  "explicit.stat_2891184298",
+                  [
+                    4
+                  ]
+                ],
+                [
+                  "explicit.stat_3489782002",
+                  [
+                    3
+                  ]
+                ],
+                [
+                  "explicit.stat_3372524247",
+                  [
+                    2
+                  ]
+                ],
+                [
+                  "explicit.stat_387439868",
+                  [
+                    0
+                  ]
+                ]
+              ],
+              "implicit": [
+                [
+                  "implicit.stat_2915988346",
+                  [
+                    0
+                  ]
+                ]
+              ]
+            },
+            "text": "SXRlbSBDbGFzczogUmluZ3MNClJhcml0eTogUmFyZQ0KRW50cm9weSBOYWlsDQpUd28tU3RvbmUgUmluZw0KLS0tLS0tLS0NClJlcXVpcmVtZW50czoNCkxldmVsOiAyOA0KLS0tLS0tLS0NCkl0ZW0gTGV2ZWw6IDM3DQotLS0tLS0tLQ0KKzEzJSB0byBGaXJlIGFuZCBDb2xkIFJlc2lzdGFuY2VzDQotLS0tLS0tLQ0KQWRkcyA3IHRvIDExIEZpcmUgRGFtYWdlIHRvIEF0dGFja3MNCjE1JSBpbmNyZWFzZWQgQ2FzdCBTcGVlZA0KKzIgdG8gbWF4aW11bSBFbmVyZ3kgU2hpZWxkDQorMjQlIHRvIEZpcmUgUmVzaXN0YW5jZQ0KMjUlIGluY3JlYXNlZCBFbGVtZW50YWwgRGFtYWdlIHdpdGggQXR0YWNrIFNraWxscw0K"
+          }
+        }
+      }
+    ]
+  }
+}

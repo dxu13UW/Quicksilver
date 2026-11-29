@@ -1,0 +1,159 @@
+{
+ "note": "Trimmed to 2 real lines of 956; lines are unmodified.",
+ "recorded_at": "2026-11-23T23:20:00Z",
+ "request": {
+  "method": "GET",
+  "url": "https://poe.ninja/poe1/api/economy/stash/current/item/overview?league=Covens&type=UniqueArmour"
+ },
+ "status": 200,
+ "headers": [
+  [
+   "date",
+   "Mon, 23 Nov 2026 23:20:28 GMT"
+  ],
+  [
+   "content-type",
+   "application/json"
+  ],
+  [
+   "cache-control",
+   "public, max-age=1800, stale-while-revalidate=300, stale-if-error=86400"
+  ],
+  [
+   "etag",
+   "W/dd98907aa73b538945a9906468150a8d"
+  ],
+  [
+   "age",
+   "1572"
+  ]
+ ],
+ "body": {
+  "lines": [
+   {
+    "id": 136335,
+    "name": "Foulborn The Squire",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9TaGllbGRzL0Nhc3Bpcm9zUmVzb25hbmNlIiwidyI6MiwiaCI6Mywic2NhbGUiOjEsIm11dGF0ZWQiOnRydWV9XQ/2b056eb33d/CaspirosResonance.png",
+    "levelRequired": 70,
+    "baseType": "Elegant Round Shield",
+    "variant": "Gem Level",
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 59.4,
+     "data": [
+      null,
+      0,
+      -66.68,
+      null,
+      null,
+      112.5,
+      59.4
+     ]
+    },
+    "implicitModifiers": [
+     {
+      "text": "120% increased Block Recovery",
+      "optional": false
+     }
+    ],
+    "explicitModifiers": [
+     {
+      "text": "Has 3 Sockets",
+      "optional": false
+     },
+     {
+      "text": "Socketed Support Gems can also Support Skills from your Main Hand",
+      "optional": false
+     },
+     {
+      "text": "(100-150)% increased Armour and Evasion",
+      "optional": false
+     },
+     {
+      "text": "+(3-5)% Chance to Block",
+      "optional": false
+     }
+    ],
+    "mutatedModifiers": [
+     {
+      "text": "+1 to Level of Socketed Gems",
+      "optional": false
+     }
+    ],
+    "flavourText": "Judge not the weak, for\nthey empower the strong.",
+    "itemType": "Shield",
+    "chaosValue": 49317,
+    "exaltedValue": 55606,
+    "divineValue": 255.0,
+    "count": 6,
+    "detailsId": "foulborn-the-squire-gem-level-elegant-round-shield",
+    "tradeInfo": [
+     {
+      "mod": "explicit.stat_2843100721",
+      "min": 0,
+      "max": 0
+     }
+    ],
+    "listingCount": 6
+   },
+   {
+    "id": 136506,
+    "name": "Foulborn Dialla's Malefaction",
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9Cb2R5QXJtb3Vycy9EaWFsbGFzTWFsZWZhY3Rpb24iLCJ3IjoyLCJoIjozLCJzY2FsZSI6MSwibXV0YXRlZCI6dHJ1ZX1d/e64d0c69d5/DiallasMalefaction.png",
+    "levelRequired": 37,
+    "baseType": "Sage's Robe",
+    "variant": "Gem Level, Blue Requirements",
+    "links": 6,
+    "itemClass": 3,
+    "sparkLine": {
+     "totalChange": 0,
+     "data": []
+    },
+    "explicitModifiers": [
+     {
+      "text": "Gems Socketed in Red Sockets have +2 to Level",
+      "optional": false
+     },
+     {
+      "text": "Gems Socketed in Green Sockets have +20% to Quality",
+      "optional": false
+     },
+     {
+      "text": "Has no Attribute Requirements",
+      "optional": false
+     }
+    ],
+    "mutatedModifiers": [
+     {
+      "text": "+1 to Level of Socketed Gems",
+      "optional": false
+     },
+     {
+      "text": "Ignore Attribute Requirements of Gems Socketed in Blue Sockets",
+      "optional": false
+     }
+    ],
+    "flavourText": "He took me by my hand, promised me power beyond compare.\nBut I did not do it for power.\nI did it for love.\nAnd I'd do it again in an instant.",
+    "itemType": "Body Armour",
+    "chaosValue": 23208,
+    "exaltedValue": 26168,
+    "divineValue": 120.0,
+    "count": 1,
+    "detailsId": "foulborn-diallas-malefaction-gem-level-blue-requirements-sages-robe-6l",
+    "tradeInfo": [
+     {
+      "mod": "explicit.stat_2843100721",
+      "min": 0,
+      "max": 0
+     },
+     {
+      "mod": "explicit.stat_2852307173",
+      "min": 0,
+      "max": 0
+     }
+    ],
+    "listingCount": 1
+   }
+  ]
+ }
+}

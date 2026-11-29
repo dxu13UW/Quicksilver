@@ -1,0 +1,17 @@
+{
+  "_readme": "Core-search priorities per item class (PC-4). See README.md in this folder. Keys starting with _ are ignored.",
+  "default": {
+    "Gloves": ["chaos_res", "life", "attributes", "ele_res", "es", "attack_speed"],
+    "Boots": ["movement_speed", "life", "chaos_res", "ele_res", "attributes", "es"],
+    "Helmets": ["life", "es", "chaos_res", "ele_res", "attributes"],
+    "Body Armours": ["life", "es", "chaos_res", "ele_res", "attributes"],
+    "Shields": ["life", "es", "spell_damage", "chaos_res", "ele_res"],
+    "Belts": ["life", "ele_res", "chaos_res", "str", "es"],
+    "Rings": ["life", "ele_res", "chaos_res", "attributes", "added_damage"],
+    "Amulets": ["gem_levels", "crit_multi", "life", "es", "ele_res", "chaos_res", "attributes"],
+    "Quivers": ["life", "crit_multi", "added_damage", "attack_speed", "ele_res"],
+    "Jewels": ["life_pct", "crit_multi", "es", "damage", "attack_speed", "cast_speed", "chaos_res", "ele_res"],
+    "Abyss Jewels": ["life_pct", "crit_multi", "es", "damage", "attack_speed", "cast_speed", "chaos_res", "ele_res"],
+    "Weapons": ["best_dps", "crit_multi", "crit_chance", "gem_levels", "spell_damage", "attack_speed", "cast_speed"]
+  }
+}

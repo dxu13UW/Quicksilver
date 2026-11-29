@@ -1,0 +1,446 @@
+{
+  "recorded_at": "2026-11-23T22:27:38Z",
+  "request": {
+    "method": "GET",
+    "url": "https://www.pathofexile.com/api/trade/data/stats"
+  },
+  "status": 200,
+  "headers": [
+    [
+      "date",
+      "Mon, 23 Nov 2026 22:27:55 GMT"
+    ],
+    [
+      "content-type",
+      "application/json"
+    ],
+    [
+      "last-modified",
+      "Mon, 23 Nov 2026 22:00:38 GMT"
+    ],
+    [
+      "cache-control",
+      "public, max-age=300"
+    ],
+    [
+      "age",
+      "214"
+    ],
+    [
+      "expires",
+      "Mon, 23 Nov 2026 22:32:55 GMT"
+    ]
+  ],
+  "note": "Trimmed: first 4 entries per group, plus maximum Life and an entry with options. Live: 14 groups, 18,671 entries, 2.1 MB.",
+  "body": {
+    "result": [
+      {
+        "id": "pseudo",
+        "label": "Pseudo",
+        "entries": [
+          {
+            "id": "pseudo.pseudo_total_cold_resistance",
+            "text": "+#% total to Cold Resistance",
+            "type": "pseudo"
+          },
+          {
+            "id": "pseudo.pseudo_total_fire_resistance",
+            "text": "+#% total to Fire Resistance",
+            "type": "pseudo"
+          },
+          {
+            "id": "pseudo.pseudo_total_lightning_resistance",
+            "text": "+#% total to Lightning Resistance",
+            "type": "pseudo"
+          },
+          {
+            "id": "pseudo.pseudo_total_elemental_resistance",
+            "text": "+#% total Elemental Resistance",
+            "type": "pseudo"
+          },
+          {
+            "id": "pseudo.pseudo_total_life",
+            "text": "+# total maximum Life",
+            "type": "pseudo"
+          },
+          {
+            "id": "pseudo.pseudo_searing_implicit_tier",
+            "text": "Searing Exarch Implicit Modifier (#)",
+            "type": "pseudo",
+            "option": {
+              "options": [
+                {
+                  "id": 1,
+                  "text": "Lesser"
+                },
+                {
+                  "id": 2,
+                  "text": "Greater"
+                },
+                {
+                  "id": 3,
+                  "text": "Grand"
+                },
+                {
+                  "id": 4,
+                  "text": "Exceptional"
+                },
+                {
+                  "id": 5,
+                  "text": "Exquisite"
+                },
+                {
+                  "id": 6,
+                  "text": "Perfect"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "explicit",
+        "label": "Explicit",
+        "entries": [
+          {
+            "id": "explicit.stat_3299347043",
+            "text": "+# to maximum Life",
+            "type": "explicit"
+          },
+          {
+            "id": "explicit.stat_1050105434",
+            "text": "+# to maximum Mana",
+            "type": "explicit"
+          },
+          {
+            "id": "explicit.stat_1671376347",
+            "text": "+#% to Lightning Resistance",
+            "type": "explicit"
+          },
+          {
+            "id": "explicit.stat_3372524247",
+            "text": "+#% to Fire Resistance",
+            "type": "explicit"
+          },
+          {
+            "id": "explicit.stat_4220027924",
+            "text": "+#% to Cold Resistance",
+            "type": "explicit"
+          }
+        ]
+      },
+      {
+        "id": "implicit",
+        "label": "Implicit",
+        "entries": [
+          {
+            "id": "implicit.stat_2777224821",
+            "text": "#% increased Maps found in your Maps",
+            "type": "implicit"
+          },
+          {
+            "id": "implicit.stat_587431675",
+            "text": "#% increased Global Critical Strike Chance",
+            "type": "implicit"
+          },
+          {
+            "id": "implicit.stat_2974417149",
+            "text": "#% increased Spell Damage",
+            "type": "implicit"
+          },
+          {
+            "id": "implicit.stat_3299347043",
+            "text": "+# to maximum Life",
+            "type": "implicit"
+          }
+        ]
+      },
+      {
+        "id": "imbued",
+        "label": "Imbued",
+        "entries": [
+          {
+            "id": "imbued.pseudo_built_in_support|3918067187",
+            "text": "Supported by Level 1 Lifetap",
+            "type": "imbued"
+          },
+          {
+            "id": "imbued.pseudo_built_in_support|282207976",
+            "text": "Supported by Level 1 Inspiration",
+            "type": "imbued"
+          },
+          {
+            "id": "imbued.pseudo_built_in_support|830701349",
+            "text": "Supported by Level 1 Efficacy",
+            "type": "imbued"
+          },
+          {
+            "id": "imbued.pseudo_built_in_support|3346867338",
+            "text": "Supported by Level 1 Culling Strike",
+            "type": "imbued"
+          }
+        ]
+      },
+      {
+        "id": "fractured",
+        "label": "Fractured",
+        "entries": [
+          {
+            "id": "fractured.stat_3299347043",
+            "text": "+# to maximum Life",
+            "type": "fractured"
+          },
+          {
+            "id": "fractured.stat_1671376347",
+            "text": "+#% to Lightning Resistance",
+            "type": "fractured"
+          },
+          {
+            "id": "fractured.stat_4220027924",
+            "text": "+#% to Cold Resistance",
+            "type": "fractured"
+          },
+          {
+            "id": "fractured.stat_3372524247",
+            "text": "+#% to Fire Resistance",
+            "type": "fractured"
+          }
+        ]
+      },
+      {
+        "id": "enchant",
+        "label": "Enchant",
+        "entries": [
+          {
+            "id": "enchant.stat_3086156145",
+            "text": "Adds # Passive Skills",
+            "type": "enchant"
+          },
+          {
+            "id": "enchant.stat_4079888060",
+            "text": "# Added Passive Skills are Jewel Sockets",
+            "type": "enchant"
+          },
+          {
+            "id": "enchant.stat_1715784068",
+            "text": "Players in Area are #% Delirious",
+            "type": "enchant"
+          },
+          {
+            "id": "enchant.stat_3287581721",
+            "text": "Used when Charges reach full",
+            "type": "enchant"
+          }
+        ]
+      },
+      {
+        "id": "scourge",
+        "label": "Scourge",
+        "entries": [
+          {
+            "id": "scourge.stat_1671376347",
+            "text": "+#% to Lightning Resistance",
+            "type": "scourge"
+          },
+          {
+            "id": "scourge.stat_3372524247",
+            "text": "+#% to Fire Resistance",
+            "type": "scourge"
+          },
+          {
+            "id": "scourge.stat_4220027924",
+            "text": "+#% to Cold Resistance",
+            "type": "scourge"
+          },
+          {
+            "id": "scourge.stat_3299347043",
+            "text": "+# to maximum Life",
+            "type": "scourge"
+          }
+        ]
+      },
+      {
+        "id": "crafted",
+        "label": "Crafted",
+        "entries": [
+          {
+            "id": "crafted.stat_3299347043",
+            "text": "+# to maximum Life",
+            "type": "crafted"
+          },
+          {
+            "id": "crafted.stat_387439868",
+            "text": "#% increased Elemental Damage with Attack Skills",
+            "type": "crafted"
+          },
+          {
+            "id": "crafted.stat_677564538",
+            "text": "Non-Channelling Skills have +# to Total Mana Cost",
+            "type": "crafted"
+          },
+          {
+            "id": "crafted.stat_3372524247",
+            "text": "+#% to Fire Resistance",
+            "type": "crafted"
+          }
+        ]
+      },
+      {
+        "id": "mercenary",
+        "label": "Mercenary",
+        "entries": [
+          {
+            "id": "mercenary.skill_5893",
+            "text": "Spark",
+            "type": "mercenary"
+          },
+          {
+            "id": "mercenary.skill_41484",
+            "text": "Conductivity",
+            "type": "mercenary"
+          },
+          {
+            "id": "mercenary.skill_11879",
+            "text": "Orb of Storms",
+            "type": "mercenary"
+          },
+          {
+            "id": "mercenary.skill_3148",
+            "text": "Greater Stormcall",
+            "type": "mercenary"
+          }
+        ]
+      },
+      {
+        "id": "veiled",
+        "label": "Veiled",
+        "entries": [
+          {
+            "id": "veiled.mod_63099",
+            "text": "of the Veil",
+            "type": "veiled"
+          },
+          {
+            "id": "veiled.mod_65000",
+            "text": "Veiled",
+            "type": "veiled"
+          },
+          {
+            "id": "veiled.mod_63772",
+            "text": "Catarina's Veiled",
+            "type": "veiled"
+          },
+          {
+            "id": "veiled.mod_48007",
+            "text": "of Aisling's Veil",
+            "type": "veiled"
+          }
+        ]
+      },
+      {
+        "id": "delve",
+        "label": "Delve",
+        "entries": [
+          {
+            "id": "delve.delve_better_sell_price",
+            "text": "Item is overvalued by vendors",
+            "type": "delve"
+          },
+          {
+            "id": "delve.delve_lucky_mods",
+            "text": "Numeric modifier values are lucky\nHigh Level modifiers are more common",
+            "type": "delve"
+          },
+          {
+            "id": "delve.delve_random_modifier",
+            "text": "Random effects revealed when resonator is fully socketed",
+            "type": "delve"
+          },
+          {
+            "id": "delve.delve_corrupt_essence",
+            "text": "Has a Corrupt Essence modifier",
+            "type": "delve"
+          }
+        ]
+      },
+      {
+        "id": "ultimatum",
+        "label": "Ultimatum",
+        "entries": [
+          {
+            "id": "ultimatum.umod_40225",
+            "text": "Choking Miasma",
+            "type": "ultimatum"
+          },
+          {
+            "id": "ultimatum.umod_54213",
+            "text": "Choking Miasma II",
+            "type": "ultimatum"
+          },
+          {
+            "id": "ultimatum.umod_12812",
+            "text": "Choking Miasma III",
+            "type": "ultimatum"
+          },
+          {
+            "id": "ultimatum.umod_11866",
+            "text": "Stormcaller Runes",
+            "type": "ultimatum"
+          }
+        ]
+      },
+      {
+        "id": "sanctum",
+        "label": "Sanctum",
+        "entries": [
+          {
+            "id": "sanctum.stat_85125881",
+            "text": "The Herald of the Scourge drops the Balance of Terror",
+            "type": "sanctum"
+          },
+          {
+            "id": "sanctum.stat_2878762585",
+            "text": "#% chance to Avoid Resolve loss from Enemy Hits",
+            "type": "sanctum"
+          },
+          {
+            "id": "sanctum.stat_2942028778",
+            "text": "Gain # Inspiration at the start of each Floor",
+            "type": "sanctum"
+          },
+          {
+            "id": "sanctum.stat_1518851624",
+            "text": "Gain # Inspiration when you receive an Affliction",
+            "type": "sanctum"
+          }
+        ]
+      },
+      {
+        "id": "crucible",
+        "label": "Crucible",
+        "entries": [
+          {
+            "id": "crucible.mod_58320",
+            "text": "Adds 2 to 7 Physical Damage\n6% reduced Attack Speed (Tier 1)",
+            "type": "crucible"
+          },
+          {
+            "id": "crucible.mod_2397",
+            "text": "Adds 3 to 11 Physical Damage\n6% reduced Attack Speed (Tier 2)",
+            "type": "crucible"
+          },
+          {
+            "id": "crucible.mod_20412",
+            "text": "Adds 6 to 12 Physical Damage\n6% reduced Attack Speed (Tier 3)",
+            "type": "crucible"
+          },
+          {
+            "id": "crucible.mod_51047",
+            "text": "Adds 6 to 16 Physical Damage\n6% reduced Attack Speed (Tier 4)",
+            "type": "crucible"
+          }
+        ]
+      }
+    ]
+  }
+}

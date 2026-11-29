@@ -1,0 +1,116 @@
+{
+  "recorded_at": "2026-11-23T22:27:38Z",
+  "request": {
+    "method": "GET",
+    "url": "https://www.pathofexile.com/api/trade/data/items"
+  },
+  "status": 200,
+  "headers": [
+    [
+      "date",
+      "Mon, 23 Nov 2026 22:27:55 GMT"
+    ],
+    [
+      "content-type",
+      "application/json"
+    ],
+    [
+      "last-modified",
+      "Mon, 23 Nov 2026 22:00:10 GMT"
+    ],
+    [
+      "cache-control",
+      "public, max-age=300"
+    ],
+    [
+      "age",
+      "271"
+    ],
+    [
+      "expires",
+      "Mon, 23 Nov 2026 22:32:55 GMT"
+    ]
+  ],
+  "note": "Trimmed: first 3 groups; 3 bases and 2 uniques each. Live: 23 groups, 6,255 entries.",
+  "body": {
+    "result": [
+      {
+        "id": "accessory",
+        "label": "Accessories",
+        "entries": [
+          {
+            "type": "Blue Pearl Amulet"
+          },
+          {
+            "type": "Marble Amulet"
+          },
+          {
+            "type": "Seaglass Amulet"
+          },
+          {
+            "type": "Ruby Ring",
+            "text": "Ahkeli's Meadow Ruby Ring",
+            "name": "Ahkeli's Meadow",
+            "flags": {
+              "unique": true
+            }
+          },
+          {
+            "type": "Ruby Ring",
+            "text": "Ahkeli's Mountain Ruby Ring",
+            "name": "Ahkeli's Mountain",
+            "flags": {
+              "unique": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "armour",
+        "label": "Armour",
+        "entries": [
+          {
+            "type": "Golden Mantle"
+          },
+          {
+            "type": "Shabby Jerkin"
+          },
+          {
+            "type": "Glorious Leather"
+          },
+          {
+            "type": "Goathide Boots",
+            "text": "Abberath's Hooves Goathide Boots",
+            "name": "Abberath's Hooves",
+            "flags": {
+              "unique": true
+            }
+          },
+          {
+            "type": "Ambush Mitts",
+            "text": "Abhorrent Interrogation Ambush Mitts",
+            "name": "Abhorrent Interrogation",
+            "flags": {
+              "unique": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "card",
+        "label": "Cards",
+        "entries": [
+          {
+            "type": "Abandoned Wealth"
+          },
+          {
+            "type": "Acclimatisation"
+          },
+          {
+            "type": "A Chilling Wind"
+          }
+        ]
+      }
+    ]
+  }
+}
