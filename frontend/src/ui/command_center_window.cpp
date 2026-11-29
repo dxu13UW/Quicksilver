@@ -1,9 +1,12 @@
 #include "ui/command_center_window.h"
 
 #include "core/app_log.h"
+#include "core/game_port.h"
 #include "ui/health_panel.h"
 #include "ui/league_selector.h"
+#include "ui/price_history_panel.h"
 #include "ui/rates_panel.h"
+#include "ui/shortcuts_panel.h"
 
 #include <QApplication>
 #include <QDesktopServices>
@@ -29,6 +32,17 @@ namespace {
 QString dotStyle(const char *color)
 {
     return QStringLiteral("QLabel { background: %1; border-radius: 6px; }").arg(QLatin1String(color));
+}
+
+// Same colours as the backend dot: idle grey, waiting amber, connected green.
+const char *gameDotColor(gamestatus::Tone tone)
+{
+    switch (tone) {
+    case gamestatus::Tone::Off: return "#9aa0a6";
+    case gamestatus::Tone::Neutral: return "#e0a800";
+    case gamestatus::Tone::Good: return "#2e9d5b";
+    }
+    return "#9aa0a6";
 }
 } // namespace
 
@@ -65,6 +79,36 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     cardLayout->addWidget(m_dot, 0, Qt::AlignVCenter);
     cardLayout->addSpacing(4);
     cardLayout->addLayout(cardText, 1);
+
+    // Game client status (F10), same dot / headline / detail pattern. Hidden
+    // until attachGame().
+    m_gameDot = new QLabel;
+    m_gameDot->setFixedSize(12, 12);
+    m_gameHeadline = new QLabel;
+    m_gameHeadline->setObjectName(QStringLiteral("gameStatusHeadline"));
+    m_gameHeadline->setFont(hf);
+    m_gameDetail = new QLabel;
+    m_gameDetail->setObjectName(QStringLiteral("gameStatusDetail"));
+    m_gameDetail->setStyleSheet(QStringLiteral("QLabel { color: #6b7280; }"));
+    auto *gameText = new QVBoxLayout;
+    gameText->setSpacing(1);
+    gameText->addWidget(m_gameHeadline);
+    gameText->addWidget(m_gameDetail);
+    m_game = new QWidget;
+    m_game->setObjectName(QStringLiteral("gameStatus"));
+    auto *gameLayout = new QHBoxLayout(m_game);
+    gameLayout->setContentsMargins(0, 0, 0, 0);
+    auto *gameSep = new QFrame;
+    gameSep->setFrameShape(QFrame::VLine);
+    gameSep->setFrameShadow(QFrame::Sunken);
+    gameLayout->addWidget(gameSep);
+    gameLayout->addSpacing(6);
+    gameLayout->addWidget(m_gameDot, 0, Qt::AlignVCenter);
+    gameLayout->addSpacing(4);
+    gameLayout->addLayout(gameText);
+    gameLayout->addSpacing(6);
+    m_game->setVisible(false);
+    cardLayout->addWidget(m_game, 0, Qt::AlignVCenter);
     cardLayout->addWidget(m_restart, 0, Qt::AlignVCenter);
 
     // --- Dashboard tab ---
@@ -99,6 +143,8 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     m_tabs = new QTabWidget;
     m_tabs->setDocumentMode(true);
     m_tabs->addTab(dashPage, QStringLiteral("Dashboard"));
+    m_historyPanel = new PriceHistoryPanel(&m_history);
+    m_tabs->addTab(m_historyPanel, QStringLiteral("Price checks"));
     m_tabs->addTab(m_log, QStringLiteral("Backend log"));
 
     auto *central = new QWidget;
@@ -149,6 +195,43 @@ void CommandCenterWindow::showStatus(const BackendConnection::Status &status)
     // Covers silent closes (Restart, shutdown) the client doesn't signal.
     if (status.phase != P::Connected)
         m_dashboard.connectionLost();
+}
+
+void CommandCenterWindow::attachGame(GamePort *port, const QString &hotkeyText)
+{
+    if (!port)
+        return;
+    m_gameHotkey = hotkeyText;
+    m_gameRunning = port->isGameRunning();
+    m_gameFront = port->isGameForeground();
+    connect(port, &GamePort::gameRunningChanged, this, [this](bool running) {
+        m_gameRunning = running;
+        showGameStatus();
+    });
+    connect(port, &GamePort::gameForegroundChanged, this, [this](bool front) {
+        m_gameFront = front;
+        showGameStatus();
+    });
+    m_game->setVisible(true);
+    showGameStatus();
+}
+
+void CommandCenterWindow::showGameStatus()
+{
+    m_gameView = gamestatus::describe(gamestatus::stateFor(m_gameRunning, m_gameFront), m_gameHotkey);
+    m_gameDot->setStyleSheet(dotStyle(gameDotColor(m_gameView.tone)));
+    m_gameHeadline->setText(m_gameView.headline);
+    m_gameDetail->setText(m_gameView.detail);
+    // Kept even when empty so the card's height doesn't change.
+}
+
+ShortcutsPanel *CommandCenterWindow::addShortcutsTab(ChatShortcutStore *store)
+{
+    if (m_shortcutsPanel)
+        return m_shortcutsPanel;
+    m_shortcutsPanel = new ShortcutsPanel(store);
+    m_tabs->insertTab(m_tabs->indexOf(m_log), m_shortcutsPanel, QStringLiteral("Shortcuts"));
+    return m_shortcutsPanel;
 }
 
 void CommandCenterWindow::appendLog(const QString &line)

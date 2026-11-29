@@ -14,12 +14,15 @@ if(MSVC)
 endif()
 
 # --- Core library: protocol, backend process, connection policy, dashboard
-# models (no widgets; QtGui only for colours in item models) ---
+# models, price-check capture logic (no widgets; QtGui for colours in item
+# models, the cursor and key names) ---
 set(QS_PLATFORM_SOURCES)
 if(WIN32)
-  list(APPEND QS_PLATFORM_SOURCES src/platform/process_job_win.cpp src/platform/child_stdin_win.cpp)
+  list(APPEND QS_PLATFORM_SOURCES src/platform/process_job_win.cpp src/platform/child_stdin_win.cpp
+    src/platform/game_input_win.cpp src/platform/overlay_native_win.cpp)
 else()
-  list(APPEND QS_PLATFORM_SOURCES src/platform/process_job_stub.cpp src/platform/child_stdin_stub.cpp)
+  list(APPEND QS_PLATFORM_SOURCES src/platform/process_job_stub.cpp src/platform/child_stdin_stub.cpp
+    src/platform/game_input_stub.cpp src/platform/overlay_native_stub.cpp)
 endif()
 
 add_library(quicksilver_core STATIC
@@ -31,14 +34,33 @@ add_library(quicksilver_core STATIC
   src/core/backend_locator.h
   src/core/backend_process.cpp
   src/core/backend_process.h
+  src/core/capture_controller.cpp
+  src/core/capture_controller.h
+  src/core/capture_logic.cpp
+  src/core/capture_logic.h
+  src/core/chat_shortcuts.cpp
+  src/core/chat_shortcuts.h
+  src/core/client_config.cpp
+  src/core/client_config.h
   src/core/dashboard.cpp
   src/core/dashboard.h
   src/core/dashboard_format.cpp
   src/core/dashboard_format.h
   src/core/health_model.cpp
+  src/core/game_port.h
+  src/core/game_status.cpp
+  src/core/game_status.h
   src/core/health_model.h
   src/core/league_controller.cpp
   src/core/league_controller.h
+  src/core/overlay_geometry.cpp
+  src/core/overlay_geometry.h
+  src/core/price_check.cpp
+  src/core/price_check.h
+  src/core/price_history_model.cpp
+  src/core/price_history_model.h
+  src/core/price_result.cpp
+  src/core/price_result.h
   src/core/protocol_client.cpp
   src/core/protocol_client.h
   src/core/protocol_codec.cpp
@@ -48,11 +70,17 @@ add_library(quicksilver_core STATIC
   src/core/rates_model.cpp
   src/core/rates_model.h
   src/platform/child_stdin.h
+  src/platform/game_input.h
+  src/platform/overlay_native.h
   src/platform/process_job.h
   ${QS_PLATFORM_SOURCES}
 )
 target_include_directories(quicksilver_core PUBLIC src)
 target_link_libraries(quicksilver_core PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt6::WebSockets)
+if(WIN32)
+  # RegisterHotKey, SendInput, clipboard, SetWinEventHook (platform/game_input_win.cpp).
+  target_link_libraries(quicksilver_core PUBLIC user32)
+endif()
 target_compile_definitions(quicksilver_core PUBLIC
   QS_CLIENT_VERSION="${PROJECT_VERSION}"
   # Dev fallback for finding backend/ when the exe isn't run from the repo.
@@ -67,8 +95,16 @@ add_library(quicksilver_ui STATIC
   src/ui/health_panel.h
   src/ui/league_selector.cpp
   src/ui/league_selector.h
+  src/ui/overlay_window.cpp
+  src/ui/overlay_window.h
+  src/ui/price_check_overlay.cpp
+  src/ui/price_check_overlay.h
+  src/ui/price_history_panel.cpp
+  src/ui/price_history_panel.h
   src/ui/rates_panel.cpp
   src/ui/rates_panel.h
+  src/ui/shortcuts_panel.cpp
+  src/ui/shortcuts_panel.h
 )
 target_link_libraries(quicksilver_ui PUBLIC quicksilver_core Qt6::Widgets)
 

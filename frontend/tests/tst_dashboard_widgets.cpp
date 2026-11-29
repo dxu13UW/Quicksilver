@@ -304,9 +304,10 @@ private slots:
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         auto *tabs = w.findChild<QTabWidget *>();
         QVERIFY(tabs);
-        QCOMPARE(tabs->count(), 2);
+        QCOMPARE(tabs->count(), 3);
         QCOMPARE(tabs->tabText(0), QStringLiteral("Dashboard"));
-        QCOMPARE(tabs->tabText(1), QStringLiteral("Backend log"));
+        QCOMPARE(tabs->tabText(1), QStringLiteral("Price checks"));
+        QCOMPARE(tabs->tabText(2), QStringLiteral("Backend log"));
         QVERIFY(w.ratesPanel()->messageText().startsWith("Waiting for the backend"));
         QVERIFY(!w.leagueSelector()->combo()->isEnabled());
         QVERIFY(!w.grab().isNull());

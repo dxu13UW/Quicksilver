@@ -1,0 +1,59 @@
+#pragma once
+// The command center's "Shortcuts" tab (F9; REQUIREMENTS CMD-1, CMD-4): the
+// chat shortcut list (key -> chat text) with a small form to add, change and
+// remove entries. Every change goes through ChatShortcutStore, which validates
+// and saves it to client.ini first; a refusal is shown in plain words and
+// nothing changes.
+
+#include <QWidget>
+
+class QLabel;
+class QLineEdit;
+class QPushButton;
+class QTableWidget;
+
+namespace qs {
+
+class ChatShortcutStore;
+
+class ShortcutsPanel : public QWidget {
+    Q_OBJECT
+public:
+    explicit ShortcutsPanel(ChatShortcutStore *store, QWidget *parent = nullptr);
+
+    QTableWidget *table() const { return m_table; }
+    QLineEdit *keyEdit() const { return m_key; }
+    QLineEdit *textEdit() const { return m_text; }
+    QPushButton *addButton() const { return m_add; }
+    QPushButton *saveButton() const { return m_save; }
+    QPushButton *removeButton() const { return m_remove; }
+    QString messageText() const;
+    bool messageIsError() const { return m_messageIsError; }
+    QString unavailableText() const;
+
+public slots:
+    // Another program holds this key, so it does nothing in the game.
+    void showKeyUnavailable(const QString &keyText);
+
+private:
+    void refill();
+    void onSelection();
+    void onAdd();
+    void onSave();
+    void onRemove();
+    void showMessage(const QString &text, bool error);
+    int selectedRow() const;
+
+    ChatShortcutStore *m_store;
+    QTableWidget *m_table = nullptr;
+    QLineEdit *m_key = nullptr;
+    QLineEdit *m_text = nullptr;
+    QPushButton *m_add = nullptr;
+    QPushButton *m_save = nullptr;
+    QPushButton *m_remove = nullptr;
+    QLabel *m_message = nullptr;
+    QLabel *m_unavailable = nullptr;
+    bool m_messageIsError = false;
+};
+
+} // namespace qs

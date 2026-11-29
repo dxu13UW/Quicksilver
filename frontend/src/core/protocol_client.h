@@ -7,6 +7,12 @@
 // - request(): sends a message with a fresh "c-<n>" id; the handler runs once,
 //   with the reply that echoes that id (an `error` reply included), or with a
 //   synthetic "disconnected" error if the connection drops first.
+// - requestWithInterim(): the same, but replies whose type is one of
+//   `interimTypes` (e.g. `price.pending`) go to onInterim and keep the request
+//   open; the first other reply (the final one, or an `error`) completes it
+//   (PROTOCOL "Price check / Reply sequence").
+// - abandon(id): forget a request; any later reply for it is dropped quietly
+//   (e.g. after `price.cancel`). The handlers never run.
 // - Server pushes (id null) come out as pushReceived(); `health` also as
 //   healthReceived(). An `error` push with id null comes out as serverError().
 // - Handshake failures (an `error` before `welcome`, then close code 1008)
@@ -17,11 +23,13 @@
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
 #include <QWebSocket>
 
 #include <functional>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace qs {
 
@@ -64,6 +72,14 @@ public:
     // Returns the id used, or an empty string if not Ready (handler then gets a
     // "not_connected" error on the next event loop turn).
     QString request(const QString &type, const QJsonObject &payload, ReplyHandler handler);
+    // Interim replies never complete the request; only the final one does. On
+    // "not Ready" or a dropped connection only onFinal runs, as for request().
+    QString requestWithInterim(const QString &type, const QJsonObject &payload, const QStringList &interimTypes,
+                               ReplyHandler onInterim, ReplyHandler onFinal);
+    // Drops an open request without running its handlers. Late replies for it
+    // are ignored (logged at debug level only). Unknown ids are a no-op.
+    void abandon(const QString &id);
+    bool isOpenRequest(const QString &id) const { return m_pending.count(id.toStdString()) != 0; }
 
     // How long to wait for `welcome` after the socket opens.
     void setHandshakeTimeoutMs(int ms) { m_handshakeTimer.setInterval(ms); }
@@ -102,7 +118,13 @@ private:
     QString m_handshakeErrorMessage;
     QString m_lastSocketError;
     QTimer m_handshakeTimer;
-    std::unordered_map<std::string, ReplyHandler> m_pending;
+    struct Pending {
+        ReplyHandler onFinal;
+        ReplyHandler onInterim;
+        QStringList interimTypes;
+    };
+    std::unordered_map<std::string, Pending> m_pending;
+    std::unordered_set<std::string> m_abandoned; // this connection only
 };
 
 } // namespace qs

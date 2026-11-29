@@ -32,6 +32,17 @@ qs_add_test(tst_dashboard_format LABELS unit)
 qs_add_test(tst_rates_model LABELS unit)
 qs_add_test(tst_dashboard_client LABELS unit)
 qs_add_test(tst_dashboard_widgets LABELS unit LIBS quicksilver_ui)
+qs_add_test(tst_capture LABELS unit)
+qs_add_test(tst_chat_shortcuts LABELS unit LIBS quicksilver_ui)
+qs_add_test(tst_game_status LABELS unit LIBS quicksilver_ui)
+qs_add_test(tst_price_result LABELS unit)
+qs_add_test(tst_price_check LABELS unit)
+qs_add_test(tst_overlay LABELS unit LIBS quicksilver_ui)
+# The overlay as a real native window (windows platform, not offscreen): it
+# must not become the foreground window. Shows a small panel for a moment.
+qs_add_test(tst_overlay_native LABELS native LIBS quicksilver_ui)
+set_tests_properties(tst_overlay_native PROPERTIES
+  ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${QS_QT_BIN};QT_QPA_PLATFORM=unset:")
 # Boots the real backend (erl + mix, offline). Skips itself if Erlang/Elixir or
 # backend/ can't be found. Exclude with: ctest -LE integration
 qs_add_test(tst_backend_e2e LABELS integration TIMEOUT 240)

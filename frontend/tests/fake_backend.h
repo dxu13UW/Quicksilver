@@ -1,9 +1,13 @@
 #pragma once
-// A scriptable stand-in for the backend gateway, for dashboard tests.
+// A scriptable stand-in for the backend gateway, for dashboard and price-check
+// tests.
 // - Answers `hello` with `welcome` (league configurable) and one `health`.
 // - Every other request is recorded in `requests` and left unanswered, unless
 //   a handler for its type is set in `handlers`. Tests answer later with
 //   reply(), which makes out-of-order replies easy to stage.
+// - Price check (PROTOCOL "Price check"): pricePending() / priceResult() send
+//   the interim and final messages for a price.request in any order;
+//   answerCancels(true|false) makes price.cancel reply price.cancelled.
 // No Q_OBJECT: it only uses lambda connections.
 
 #include "core/protocol_codec.h"
@@ -75,6 +79,29 @@ public:
         send("error", request.value("id"), QJsonObject{{"code", code}, {"message", message}});
     }
     void push(const QString &type, const QJsonObject &payload) { send(type, QJsonValue::Null, payload); }
+
+    // --- price.* ---
+    void pricePending(const QJsonObject &request, const QJsonValue &waitS, const QJsonValue &position,
+                      const QJsonValue &item = QJsonValue::Null)
+    {
+        reply(request, "price.pending",
+              QJsonObject{{"reason", "rate_limited"}, {"wait_s", waitS}, {"position", position},
+                          {"league", welcomeLeague}, {"item", item}});
+    }
+    void priceResult(const QJsonObject &request, const QJsonObject &payload) { reply(request, "price.result", payload); }
+    // price.cancel -> price.cancelled {request_id, cancelled}.
+    void answerCancels(bool cancelled)
+    {
+        handlers["price.cancel"] = [this, cancelled](const QJsonObject &msg) {
+            const QString rid = msg.value("payload").toObject().value("request_id").toString();
+            reply(msg, "price.cancelled", QJsonObject{{"request_id", rid}, {"cancelled", cancelled}});
+        };
+    }
+    QString lastPriceRequestId() const
+    {
+        const auto r = requestsOf("price.request");
+        return r.isEmpty() ? QString() : r.last().value("id").toString();
+    }
     void dropConnection()
     {
         if (m_socket)
@@ -144,6 +171,45 @@ inline QJsonObject ratesErrorPush(const QString &league)
                        {"message", "poe.ninja has no prices for this league."},
                        {"topic", "rates"},
                        {"league", league}};
+}
+
+// --- price.* payload builders (shapes from PROTOCOL "Price check") ---
+inline QJsonObject itemSummary(const QString &name, const QString &base, const QString &rarity,
+                               const QString &itemClass = QStringLiteral("Belts"))
+{
+    return QJsonObject{{"name", name},        {"base_type", base},     {"rarity", rarity},
+                       {"item_class", itemClass}, {"item_level", 84},     {"corrupted", false},
+                       {"links", QJsonValue::Null}, {"stack_size", QJsonValue::Null},
+                       {"gem_level", QJsonValue::Null}, {"gem_quality", QJsonValue::Null},
+                       {"map_tier", QJsonValue::Null}, {"variant", QJsonValue::Null}};
+}
+
+inline QJsonObject priceValue(double chaos, double divine) { return QJsonObject{{"chaos", chaos}, {"divine", divine}}; }
+
+// A full price.result; tests override fields with insert().
+inline QJsonObject priceResultPayload(const QString &status = QStringLiteral("priced"))
+{
+    const bool priced = status == QLatin1String("priced");
+    const bool item = status != QLatin1String("not_an_item");
+    return QJsonObject{
+        {"status", status},
+        {"league", item ? QJsonValue("Covens") : QJsonValue(QJsonValue::Null)},
+        {"item", item ? QJsonValue(itemSummary("Headhunter", "Leather Belt", "unique")) : QJsonValue(QJsonValue::Null)},
+        {"source", priced ? QJsonValue("poe_ninja") : QJsonValue(QJsonValue::Null)},
+        {"price", priced ? QJsonValue(QJsonObject{{"median", priceValue(9120.0, 43.8)},
+                                                 {"low", QJsonValue::Null},
+                                                 {"high", QJsonValue::Null},
+                                                 {"stack_total", QJsonValue::Null}})
+                         : QJsonValue(QJsonValue::Null)},
+        {"confidence", priced ? QJsonValue("high") : QJsonValue(QJsonValue::Null)},
+        {"listing_count", priced ? QJsonValue(312) : QJsonValue(QJsonValue::Null)},
+        {"fetched_at", priced ? QJsonValue("2026-11-23T18:00:00.000Z") : QJsonValue(QJsonValue::Null)},
+        {"stale", false},
+        {"strong_base", QJsonValue::Null},
+        {"trade_url", QJsonValue::Null},
+        {"can_check_live", false},
+        {"reason", QJsonValue::Null},
+        {"message", QJsonValue::Null}};
 }
 
 } // namespace qs::test

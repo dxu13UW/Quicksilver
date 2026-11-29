@@ -1,7 +1,8 @@
 // ProtocolClient against an in-process fake backend.
 // Requirements: CON-2 (hello/welcome, protocol_mismatch, unauthorized + 1008),
 // CON-3 (health pushes reach the client), NFR-SEC-2 (token in hello),
-// PROTOCOL "Origin check" (no Origin header), NFR-MNT-2.
+// PROTOCOL "Origin check" (no Origin header), NFR-MNT-2, PROTOCOL "Price check
+// / Reply sequence" (interim replies; only the final one completes; abandon).
 
 #include "core/protocol_client.h"
 #include "core/protocol_codec.h"
@@ -231,6 +232,113 @@ private slots:
         QCOMPARE(push.size(), 0);
         QCOMPARE(closed.size(), 0);
         QVERIFY(client.isReady());
+    }
+
+    // price.request style: price.pending (interim, any number) then exactly one
+    // final message; only that one completes the request.
+    void interim_thenFinal_completesOnce()
+    {
+        FakeBackend fake;
+        QList<QJsonObject> held;
+        fake.script = [&held](QWebSocket *s, const QJsonObject &m) {
+            if (m.value("type") == "hello") {
+                FakeBackend::send(s, "welcome", m.value("id"), FakeBackend::welcomePayload());
+                return;
+            }
+            held.append(m);
+        };
+        ProtocolClient client("0.1.0");
+        QSignalSpy ready(&client, &ProtocolClient::ready);
+        client.open(fake.port(), "t");
+        QVERIFY(ready.wait(5000));
+
+        QList<Reply> interims, finals;
+        const QString id = client.requestWithInterim(
+            "price.request", {{"text", "x"}}, {"price.pending"}, [&](const Reply &r) { interims.append(r); },
+            [&](const Reply &r) { finals.append(r); });
+        QVERIFY(!id.isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(held.size(), 1, 5000);
+        QWebSocket *s = fake.socket();
+        FakeBackend::send(s, "price.pending", id, QJsonObject{{"wait_s", 8.5}, {"position", 2}});
+        FakeBackend::send(s, "price.pending", id, QJsonObject{{"wait_s", 3}, {"position", 1}});
+        QTRY_COMPARE_WITH_TIMEOUT(interims.size(), 2, 5000);
+        QVERIFY(finals.isEmpty());
+        QVERIFY(client.isOpenRequest(id));
+        QCOMPARE(interims[1].payload.value("position").toInt(), 1);
+
+        FakeBackend::send(s, "price.result", id, QJsonObject{{"status", "priced"}});
+        QTRY_COMPARE_WITH_TIMEOUT(finals.size(), 1, 5000);
+        QCOMPARE(finals[0].type, QStringLiteral("price.result"));
+        QVERIFY(!client.isOpenRequest(id));
+
+        // Anything after the final message is ignored.
+        FakeBackend::send(s, "price.pending", id, QJsonObject{});
+        FakeBackend::send(s, "price.result", id, QJsonObject{});
+        QTest::qWait(100);
+        QCOMPARE(interims.size(), 2);
+        QCOMPARE(finals.size(), 1);
+
+        // An error is final too, even with interim types set; a plain
+        // request() is unchanged (its "interim-looking" reply is final).
+        Reply errorReply, plainReply;
+        const QString id2 = client.requestWithInterim(
+            "price.request", {{"text", "y"}}, {"price.pending"}, [&](const Reply &) { QFAIL("no interim"); },
+            [&](const Reply &r) { errorReply = r; });
+        const QString id3 = client.request("price.request", {{"text", "z"}}, [&](const Reply &r) { plainReply = r; });
+        QTRY_COMPARE_WITH_TIMEOUT(held.size(), 3, 5000);
+        FakeBackend::send(s, "error", id2, QJsonObject{{"code", "upstream_unavailable"}, {"message", "m"}});
+        FakeBackend::send(s, "price.pending", id3, QJsonObject{});
+        QTRY_VERIFY_WITH_TIMEOUT(errorReply.isError() && !plainReply.type.isEmpty(), 5000);
+        QCOMPARE(errorReply.errorCode(), QStringLiteral("upstream_unavailable"));
+        QCOMPARE(plainReply.type, QStringLiteral("price.pending"));
+    }
+
+    void abandon_dropsLateReplies_andDisconnectFailsOnlyFinal()
+    {
+        FakeBackend fake;
+        fake.acceptHello();
+        ProtocolClient client("0.1.0");
+        QSignalSpy ready(&client, &ProtocolClient::ready);
+        client.open(fake.port(), "t");
+        QVERIFY(ready.wait(5000));
+
+        int calls = 0;
+        const QString gone = client.requestWithInterim(
+            "price.request", {}, {"price.pending"}, [&](const Reply &) { ++calls; }, [&](const Reply &) { ++calls; });
+        client.abandon(gone);
+        QVERIFY(!client.isOpenRequest(gone));
+        client.abandon(gone);          // twice: no-op
+        client.abandon("c-unknown");   // unknown: no-op
+        FakeBackend::send(fake.socket(), "price.pending", gone, QJsonObject{});
+        FakeBackend::send(fake.socket(), "price.result", gone, QJsonObject{});
+        QTest::qWait(100);
+        QCOMPARE(calls, 0);
+
+        // An interim handler may abandon its own request.
+        int finals = 0, interims = 0;
+        QString self;
+        self = client.requestWithInterim(
+            "price.request", {}, {"price.pending"},
+            [&](const Reply &) {
+                ++interims;
+                client.abandon(self);
+            },
+            [&](const Reply &) { ++finals; });
+        FakeBackend::send(fake.socket(), "price.pending", self, QJsonObject{});
+        FakeBackend::send(fake.socket(), "price.result", self, QJsonObject{});
+        QTRY_COMPARE_WITH_TIMEOUT(interims, 1, 5000);
+        QTest::qWait(100);
+        QCOMPARE(finals, 0);
+
+        // A drop: the final handler gets "disconnected"; interim never runs.
+        Reply last;
+        int interimCalls = 0;
+        client.requestWithInterim(
+            "price.request", {}, {"price.pending"}, [&](const Reply &) { ++interimCalls; },
+            [&](const Reply &r) { last = r; });
+        fake.socket()->close();
+        QTRY_COMPARE_WITH_TIMEOUT(last.errorCode(), QStringLiteral("disconnected"), 5000);
+        QCOMPARE(interimCalls, 0);
     }
 
     void handshake_rejected_data()

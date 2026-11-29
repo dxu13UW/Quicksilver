@@ -75,6 +75,7 @@ void ProtocolClient::finish(bool emitSignal, const QString &reason)
         s->deleteLater();
     }
     m_state = State::Idle;
+    m_abandoned.clear();
     failPending(QStringLiteral("disconnected"), QStringLiteral("The connection to the backend closed."));
     if (emitSignal && wasActive)
         emit closed(reason);
@@ -90,9 +91,9 @@ void ProtocolClient::failPending(const QString &code, const QString &message)
     r.type = QStringLiteral("error");
     r.payload.insert(QStringLiteral("code"), code);
     r.payload.insert(QStringLiteral("message"), message);
-    for (auto &[id, handler] : pending) {
-        if (handler)
-            handler(r);
+    for (auto &[id, p] : pending) {
+        if (p.onFinal)
+            p.onFinal(r);
     }
 }
 
@@ -118,6 +119,14 @@ void ProtocolClient::onConnected()
 
 QString ProtocolClient::request(const QString &type, const QJsonObject &payload, ReplyHandler handler)
 {
+    return requestWithInterim(type, payload, {}, {}, std::move(handler));
+}
+
+QString ProtocolClient::requestWithInterim(const QString &type, const QJsonObject &payload,
+                                           const QStringList &interimTypes, ReplyHandler onInterim,
+                                           ReplyHandler onFinal)
+{
+    ReplyHandler handler = std::move(onFinal);
     if (m_state != State::Ready) {
         if (handler) {
             QMetaObject::invokeMethod(this, [handler] {
@@ -131,9 +140,16 @@ QString ProtocolClient::request(const QString &type, const QJsonObject &payload,
         return {};
     }
     const QString id = nextId();
-    m_pending.emplace(id.toStdString(), std::move(handler));
+    m_pending.emplace(id.toStdString(), Pending{std::move(handler), std::move(onInterim), interimTypes});
     sendRaw(type, id, payload);
     return id;
+}
+
+void ProtocolClient::abandon(const QString &id)
+{
+    const std::string key = id.toStdString();
+    if (m_pending.erase(key) != 0)
+        m_abandoned.insert(key);
 }
 
 void ProtocolClient::onTextMessage(const QString &text)
@@ -175,12 +191,24 @@ void ProtocolClient::onTextMessage(const QString &text)
         return;
 
     if (!env.isNullId) {
-        auto it = m_pending.find(env.id.toStdString());
+        const std::string key = env.id.toStdString();
+        auto it = m_pending.find(key);
         if (it == m_pending.end()) {
-            qCWarning(lcProto) << "reply" << env.type << "for unknown id" << env.id << "; ignored";
+            if (m_abandoned.count(key))
+                qCDebug(lcProto) << "late" << env.type << "for abandoned" << env.id << "; ignored";
+            else
+                qCWarning(lcProto) << "reply" << env.type << "for unknown id" << env.id << "; ignored";
             return;
         }
-        ReplyHandler handler = std::move(it->second);
+        if (env.type != QLatin1String("error") && it->second.interimTypes.contains(env.type)) {
+            // Interim: the request stays open. Copy the handler, since it may
+            // abandon() this very request.
+            ReplyHandler interim = it->second.onInterim;
+            if (interim)
+                interim(Reply{env.type, env.payload});
+            return;
+        }
+        ReplyHandler handler = std::move(it->second.onFinal);
         m_pending.erase(it);
         if (handler)
             handler(Reply{env.type, env.payload});
