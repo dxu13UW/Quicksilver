@@ -536,3 +536,9 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
   - **"Fated" bases (3.30) → trade 400 "Unknown item base type":** e.g. "Fated Sorcerer Gloves", "Superior Fated Paladin Gloves", "Fated Reaver Sword". The parser now strips `Fated ` like `Synthesised `.
 - Tests: one regression test each; `mix test` 397 tests, 0 failures.
 - Next step: owner re-checks the flask and a Fated item after restarting Quicksilver.
+
+### 2026-11-29: README screenshots for Week 3
+- Who: lead
+- `QUICKSILVER_SNAPSHOT_DIR` (dev aid) now also saves the window after a tab switch and a new or updated price check, named after the visible tab (`price-checks-10.png`). It renders only Quicksilver's own window (`QWidget::grab`), never the screen, so the game can't be captured.
+- README: Week 3 screenshots (Price checks and Shortcuts tabs, from the owner's in-game session) above the Week 2 dashboard; the feature list marks the dashboard and price check done.
+- Verified: frontend build OK; `ctest -LE native` 15/15.

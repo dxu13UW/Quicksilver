@@ -6,15 +6,27 @@ A companion app for Path of Exile 1: a standalone **command center** window plus
 
 Built solo for Artifact 5 (The Moonshot), with Claude Code subagents acting as the team.
 
+### Week 3: price checks and chat shortcuts
+
+![Quicksilver Price checks tab: seven in-game checks with time, item, estimate, source and result, including trade-site floor prices and strong bases](docs/images/price-checks.png)
+
+*Hover an item in game and press **Ctrl+D**: Quicksilver sends one Ctrl+C, prices the item from poe.ninja or the official trade site, and shows the result in an overlay panel next to the cursor. Every check also lands in the **Price checks** tab. Rares are searched strictly first; when nothing close is listed, the price is shown as a "≥" floor. Crafting bases worth keeping are marked "Strong base". The status line at the top shows whether Path of Exile is running and in front (hotkeys on).*
+
+![Quicksilver Shortcuts tab: F5 sends /hideout and F4 sends /destroy](docs/images/shortcuts.png)
+
+*The **Shortcuts** tab binds a key to one chat message or command, such as F5 → `/hideout`. Keys work only while the game is in front, and each press sends exactly one message.*
+
+### Week 2: the dashboard
+
 ![Quicksilver command center: connection status, league selector, poe.ninja currency rates and data-source health](docs/images/command-center.png)
 
-*The command center at the end of Week 2: it starts and supervises the backend, shows live poe.ninja currency rates for the selected league, and reports the health of each data source.*
+*The command center starts and supervises the backend, shows live poe.ninja currency rates for the selected league, and reports the health of each data source.*
 
-## Planned features (MVP priority order)
-1. **Command center dashboard**: currency rates, league info, recent price checks, backend health.
-2. **Item price check**: hotkey on a hovered item → overlay shows estimated value.
+## Features (MVP priority order)
+1. ✅ **Command center dashboard**: currency rates, league info, recent price checks, backend health (Week 2).
+2. ✅ **Item price check**: hotkey on a hovered item → overlay shows estimated value (Week 3). Also in Week 3: chat shortcuts and a game status line.
 3. **Stash trade overlay**: incoming trade whispers → highlights the item's stash cell and offers quick replies.
-4. **Session summary**: maps run, time spent, and (stretch) currency earned.
+4. **Session summary**: maps run, time spent, and (stretch) currency earned, typed in at three checkpoints.
 
 ## Repository map
 | Path | What lives there |

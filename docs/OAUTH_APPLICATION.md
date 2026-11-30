@@ -6,7 +6,7 @@ What to put in the email to GGG asking for an OAuth client for Quicksilver's sta
 
 - **Send to:** `oauth@grindinggear.com`
 - **From:** the email on the owner's Path of Exile account.
-- **Status:** ☐ not sent (update with the date sent and any reply).
+- **Status:** not pursued (decided 2026-11-29). The owner chose typed-in currency checkpoints (PLAN S1) instead of stash access. Kept for reference in case stash snapshots come back.
 
 ## Must include (GGG's developer docs ask for these)
 

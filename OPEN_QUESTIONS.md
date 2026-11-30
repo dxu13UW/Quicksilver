@@ -16,5 +16,5 @@
 9. **Real users:** who will test it (friends, guildmates, a subreddit or Discord post)?
 
 ## Later / stretch
-10. ~~Apply for a GGG OAuth app for stash access?~~ **Resolved 2026-11-24:** yes. The owner emails GGG this week (`docs/OAUTH_APPLICATION.md`); stash snapshots (PLAN S2) wait for approval. Workarounds were ruled out: no Wealthy Exile API was found, another tool's OAuth access can't be reused, and POESESSID cookies and site scraping are out (COMPLIANCE). S1 (profit per map from typed-in totals) needs no stash access.
+10. ~~Apply for a GGG OAuth app for stash access?~~ **Resolved 2026-11-24:** yes. The owner emails GGG this week (`docs/OAUTH_APPLICATION.md`); stash snapshots (PLAN S2) wait for approval. Workarounds were ruled out: no Wealthy Exile API was found, another tool's OAuth access can't be reused, and POESESSID cookies and site scraping are out (COMPLIANCE). S1 (profit per map from typed-in totals) needs no stash access. **Changed 2026-11-29:** the owner decided not to apply after all; S1 is redesigned as three typed-in currency checkpoints (start, after buying maps, end) and S2 is dropped.
 11. Any other "new" features beyond PoE Overlay's set?

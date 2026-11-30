@@ -43,7 +43,7 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - ☑ **F10** Game client status (added 2026-11-24 at the owner's request): the command center shows whether Path of Exile is not running, running in the background (hotkeys off), or in front (hotkeys on) (REQUIREMENTS GS-1) (in-game check passed 2026-11-29)
 - ☑ **Extra: strong base flag** (added 2026-11-26 at the owner's request): the price panel adds "Strong base type!" for listed crafting bases at a high enough item level (REQUIREMENTS PC-10) (in-game check passed 2026-11-29). The list's "special override" rules (over-quality, ilvl donors, fractured, influenced, clusters) are not included yet.
 - ☑ **Q2** QA: parser fixtures, rate-limit behaviour, compliance review of hotkey flow and of the shortcut keys
-- ☐ **Owner:** email GGG for an OAuth client for stash access (checklist: `docs/OAUTH_APPLICATION.md`). Approval takes time, so it is sent now for S2 later.
+- ~~**Owner:** email GGG for an OAuth client for stash access~~ Dropped 2026-11-29 at the owner's request: S1 is redone as typed-in currency checkpoints, so no OAuth is needed (`docs/OAUTH_APPLICATION.md` kept for reference).
 
 ## Week 4 (Nov 30–Dec 6): Stash trade overlay + ship v0.1
 - ☐ **B5** Client.txt tailer; parse incoming trade whispers (item, price, stash tab, position)
@@ -72,11 +72,16 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - **Strong base rules** (section 4 of the owner's `shared/samples/price_overwrite.txt`, deferred 2026-11-29): flag over-quality (24–30%) top bases, ilvl 86+ armour donors for the Recombinator, T1 fractured mods, influenced or synthesised ilvl 84+ bases, and cluster jewels, alongside the PC-10 base list.
 - **Build-specific stat priorities** for the core price search (PC-4): the per-slot order lives in `backend/priv/pricing/core_priorities.json` ("default" profile). Later, let the owner pick or edit a profile per build in the command center.
 Added 2026-11-24 at the owner's request: a stash-value tracker like the one the owner uses on Wealthy Exile ("how much did I make over x maps").
-- **S1** Profit per map, no stash access (needs B5 and the B7 map count):
-  - The owner presses "Start" and "Stop" in the command center and types in the stash totals from Wealthy Exile (or another tracker).
-  - Quicksilver shows the maps run and the time in between (from Client.txt), and chaos per map and per hour.
-  - No new data source, no OAuth.
-- **S2** Stash snapshots, only if GGG approves an OAuth client (`docs/OAUTH_APPLICATION.md`):
+- **S1** Map session profit from typed-in currency (redesigned 2026-11-29 at the owner's request; replaces S2):
+  - **Three checkpoints**, each typed in by the player as chaos + divines held (no stash access):
+    1. **Start:** before buying maps.
+    2. **After buying:** maps (and anything else for the run) bought. Start − this = the investment.
+    3. **End:** all maps run and the loot sold.
+  - The player also types the number of maps (later: counted from Client.txt with B5/B7).
+  - Quicksilver converts divines with the current poe.ninja rate (kept with the session), stamps each checkpoint's time, and shows: investment, net profit (end − start), profit per map, and profit per hour (from "after buying" to "end").
+  - Sessions are saved locally per league in a history list.
+  - No new data source, no OAuth, nothing read from the game.
+- ~~**S2** Stash snapshots via a GGG OAuth client~~ Dropped 2026-11-29: the owner prefers S1's typed-in checkpoints over an OAuth application. Kept for reference:
   - The user signs in once through GGG's page and ticks the stash tabs that count.
   - **Snapshot** (a button, never a timer) fetches those tabs, prices them with the poe.ninja data, and saves the total locally.
   - A history shows the change between any two snapshots. It replaces S1's typed totals.
