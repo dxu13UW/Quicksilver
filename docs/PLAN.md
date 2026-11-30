@@ -45,9 +45,11 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - ☑ **Q2** QA: parser fixtures, rate-limit behaviour, compliance review of hotkey flow and of the shortcut keys
 - ~~**Owner:** email GGG for an OAuth client for stash access~~ Dropped 2026-11-29 at the owner's request: S1 is redone as typed-in currency checkpoints, so no OAuth is needed (`docs/OAUTH_APPLICATION.md` kept for reference).
 
-## Week 4 (Nov 30–Dec 6): Stash trade overlay + ship v0.1
-- ☐ **B5** Client.txt tailer; parse incoming trade whispers (item, price, stash tab, position)
-- ☐ **F6** Trade overlay: incoming request list, stash-cell highlight, quick-reply buttons
+## Week 4 (Nov 30–Dec 6): Map profit tracker + ship v0.1
+Changed 2026-11-29 at the owner's request: the stash trade overlay (B5 whispers, F6) is dropped. GGG reworked trading a few leagues ago, so most trades now happen asynchronously (shop tabs, the Currency Exchange) instead of by whisper. Its slot goes to S1.
+- ~~**B5** Client.txt tailer; parse incoming trade whispers~~ Dropped 2026-11-29 (async trading). The Client.txt tailer itself is still wanted later for B7 (zones and map count).
+- ~~**F6** Trade overlay: request list, stash-cell highlight, quick replies~~ Dropped 2026-11-29 (async trading).
+- ☐ **F11** Map profit tracker (S1, moved from stretch 2026-11-29; REQUIREMENTS SES-3): a "Map profit" tab where the player types chaos + divines at three checkpoints (start, after buying maps, end) and the number of maps. It shows investment, net profit, profit per map and per hour, saved per league. Frontend only: the divine rate comes from the dashboard's rates, so no protocol change. Built before the installer work.
 - ☐ **B6** Package the Elixir release so it runs without the user installing Elixir
 - ☐ **F7** Windows installer wizard (`Quicksilver-Setup.exe`) bundling the Qt client and the backend release
   - Wizard pages: Welcome → License → "Not affiliated with Grinding Gear Games" notice (COMPLIANCE.md) → Install folder → Shortcuts (Start Menu, optional desktop) → Install → Finish with a "Launch Quicksilver" checkbox
@@ -69,10 +71,15 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 - ☐ Final portfolio card: title, link, reflection
 
 ## Stretch (only if ahead)
+- **Currency icons** (added 2026-11-29 at the owner's request): every mention of a currency (rates table, price panel, Price checks tab, map profit tab) shows the currency's small icon beside the name or amount.
+  - **Where icons come from:** the `icon` / `image` paths poe.ninja already returns for each currency (web.poecdn.com). The **backend** downloads them through the rate limiter and caches them in `%LOCALAPPDATA%\Quicksilver\icons`, once per league. The frontend never fetches them itself (CLAUDE.md rule 1).
+  - **Protocol:** an optional icon field per currency (e.g. a local cache path or a small PNG sent once), added to PROTOCOL first.
+  - **Copyright:** the icons are GGG artwork, so they are never committed or bundled with the installer; they are downloaded on the user's PC only (same rule as S3).
+  - **Shared with S3:** the same icon cache is the library S3 matches Faustus card icons against, so building this first makes S3 smaller.
 - **Strong base rules** (section 4 of the owner's `shared/samples/price_overwrite.txt`, deferred 2026-11-29): flag over-quality (24–30%) top bases, ilvl 86+ armour donors for the Recombinator, T1 fractured mods, influenced or synthesised ilvl 84+ bases, and cluster jewels, alongside the PC-10 base list.
 - **Build-specific stat priorities** for the core price search (PC-4): the per-slot order lives in `backend/priv/pricing/core_priorities.json` ("default" profile). Later, let the owner pick or edit a profile per build in the command center.
 Added 2026-11-24 at the owner's request: a stash-value tracker like the one the owner uses on Wealthy Exile ("how much did I make over x maps").
-- **S1** Map session profit from typed-in currency (redesigned 2026-11-29 at the owner's request; replaces S2):
+- **S1** Map session profit from typed-in currency (redesigned 2026-11-29 at the owner's request; replaces S2; **scheduled as F11 in Week 4**):
   - **Three checkpoints**, each typed in by the player as chaos + divines held (no stash access):
     1. **Start:** before buying maps.
     2. **After buying:** maps (and anything else for the run) bought. Start − this = the investment.

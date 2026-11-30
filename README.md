@@ -25,8 +25,10 @@ Built solo for Artifact 5 (The Moonshot), with Claude Code subagents acting as t
 ## Features (MVP priority order)
 1. ✅ **Command center dashboard**: currency rates, league info, recent price checks, backend health (Week 2).
 2. ✅ **Item price check**: hotkey on a hovered item → overlay shows estimated value (Week 3). Also in Week 3: chat shortcuts and a game status line.
-3. **Stash trade overlay**: incoming trade whispers → highlights the item's stash cell and offers quick replies.
-4. **Session summary**: maps run, time spent, and (stretch) currency earned, typed in at three checkpoints.
+3. **Map profit tracker**: type in your chaos and divines before buying maps, after buying them, and after selling the loot; Quicksilver shows profit per map and per hour (Week 4).
+4. **Session summary**: maps run and time per zone from the game's log file.
+
+*Dropped: a trade-whisper overlay. Most PoE trades now happen asynchronously (shop tabs, the Currency Exchange) rather than by whisper.*
 
 ## Repository map
 | Path | What lives there |
@@ -48,4 +50,4 @@ Built solo for Artifact 5 (The Moonshot), with Claude Code subagents acting as t
 
 ## Notices
 - This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
-- Quicksilver reads the game's `Client.txt` log file to detect trade whispers and zone changes. It reads the clipboard only when you press the price-check hotkey. It never reads game memory or modifies game files.
+- Quicksilver reads the game's `Client.txt` log file for zone changes (planned, for the session summary). It reads the clipboard only when you press the price-check hotkey. It never reads game memory or modifies game files.

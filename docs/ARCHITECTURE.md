@@ -43,7 +43,7 @@
 | Trade client | Official trade search/fetch with dynamic rate limiting |
 | RateLimiter | One per external policy; reads rate-limit headers and queues requests |
 | LogWatcher | Tails Client.txt, emits events (whisper, zone change, etc.) |
-| TradeWatch | Turns whisper events into trade requests for the overlay |
+| ~~TradeWatch~~ | Dropped 2026-11-29 (async trading): would have turned whisper events into trade requests |
 | Session | Tracks zones/maps/time from log events |
 
 Single Mix app with Bandit + WebSock, no Phoenix (see ADR-002).

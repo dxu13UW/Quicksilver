@@ -1,7 +1,7 @@
 # CLAUDE.md: Project memory for all agents
 
 ## Current phase
-**Week 3 (Nov 23–29): Item price check** (Thanksgiving week, plan light). Build only the Week 3 items in `docs/PLAN.md` (F3, F4, B3, B4, I3, F5, F9, F10, Q2). The price-check hotkey is **Ctrl+D**. Finalise the PROTOCOL "Price check" section before B4/F5 code depends on it.
+**Week 4 (Nov 30–Dec 6): Map profit tracker + ship v0.1.** Build only the Week 4 items in `docs/PLAN.md` (F11, B6, F7, v0.1 release, Q3, demo; S3 only after v0.1 is published). The trade-whisper overlay (B5/F6, TR-*) is dropped. The price-check hotkey is **Ctrl+D**.
 Update this line when the phase changes (see `docs/PLAN.md`).
 
 ## What this project is

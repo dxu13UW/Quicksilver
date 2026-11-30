@@ -312,7 +312,8 @@ Errors for `price.request`:
 
 **History** (F5): the client keeps the session's price-check history itself, from the `price.result` messages. The backend doesn't store it in v1.
 
-## Trade overlay (draft, finalised in Week 4)
+## Trade overlay (dropped 2026-11-29)
+Not built: GGG's async trading replaced most whisper trades (PLAN Week 4). Kept for reference only; no messages below are implemented.
 | Type | Direction | Purpose |
 |---|---|---|
 | `trade.incoming` | s→c (push) | Buyer, item, price, stash tab name, left/top position, league |

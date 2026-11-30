@@ -66,7 +66,9 @@ Numbers marked *(target)* are first guesses. Confirm or adjust them once somethi
 | PC-6 | M | When a trade search is waiting on a rate limit, the overlay shows a "queued / cooling down" state instead of an error. | Press the hotkey 10 times in 5 s on rares. Each press cancels the previous check (`price.cancel`), so only the latest check stays queued; it shows `price.pending`, and no request fails. (Clarified 2026-11-23.) | B4, F5 |
 | PC-7 | M | Text that isn't a PoE item (random clipboard contents) gets a short "not an item" message. | The backend answers `not_an_item` for non-item text (automated tests, including fuzzing). In the app, the hotkey only reads text the game itself just copied, so pressing it over nothing shows "No item found" instead; nothing crashes either way. (Reworded 2026-11-23, Q2 m9.) | B3, F5 |
 
-### 2.4 Stash trade overlay (TR)
+### 2.4 Stash trade overlay (TR): dropped 2026-11-29
+Dropped at the owner's request: GGG reworked trading a few leagues ago, so most trades now happen asynchronously (shop tabs, the Currency Exchange) instead of by whisper. Kept for reference; not built. TR-1 (finding `Client.txt`) returns with B7.
+
 | ID | Pri | Requirement | Acceptance check | Plan |
 |---|---|---|---|---|
 | TR-1 | M | Auto-detect `Client.txt` in the default Steam and standalone install paths, with a manual override in the config file. | Detection works on both install types, and the override takes priority. | B5 |
@@ -81,7 +83,7 @@ Numbers marked *(target)* are first guesses. Confirm or adjust them once somethi
 |---|---|---|---|---|
 | SES-1 | S | Track the current zone and the time spent in it, from zone-change lines in `Client.txt`. | Zone and timer update within 2 s of entering a zone. | B7 |
 | SES-2 | S | Count maps run today and their average duration. Leaving to the hideout and coming back to the same map counts as one map. | The counts match a manual count over a 30-minute session. | B7, F8 |
-| SES-3 | C | Estimate currency earned per hour (needs stash access). | n/a for v0.2. | Stretch |
+| SES-3 | S | Map profit from typed-in checkpoints (changed 2026-11-29; no stash access): the player types chaos + divines held at the start, after buying maps, and at the end, plus the number of maps. Divines convert at the current poe.ninja rate, kept with the session. Shows investment (start − after buying), net profit (end − start), profit per map, and profit per hour (after buying → end). Sessions are saved per league. | A worked example (start 500 c, after buying 380 c, end 1 div + 400 c at 150 c/div, 10 maps, 1 h) gives investment 120 c, profit 50 c, 5 c per map, 50 c per hour. Nothing is read from the game. | F11 |
 
 ### 2.6 Install and distribution (INS)
 | ID | Pri | Requirement | Acceptance check | Plan |
