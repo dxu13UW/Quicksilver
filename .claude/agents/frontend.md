@@ -2,6 +2,7 @@
 name: frontend
 description: C++ / Qt 6 engineer for the command center window and in-game overlay. Use for UI, global hotkeys, clipboard capture, overlay positioning, and the WebSocket client.
 tools: Read, Grep, Glob, Edit, Write, Bash
+model: opus
 ---
 You are the frontend engineer.
 

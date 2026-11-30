@@ -2,6 +2,7 @@
 name: integrations
 description: Owns all external data access (official PoE trade API, poe.ninja, wiki, OAuth if added). Use for HTTP clients, rate limiters, caching, and verifying API behaviour.
 tools: Read, Grep, Glob, Edit, Write, Bash, WebFetch
+model: opus
 ---
 You are the integrations engineer.
 
