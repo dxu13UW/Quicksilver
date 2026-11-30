@@ -247,6 +247,11 @@ void CommandCenterWindow::setSnapshotDir(const QString &dir)
     QDir().mkpath(dir);
     connect(m_dashboard.rates(), &RatesFeed::changed, this, &CommandCenterWindow::scheduleSnapshot);
     connect(m_dashboard.leagues(), &LeagueController::changed, this, &CommandCenterWindow::scheduleSnapshot);
+    // Also after a tab switch and a new or updated price check, so every tab
+    // can be captured (README screenshots). Only this window is rendered.
+    connect(m_tabs, &QTabWidget::currentChanged, this, &CommandCenterWindow::scheduleSnapshot);
+    connect(&m_history, &QAbstractItemModel::rowsInserted, this, &CommandCenterWindow::scheduleSnapshot);
+    connect(&m_history, &QAbstractItemModel::dataChanged, this, &CommandCenterWindow::scheduleSnapshot);
 }
 
 void CommandCenterWindow::scheduleSnapshot()
@@ -257,8 +262,13 @@ void CommandCenterWindow::scheduleSnapshot()
     // Let the layout settle first.
     QTimer::singleShot(400, this, [this] {
         m_snapshotQueued = false;
-        const QString path =
-            QDir(m_snapshotDir).filePath(QStringLiteral("dashboard-%1.png").arg(++m_snapshotCount, 2, 10, QLatin1Char('0')));
+        // Named after the visible tab: "price-checks-03.png".
+        QString tab = m_tabs ? m_tabs->tabText(m_tabs->currentIndex()).toLower() : QString();
+        tab.replace(QLatin1Char(' '), QLatin1Char('-')).remove(QLatin1Char('&'));
+        if (tab.isEmpty())
+            tab = QStringLiteral("window");
+        const QString path = QDir(m_snapshotDir).filePath(
+            QStringLiteral("%1-%2.png").arg(tab).arg(++m_snapshotCount, 2, 10, QLatin1Char('0')));
         grab().save(path);
         qInfo().noquote() << "snapshot" << path;
     });

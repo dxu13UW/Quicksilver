@@ -15,7 +15,7 @@ Owned by the **frontend** agent. See the root CLAUDE.md, docs/ARCHITECTURE.md, d
 - Release (B6/F7): set `QUICKSILVER_BACKEND_EXE` (plus optional `QUICKSILVER_BACKEND_ARGS` and `QUICKSILVER_BACKEND_DIR`). Batch files are refused.
 - `QUICKSILVER_READY_TIMEOUT_S` overrides the 20 s READY wait, e.g. when a dev boot has to compile a lot.
 - Logs are in `%LOCALAPPDATA%\Quicksilver\logs\`: `client.log` (status transitions, protocol events) and `backend.log` (the backend's stderr and stdout noise). The previous run is kept as `*.prev.log`. `QUICKSILVER_LOG_DIR` moves them (dev; e.g. a second instance that mustn't rotate the first one's logs).
-- `QUICKSILVER_SNAPSHOT_DIR` (dev): the window saves `dashboard-NN.png` there after each dashboard change.
+- `QUICKSILVER_SNAPSHOT_DIR` (dev): the window saves `<tab>-NN.png` there (e.g. `price-checks-03.png`) after each dashboard change, tab switch and new or updated price check. It renders only this window, never the screen.
 - A second instance has its own backend, but both share the backend's `%APPDATA%\Quicksilver\settings.json` (the saved league).
 
 ## Layout
