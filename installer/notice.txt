@@ -1,0 +1,20 @@
+Quicksilver is a fan-made companion app for Path of Exile.
+
+It is NOT affiliated with, endorsed by, or sponsored by Grinding Gear Games.
+"Path of Exile" is a trademark of Grinding Gear Games.
+
+What Quicksilver does and does not do
+-------------------------------------
+- It never reads or changes the game's memory, files or network traffic.
+- It reads item text only when you press the price-check key (the game
+  copies the item with Ctrl+C), once per key press.
+- Each hotkey or chat shortcut sends at most one action to the game, and
+  only when you press it. Nothing is sent on a timer.
+- Prices come from public sources: poe.ninja, and the official trade site
+  for items poe.ninja does not cover (this can be switched off).
+- Everything runs on your PC. The program part that fetches prices listens
+  only on this computer (127.0.0.1).
+
+Your settings are stored in %APPDATA%\Quicksilver and logs in
+%LOCALAPPDATA%\Quicksilver\logs.
+
