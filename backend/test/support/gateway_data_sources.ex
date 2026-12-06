@@ -23,6 +23,10 @@ defmodule Quicksilver.Test.StackSource do
   @impl true
   def rates(b, opts), do: PoeNinja.rates(b.ninja, opts)
 
+  # The test stack has no icon server; icons.update is covered with ScriptedSource.
+  @impl true
+  def icons(_b), do: []
+
   @impl true
   def subscribe(b, topic), do: PubSub.subscribe(b.pubsub, topic)
 
@@ -38,7 +42,7 @@ defmodule Quicksilver.Test.ScriptedSource do
 
   `arg` is a map: `:pubsub` (a `Quicksilver.Integrations.PubSub` registry,
   required) plus optional funs `:list_leagues` (timeout), `:current_league` (),
-  `:set_league` (id), `:rates` (opts). Funs run in the gateway's task, so they
+  `:set_league` (id), `:rates` (opts), `:icons` (). Funs run in the gateway's task, so they
   may block or raise. Missing funs answer with the defaults below.
   """
 
@@ -59,6 +63,9 @@ defmodule Quicksilver.Test.ScriptedSource do
 
   @impl true
   def rates(arg, opts), do: call(arg, :rates, [opts], {:ok, sample_rates()})
+
+  @impl true
+  def icons(arg), do: call(arg, :icons, [], [])
 
   @impl true
   def subscribe(arg, topic), do: PubSub.subscribe(arg.pubsub, topic)

@@ -21,11 +21,18 @@ defmodule Quicksilver.IntegrationsTest do
              Integrations.RateLimiter,
              Integrations.Leagues,
              Integrations.PoeNinja,
-             Integrations.Trade
+             Integrations.Trade,
+             Integrations.Icons
            ]
 
     refute Integrations.Config.get(:auto_refresh)
     assert Integrations.Config.http_adapter() == Integrations.HTTP.Disabled
+
+    # The icon cache in tests is under the temp dir, never the user's real one.
+    dir = Path.expand(Integrations.Config.icons_dir())
+    assert String.starts_with?(dir, Path.expand(System.tmp_dir!()))
+    refute dir == Path.expand(Path.join(:filename.basedir(:user_data, "Quicksilver"), "icons"))
+    assert Integrations.icons() == []
   end
 
   test "subscribe is idempotent and messages arrive once" do

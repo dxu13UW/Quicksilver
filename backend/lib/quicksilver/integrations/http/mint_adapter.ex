@@ -8,7 +8,10 @@ defmodule Quicksilver.Integrations.HTTP.MintAdapter do
 
   Options: `:timeout` (ms, whole request including connect; default 30 s),
   `:max_body` (bytes, default 64 MiB; poe.ninja's `BaseType` overview is the
-  largest response we know of).
+  largest response we know of), `:tls_log_level` (the `ssl` `log_level` of
+  **this connection only**, e.g. `:error` to keep OTP's own `[notice] TLS ...
+  CLIENT ALERT` line out of the log when a handshake failure is expected;
+  default: OTP's). It changes logging only, never verification.
   """
 
   @behaviour Quicksilver.Integrations.HTTP
@@ -27,7 +30,7 @@ defmodule Quicksilver.Integrations.HTTP.MintAdapter do
            Mint.HTTP.connect(scheme, uri.host, uri.port,
              mode: :passive,
              protocols: [:http1],
-             transport_opts: transport_opts(scheme, timeout)
+             transport_opts: transport_opts(scheme, timeout, opts[:tls_log_level])
            ) do
       try do
         case Mint.HTTP.request(conn, method, path(uri), headers, body) do
@@ -50,10 +53,12 @@ defmodule Quicksilver.Integrations.HTTP.MintAdapter do
   defp scheme(%URI{scheme: "http", host: h}) when is_binary(h), do: {:ok, :http}
   defp scheme(uri), do: {:error, {:bad_url, URI.to_string(uri)}}
 
-  defp transport_opts(:https, timeout),
-    do: [timeout: timeout, verify: :verify_peer, cacerts: :public_key.cacerts_get()]
+  defp transport_opts(:https, timeout, log_level) do
+    opts = [timeout: timeout, verify: :verify_peer, cacerts: :public_key.cacerts_get()]
+    if log_level, do: opts ++ [log_level: log_level], else: opts
+  end
 
-  defp transport_opts(:http, timeout), do: [timeout: timeout]
+  defp transport_opts(:http, timeout, _log_level), do: [timeout: timeout]
 
   defp path(%URI{path: p, query: q}) do
     p = if p in [nil, ""], do: "/", else: p

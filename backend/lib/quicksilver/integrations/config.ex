@@ -9,6 +9,7 @@ defmodule Quicksilver.Integrations.Config do
   |---|---|---|
   | `:http_adapter` | `HTTP.MintAdapter` (`HTTP.Disabled` in the test env) | transport, see `Quicksilver.Integrations.HTTP` |
   | `:auto_refresh` | `true` (`false` in the test env) | fetch at startup and on the refresh schedule |
+  | `:icons_dir` | `nil` = `%LOCALAPPDATA%\\Quicksilver\\icons` (`:filename.basedir(:user_data, "Quicksilver")` + `icons`; a folder under the system temp dir in the test env) | currency icon cache, see `Quicksilver.Integrations.Icons`; `QUICKSILVER_ICONS_DIR` overrides it (dev smoke runs) |
   | `:poe_ninja_types` | 28 eager types + `BaseType` on demand (`@defaults` below) | poe.ninja overviews for the current league: `{kind, type}` (kept fresh from the start) or `{kind, type, :on_demand}` (fetched on first use, then kept fresh while used). `Currency` must be in the list: it feeds `rates.update`. |
 
   TTLs are documented in DATA_SOURCES.md "Caching policy" and set in
@@ -32,6 +33,7 @@ defmodule Quicksilver.Integrations.Config do
   @defaults [
     http_adapter: if(@test_env, do: HTTP.Disabled, else: HTTP.MintAdapter),
     auto_refresh: not @test_env,
+    icons_dir: nil,
     poe_ninja_types: [
       # Exchange overview (verified 2026-11-23; DATA_SOURCES.md "poe.ninja").
       {:exchange, "Currency"},
@@ -87,6 +89,29 @@ defmodule Quicksilver.Integrations.Config do
   @doc "The configured HTTP adapter."
   @spec http_adapter() :: HTTP.adapter()
   def http_adapter, do: get(:http_adapter)
+
+  @doc """
+  The currency icon cache directory: `QUICKSILVER_ICONS_DIR` if set, else the
+  `:icons_dir` setting, else `%LOCALAPPDATA%\\Quicksilver\\icons` on Windows
+  (`:filename.basedir(:user_data, "Quicksilver")`, verified to resolve to
+  `C:/Users/<user>/AppData/Local/Quicksilver`). In the test env the default is
+  under the system temp dir, so tests never read or write the real cache.
+  """
+  @spec icons_dir() :: Path.t()
+  def icons_dir do
+    case System.get_env("QUICKSILVER_ICONS_DIR") do
+      dir when is_binary(dir) and dir != "" -> dir
+      _ -> get(:icons_dir) || default_icons_dir()
+    end
+  end
+
+  if @test_env do
+    defp default_icons_dir,
+      do: Path.join([System.tmp_dir!(), "quicksilver-test", "icons"])
+  else
+    defp default_icons_dir,
+      do: Path.join(:filename.basedir(:user_data, "Quicksilver"), "icons")
+  end
 
   @doc "True when `QUICKSILVER_OFFLINE` is `1` or `true`."
   @spec offline?() :: boolean()

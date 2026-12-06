@@ -191,7 +191,22 @@ Echoes the `id` of the message that caused it, or `null`.
   - `change_7d` (sparkline total change, in percent) and `volume_chaos` may be `null`.
 - `stale: true` means the fetch failed and this is cached data. The client shows its age (NFR-REL-3).
 - Rows are sorted by `chaos`, descending.
-- **No icons in v1.** The client can't download them (the frontend never calls external services). If icons are added later, the backend will serve them.
+- **Icons:** not in `rates.update`; see `icons.update` below (added 2026-12-05).
+
+### `icons.update` (s→c push; added 2026-12-05, optional, `protocol_version` stays 1)
+Currency icons, so the client can draw a small icon next to every currency it names (the rates table, the price panel and history, the map profit tab). The backend downloads them; the client only reads the local files the backend names (rule 1: the frontend never calls external services).
+```json
+{"icons": [
+   {"id": "chaos",  "name": "Chaos Orb",  "path": "C:\Users\me\AppData\Local\Quicksilver\icons\chaos.png"},
+   {"id": "divine", "name": "Divine Orb", "path": "C:\Users\me\AppData\Local\Quicksilver\icons\divine.png"}
+ ]}
+```
+- **When:** to every client subscribed to rates. Once right after the `rates.update` reply to `rates.subscribe` if any icons are already cached, and again each time newly downloaded icons are ready (it always carries the **full** list, not a delta). A client that never subscribes to rates gets none.
+- **Entries:** `id` is the same id as in `rates.update` rows; `name` is the display name, as used in `rates.update` `name` and in `price.result` item names, so the client can match by either. `chaos` (Chaos Orb) is always included once its icon is downloaded, even though it has no rates row.
+- **`path`:** an absolute path to a PNG on this PC, in the backend's icon cache (`%LOCALAPPDATA%\Quicksilver\icons`). The client loads it with no network access. A missing or unreadable file means "no icon" for that entry.
+- **Where they come from:** the image paths poe.ninja returns for each currency (GGG's `/gen/image/...` paths, tried on `web.poecdn.com` first and on `www.pathofexile.com` when the CDN's TLS chain is refused; same bytes), fetched by the integrations lane through a rate limiter, at most once per icon (re-checked when the league changes). They are GGG artwork, so they are never committed to the repo or bundled with the installer (COMPLIANCE.md).
+- **Failure:** if downloads fail, the backend sends what it has (possibly nothing) and the client shows names without icons. No error message is sent for icons.
+- **Size:** source images are usually 47–78 px squares; the client scales them to the font height.
 
 ## Price check (final for v1, 2026-11-23)
 | Type | Direction | Purpose |

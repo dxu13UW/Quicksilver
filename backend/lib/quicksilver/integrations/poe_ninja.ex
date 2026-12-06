@@ -178,6 +178,18 @@ defmodule Quicksilver.Integrations.PoeNinja do
     GenServer.call(server, request, timeout + 5_000)
   end
 
+  @doc """
+  Icon sources from the cached `Currency` overview of `league` (default: the
+  current league): `[%{id, name, url}]`, Chaos Orb first (from `core.items`),
+  see `Quicksilver.Integrations.Parser.exchange_images/1`. Answers from cache
+  only; never waits for the network. Used by `Quicksilver.Integrations.Icons`.
+  """
+  @spec currency_images(GenServer.server(), String.t() | nil) ::
+          {:ok, [Parser.image_source()]}
+          | {:error, :no_league | :league_not_covered | :unavailable}
+  def currency_images(server \\ __MODULE__, league \\ nil),
+    do: GenServer.call(server, {:currency_images, league})
+
   @doc "The tracked overview types, in fetch-priority order."
   @spec types(GenServer.server()) :: [tracked()]
   def types(server \\ __MODULE__), do: GenServer.call(server, :types)
@@ -246,6 +258,25 @@ defmodule Quicksilver.Integrations.PoeNinja do
     do: {:noreply, serve_rates(state, from, league || state.league)}
 
   def handle_call(:league, _from, state), do: {:reply, state.league, state}
+
+  def handle_call({:currency_images, league}, _from, state) do
+    league = league || state.league
+    {kind, type} = @rates_key_type
+
+    reply =
+      cond do
+        league == nil ->
+          {:error, :no_league}
+
+        entry = valid_entry(state, {league, kind, type}) ->
+          {:ok, Map.get(entry.data, :images, [])}
+
+        true ->
+          {:error, missing_reason(state, league)}
+      end
+
+    {:reply, reply, state}
+  end
 
   def handle_call(:types, _from, state) do
     reply =
@@ -527,6 +558,12 @@ defmodule Quicksilver.Integrations.PoeNinja do
 
     with {:ok, json, resp} <- HTTP.get_json(url, http),
          {:ok, data} <- parse_overview(parse, json, {kind, type}, empty) do
+      # Only Currency's icon sources are kept (currency icons, PROTOCOL icons.update).
+      data =
+        if {kind, type} == @rates_key_type,
+          do: Map.put(data, :images, Parser.exchange_images(json)),
+          else: data
+
       ttl_ms = CacheControl.ttl_s(resp.headers, cfg.fallback_ttl_s, cfg.floor_ttl_s) * 1000
       stale_ms = CacheControl.stale_if_error_s(resp.headers, cfg.stale_fallback_s) * 1000
       {:ok, data, ttl_ms, stale_ms}

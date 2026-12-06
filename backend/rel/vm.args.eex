@@ -1,0 +1,12 @@
+## Quicksilver VM flags (B6): https://www.erlang.org/doc/man/erl.html
+## -mode/-name/-sname/-setcookie are configured via env vars, do not set them here.
+
+## Never start epmd.exe, even if distribution is turned on by hand: it is a
+## separate daemon that would outlive the backend.
+-start_epmd false
+
+## Don't busy-wait in idle schedulers. The backend sits idle almost all the
+## time next to a running game, so spinning CPU for lower latency is wrong here.
++sbwt none
++sbwtdcpu none
++sbwtdio none

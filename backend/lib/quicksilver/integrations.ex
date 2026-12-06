@@ -100,10 +100,25 @@ defmodule Quicksilver.Integrations do
   name up in the exchange types in the order above. An item that matches no
   line goes to the trade API (ADR-004).
 
+  ## Currency icons (`icons.update`; PLAN Stretch "Currency icons")
+
+      [%{id: "chaos", name: "Chaos Orb",
+         path: "C:\\\\Users\\\\me\\\\AppData\\\\Local\\\\Quicksilver\\\\icons\\\\chaos.png"}, ...] =
+        Integrations.icons()
+
+  Icons already on disk, sorted by name: `id` is the `rates.update` row id
+  (`"chaos"` is included once downloaded, though it has no rates row), `name`
+  the display name, `path` an absolute native path to a PNG. Only entries whose
+  file exists are returned; `[]` before anything is downloaded. Never blocks
+  on the network. Downloads happen by themselves after each rates refresh
+  (`Quicksilver.Integrations.Icons`); a failed download just leaves the icon
+  out, and there is no error to report.
+
   ## Subscriptions
 
       :ok = Integrations.subscribe(:rates)
       :ok = Integrations.subscribe(:league)
+      :ok = Integrations.subscribe(:icons)
 
   The calling process then receives:
 
@@ -112,7 +127,10 @@ defmodule Quicksilver.Integrations do
       new league are cached (otherwise after they are fetched);
     * `{Quicksilver.Integrations, :league_changed, league_id}` on every
       successful `set_league/1` (even to the same league) and whenever the
-      backend picks a league itself (default or fallback).
+      backend picks a league itself (default or fallback);
+    * `{Quicksilver.Integrations, :icons, icons}` (the full `icons/0` list)
+      once per download round that saved new icons (or renamed one). Not sent
+      when nothing changed; read `icons/0` for the current list on subscribe.
 
   Subscriptions end with `unsubscribe/1` or when the process exits.
 
@@ -197,7 +215,7 @@ defmodule Quicksilver.Integrations do
   | `{:error, {:settings, _}}` | `internal` |
   """
 
-  alias Quicksilver.Integrations.{Leagues, Parser, PoeNinja, PubSub, Trade, Urls}
+  alias Quicksilver.Integrations.{Icons, Leagues, Parser, PoeNinja, PubSub, Trade, Urls}
 
   @doc "PC leagues in source order. See `Quicksilver.Integrations.Leagues.list/2`."
   @spec list_leagues(timeout()) ::
@@ -226,13 +244,19 @@ defmodule Quicksilver.Integrations do
   @spec poe_ninja_types() :: [PoeNinja.tracked()]
   def poe_ninja_types, do: PoeNinja.types(PoeNinja)
 
-  @doc "Subscribes the calling process to `:rates` or `:league`. Idempotent."
+  @doc "Cached currency icons whose file exists (see the moduledoc). Never blocks on the network."
+  @spec icons() :: [Icons.icon()]
+  def icons, do: Icons.list(Icons)
+
+  @topics [:rates, :league, :icons]
+
+  @doc "Subscribes the calling process to `:rates`, `:league` or `:icons`. Idempotent."
   @spec subscribe(PubSub.topic()) :: :ok
-  def subscribe(topic) when topic in [:rates, :league], do: PubSub.subscribe(PubSub, topic)
+  def subscribe(topic) when topic in @topics, do: PubSub.subscribe(PubSub, topic)
 
   @doc "Unsubscribes the calling process from `topic`."
   @spec unsubscribe(PubSub.topic()) :: :ok
-  def unsubscribe(topic) when topic in [:rates, :league], do: PubSub.unsubscribe(PubSub, topic)
+  def unsubscribe(topic) when topic in @topics, do: PubSub.unsubscribe(PubSub, topic)
 
   # --- Trade API ----------------------------------------------------------------
 

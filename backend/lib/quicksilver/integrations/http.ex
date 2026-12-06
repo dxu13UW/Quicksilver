@@ -2,15 +2,16 @@ defmodule Quicksilver.Integrations.HTTP do
   @moduledoc """
   The only way the backend makes an external HTTP request (CLAUDE.md rule 3).
 
-  `get_json/2` and `post_json/3`:
+  `get_json/2`, `post_json/3` and `get_binary/2` (icons):
 
     1. waits for a slot from `Quicksilver.Integrations.RateLimiter` (requests
        queue, they are never dropped),
     2. sends the project User-Agent (`user_agent/0`, DATA_SOURCES.md), plus
-       `accept: application/json` and `accept-encoding: gzip`,
+       `accept` (`application/json`, or the caller's for `get_binary/2`) and
+       `accept-encoding: gzip`,
     3. hands the response status and headers back to the limiter so it can learn
        the `x-rate-limit-*` policy,
-    4. un-gzips and decodes the JSON body.
+    4. un-gzips the body and decodes the JSON (`get_binary/2` returns it raw).
 
   The transport is an **adapter** module implementing this behaviour:
 
@@ -91,14 +92,35 @@ defmodule Quicksilver.Integrations.HTTP do
   still sees their headers (a 429 pauses the policy). Nothing is retried.
   """
   @spec get_json(String.t(), keyword()) :: {:ok, term(), Response.t()} | {:error, error()}
-  def get_json(url, opts), do: request_json("GET", url, nil, opts)
+  def get_json(url, opts), do: request(:json, "GET", url, nil, "application/json", opts)
+
+  @doc """
+  GETs `url` through the rate limiter and returns the raw body (un-gzipped if
+  the server gzipped it), for binary downloads such as currency icons.
+
+  Same options as `get_json/2` (`:error_body` is ignored), plus:
+    * `:accept`: the `accept` header (default `"*/*"`).
+    * `:max_body`: largest body accepted, in bytes (passed to the adapter;
+      default: the adapter's own limit).
+    * `:tls_log_level`: `ssl` log level of this one connection (passed to the
+      adapter, see `HTTP.MintAdapter`). Logging only, never verification.
+
+  Returns `{:ok, body, response}` for a 2xx response, else `{:error, reason}`.
+  Callers check the content themselves (e.g. PNG magic bytes).
+  """
+  @spec get_binary(String.t(), keyword()) :: {:ok, binary(), Response.t()} | {:error, error()}
+  def get_binary(url, opts) do
+    accept = Keyword.get(opts, :accept, "*/*")
+    request(:binary, "GET", url, nil, accept, Keyword.put(opts, :error_body, false))
+  end
 
   @doc "POSTs `json` (any `Jason`-encodable term) to `url`. Same options and results as `get_json/2`."
   @spec post_json(String.t(), term(), keyword()) ::
           {:ok, term(), Response.t()} | {:error, error()}
-  def post_json(url, json, opts), do: request_json("POST", url, json, opts)
+  def post_json(url, json, opts),
+    do: request(:json, "POST", url, json, "application/json", opts)
 
-  defp request_json(method, url, json, opts) do
+  defp request(format, method, url, json, accept, opts) do
     bucket = Keyword.fetch!(opts, :bucket)
     limiter = Keyword.get(opts, :limiter, RateLimiter)
 
@@ -109,9 +131,11 @@ defmodule Quicksilver.Integrations.HTTP do
 
     adapter_opts = Keyword.put_new(adapter_opts, :timeout, Keyword.get(opts, :timeout, 30_000))
 
+    adapter_opts = Keyword.merge(adapter_opts, Keyword.take(opts, [:max_body, :tls_log_level]))
+
     headers = [
       {"user-agent", user_agent()},
-      {"accept", "application/json"},
+      {"accept", accept},
       {"accept-encoding", "gzip"}
     ]
 
@@ -130,7 +154,7 @@ defmodule Quicksilver.Integrations.HTTP do
           end
 
         RateLimiter.release(limiter, ticket, outcome(result))
-        handle_response(result, Keyword.get(opts, :error_body, false))
+        handle_response(format, result, Keyword.get(opts, :error_body, false))
 
       {:error, :cancelled} ->
         {:error, :cancelled}
@@ -140,7 +164,15 @@ defmodule Quicksilver.Integrations.HTTP do
     end
   end
 
-  defp handle_response(result, error_body?) do
+  defp handle_response(:binary, result, _error_body?) do
+    with {:ok, %Response{} = resp} <- normalize_result(result),
+         :ok <- check_status(resp, false),
+         {:ok, body} <- decompress(resp) do
+      {:ok, body, %{resp | body: body}}
+    end
+  end
+
+  defp handle_response(:json, result, error_body?) do
     with {:ok, %Response{} = resp} <- normalize_result(result),
          :ok <- check_status(resp, error_body?),
          {:ok, body} <- decompress(resp),

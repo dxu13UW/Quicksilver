@@ -478,6 +478,127 @@ defmodule Quicksilver.Gateway.DashboardTest do
     end
   end
 
+  # --- icons.update (PROTOCOL "icons.update") ---------------------------------------------
+
+  @icons [
+    %{
+      id: "chaos",
+      name: "Chaos Orb",
+      path: "C:\\Users\\me\\AppData\\Local\\Quicksilver\\icons\\chaos.png"
+    },
+    %{
+      id: "divine",
+      name: "Divine Orb",
+      path: "C:\\Users\\me\\AppData\\Local\\Quicksilver\\icons\\divine.png"
+    }
+  ]
+
+  defp icons_json(icons) do
+    Enum.map(icons, &%{"id" => &1.id, "name" => &1.name, "path" => &1.path})
+  end
+
+  describe "icons.update" do
+    test "pushed (id null, full list) right after the rates.subscribe reply when icons are cached",
+         ctx do
+      # Extra keys from the source never reach the wire.
+      cached = Enum.map(@icons, &Map.put(&1, :size, 64))
+      s = scripted(ctx, %{icons: fn -> cached end})
+      request(s.client, "rates.subscribe", "c-5")
+
+      assert %{"type" => "rates.update", "id" => "c-5"} = recv!(s.client)
+      assert %{"type" => "icons.update", "id" => nil, "payload" => payload} = recv!(s.client)
+      assert payload == %{"icons" => icons_json(@icons)}
+      refute_frame(s.client, 200)
+    end
+
+    test "not sent when no icons are cached", ctx do
+      s = scripted(ctx, %{icons: fn -> [] end})
+      request(s.client, "rates.subscribe", "c-5")
+
+      assert %{"type" => "rates.update", "id" => "c-5"} = recv!(s.client)
+      refute_frame(s.client, 200)
+    end
+
+    test "sent after an error reply too (the subscription stays)", ctx do
+      s = scripted(ctx, %{rates: fn _ -> {:error, :no_league} end, icons: fn -> @icons end})
+      request(s.client, "rates.subscribe", "c-5")
+
+      assert_error(recv!(s.client), "c-5", "upstream_unavailable")
+      assert %{"type" => "icons.update", "id" => nil} = recv!(s.client)
+    end
+
+    test "a failing icons read doesn't spoil the rates reply", ctx do
+      s = scripted(ctx, %{icons: fn -> exit(:noproc) end})
+      request(s.client, "rates.subscribe", "c-5")
+
+      assert %{"type" => "rates.update", "id" => "c-5"} = recv!(s.client)
+      refute_frame(s.client, 200)
+    end
+
+    test "each icons broadcast is forwarded while subscribed", ctx do
+      s = scripted(ctx, %{icons: fn -> [] end})
+      request(s.client, "rates.subscribe", "c-5")
+      assert %{"id" => "c-5"} = recv!(s.client)
+      assert Registry.lookup(s.pubsub, :icons) != []
+
+      PubSub.broadcast(s.pubsub, :icons, :icons, Enum.take(@icons, 1))
+      assert %{"type" => "icons.update", "id" => nil, "payload" => p1} = recv!(s.client)
+      assert p1 == %{"icons" => icons_json(Enum.take(@icons, 1))}
+
+      PubSub.broadcast(s.pubsub, :icons, :icons, @icons)
+      assert %{"type" => "icons.update", "id" => nil, "payload" => p2} = recv!(s.client)
+      assert p2 == %{"icons" => icons_json(@icons)}
+    end
+
+    test "a broadcast during a pending (cold) subscribe comes after the reply, once", ctx do
+      test = self()
+
+      s =
+        scripted(ctx, %{
+          rates: fn _opts ->
+            send(test, {:rates_called, self()})
+            receive do: (:go -> {:ok, ScriptedSource.sample_rates()})
+          end,
+          icons: fn -> Enum.take(@icons, 1) end
+        })
+
+      request(s.client, "rates.subscribe", "c-5")
+      assert_receive {:rates_called, task}, 1_000
+      PubSub.broadcast(s.pubsub, :icons, :icons, @icons)
+      refute_frame(s.client, 200)
+      send(task, :go)
+
+      assert %{"type" => "rates.update", "id" => "c-5"} = recv!(s.client)
+      assert %{"type" => "icons.update", "id" => nil, "payload" => payload} = recv!(s.client)
+      assert payload == %{"icons" => icons_json(@icons)}
+      refute_frame(s.client, 200)
+    end
+
+    test "never sent to a client that never subscribed to rates", ctx do
+      s = scripted(ctx, %{icons: fn -> @icons end})
+      assert Registry.lookup(s.pubsub, :icons) == []
+
+      # Even if a broadcast reached the connection, it is dropped.
+      [{socket_pid, _}] = Registry.lookup(s.pubsub, :league)
+      send(socket_pid, {Quicksilver.Integrations, :icons, @icons})
+      refute_frame(s.client, 200)
+    end
+
+    test "rates.unsubscribe stops the pushes", ctx do
+      s = scripted(ctx, %{icons: fn -> @icons end})
+      request(s.client, "rates.subscribe", "c-5")
+      assert %{"id" => "c-5"} = recv!(s.client)
+      assert %{"type" => "icons.update"} = recv!(s.client)
+
+      request(s.client, "rates.unsubscribe", "c-6")
+      assert %{"type" => "rates.unsubscribed", "id" => "c-6"} = recv!(s.client)
+      assert Registry.lookup(s.pubsub, :icons) == []
+
+      PubSub.broadcast(s.pubsub, :icons, :icons, @icons)
+      refute_frame(s.client, 200)
+    end
+  end
+
   # --- welcome.league (active league) ----------------------------------------------------
 
   describe "welcome.league" do

@@ -1,8 +1,8 @@
 defmodule Quicksilver.Gateway.Handlers.Dashboard do
   @moduledoc """
   PROTOCOL.md "Dashboard": `leagues.list`, `league.set`, `rates.subscribe`,
-  `rates.unsubscribe`, the `rates.update` pushes and the rates error push
-  (DASH-1, DASH-2).
+  `rates.unsubscribe`, the `rates.update` pushes, the rates error push
+  (DASH-1, DASH-2) and the `icons.update` pushes.
 
   Data comes from the connection's `Quicksilver.Gateway.DataSource`
   (`conn.opts.data_source`; in production, `Quicksilver.Integrations`).
@@ -22,9 +22,14 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
       at once (so no refresh is missed), then (task) read the rates →
       `rates.update` echoing the id, or error `upstream_unavailable`; the
       subscription stays active either way.
-    * `rates.unsubscribe` → unsubscribe from rates → `rates.unsubscribed {}`.
-      Idempotent.
+      It also subscribes to icon broadcasts, and the task reads the cached
+      icons: right after the reply (an error reply too, since the subscription
+      stays) comes an `icons.update` push (id `null`) if any are cached.
+    * `rates.unsubscribe` → unsubscribe from rates and icons →
+      `rates.unsubscribed {}`. Idempotent.
     * rates broadcast → `rates.update` push (id `null`) while subscribed.
+    * icons broadcast → `icons.update` push (id `null`, the full list) while
+      subscribed to rates.
     * league broadcast (every connection gets these: `join/1` subscribes at
       the handshake) → `league.changed` push (id `null`) unless this client
       already knows that league: the one in its `welcome`, its own `league.set`
@@ -52,6 +57,13 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
   if it is a `rates.update` identical to the `rates.subscribe` reply, or if it
   is for another league than the one `league.set` just selected.
 
+  Icons pushes are held the same way, but only while a `rates.subscribe` is in
+  flight (PROTOCOL: the icons push follows that reply; `league.set` doesn't
+  matter to it). Each push is the full list, so only the newest is kept. When
+  the last subscribe answers, the held list is sent if there is one, else the
+  list the task read (a broadcast is never older than a read taken before it
+  arrived, and a newer state is always followed by its own broadcast).
+
   While a `league.set` is in flight, `league.changed` pushes are held too (the
   newest only), so this client's own change, whose broadcast can beat the
   task's answer, isn't pushed in addition to the reply. After the reply the
@@ -77,6 +89,8 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
     * `:rates_error_league`: the league of the last rates error sent (as a
       push, or as the `rates.subscribe` error reply), cleared by the next
       `rates.update` (duplicate suppression).
+    * `:icons_in_flight`: number of `rates.subscribe` jobs running.
+    * `:icons_held`: the newest icon list held back while that number is > 0.
     * `:league_known`: the league this client was last told about.
     * `:league_set_in_flight`: number of `league.set` jobs running.
     * `:league_held`: the newest league broadcast held back while that number
@@ -170,14 +184,22 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
     # Subscribe before reading, so a refresh between the read and the reply
     # can't be missed (it is held and sent after the reply).
     :ok = source.subscribe(arg, :rates)
-    conn = conn |> put(:rates_subscribed, true) |> hold()
+    :ok = source.subscribe(arg, :icons)
+
+    conn =
+      conn
+      |> put(:rates_subscribed, true)
+      |> hold()
+      |> put(:icons_in_flight, get(conn, :icons_in_flight, 0) + 1)
 
     # The league read after the answer is the one an error is about: it lets a
     # rates error push for that same league be suppressed (it would repeat
-    # this reply).
+    # this reply). Icons are read after both subscriptions, so a newer list
+    # can only come as a broadcast (held until the reply is out).
     job = fn ->
       result = source.rates(arg, timeout: timeout)
-      {result, source.current_league(arg)}
+      league = source.current_league(arg)
+      {result, league, read_icons(source, arg)}
     end
 
     {:async, job, conn}
@@ -187,12 +209,14 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
     {source, arg} = conn.opts.data_source
     # League broadcasts stay: every connection gets league.changed pushes.
     :ok = source.unsubscribe(arg, :rates)
+    :ok = source.unsubscribe(arg, :icons)
 
     conn =
       conn
       |> put(:rates_subscribed, false)
       |> put(:rates_held, nil)
       |> put(:rates_error_league, nil)
+      |> put(:icons_held, nil)
 
     {:reply, "rates.unsubscribed", %{}, conn}
   end
@@ -233,23 +257,36 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
   def handle_async("rates.subscribe", outcome, conn) do
     conn = release(conn)
 
-    case outcome do
-      {:ok, {{:ok, rates}, _league}} ->
-        conn = drop_held_unless(conn, &(&1 != {:update, rates}))
-        conn = put(conn, :rates_error_league, nil)
-        flush({:reply, "rates.update", rates_payload(rates)}, conn)
+    icons =
+      case outcome do
+        {:ok, {_result, _league, icons}} -> icons
+        _crashed -> []
+      end
 
-      {:ok, {{:error, _} = error, league}} ->
-        # This reply already tells the client there are no rates for `league`.
-        conn = drop_held_unless(conn, &(not match?({:error, ^league, _}, &1)))
-        conn = if league, do: put(conn, :rates_error_league, league), else: conn
-        {code, message} = failure("rates.subscribe", {:ok, error}, nil)
-        flush({:error, code, message}, conn)
+    conn = release_icons(conn, icons)
 
-      outcome ->
-        {code, message} = failure("rates.subscribe", outcome, nil)
-        flush({:error, code, message}, conn)
-    end
+    {:frames, frames, conn} =
+      case outcome do
+        {:ok, {{:ok, rates}, _league, _icons}} ->
+          conn = drop_held_unless(conn, &(&1 != {:update, rates}))
+          conn = put(conn, :rates_error_league, nil)
+          flush({:reply, "rates.update", rates_payload(rates)}, conn)
+
+        {:ok, {{:error, _} = error, league, _icons}} ->
+          # This reply already tells the client there are no rates for `league`.
+          conn = drop_held_unless(conn, &(not match?({:error, ^league, _}, &1)))
+          conn = if league, do: put(conn, :rates_error_league, league), else: conn
+          {code, message} = failure("rates.subscribe", {:ok, error}, nil)
+          flush({:error, code, message}, conn)
+
+        outcome ->
+          {code, message} = failure("rates.subscribe", outcome, nil)
+          flush({:error, code, message}, conn)
+      end
+
+    # After the reply and the held rates pushes (PROTOCOL `icons.update`).
+    {icon_pushes, conn} = flush_icons(conn)
+    {:frames, frames ++ icon_pushes, conn}
   end
 
   # The league check started on a league broadcast (see the moduledoc).
@@ -279,6 +316,14 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
     case emit({:update, rates}, conn) do
       {[], conn} -> {:ok, conn}
       {[{:push, type, payload}], conn} -> {:push, [{type, payload}], conn}
+    end
+  end
+
+  def handle_info({Quicksilver.Integrations, :icons, icons}, conn) do
+    cond do
+      not get(conn, :rates_subscribed, false) -> {:ok, conn}
+      get(conn, :icons_in_flight, 0) > 0 -> {:ok, put(conn, :icons_held, icons)}
+      true -> {:push, [{"icons.update", icons_payload(icons)}], conn}
     end
   end
 
@@ -314,6 +359,10 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
       rates: Enum.map(rates.rates, &Map.take(&1, @row_fields))
     }
   end
+
+  @doc "Turns `Quicksilver.Integrations.icons/0` data into an `icons.update` payload."
+  @spec icons_payload([map()]) :: map()
+  def icons_payload(icons), do: %{icons: Enum.map(icons, &Map.take(&1, [:id, :name, :path]))}
 
   # {code, message} for a failed job. `message` is plain language for display;
   # the client acts on `code` only.
@@ -418,6 +467,47 @@ defmodule Quicksilver.Gateway.Handlers.Dashboard do
       held == nil or get(conn, :rates_in_flight, 0) > 0 -> {[], conn}
       get(conn, :rates_subscribed, false) -> send_item(held, put(conn, :rates_held, nil))
       true -> {[], put(conn, :rates_held, nil)}
+    end
+  end
+
+  # --- Icons pushes: held until the rates.subscribe reply is out ------------------------
+
+  # Icons are optional decoration (PROTOCOL: no error for icons), so a failing
+  # read (icon server restarting) must not turn the rates reply into an error.
+  defp read_icons(source, arg) do
+    source.icons(arg)
+  rescue
+    exception ->
+      Logger.warning("gateway: icons unavailable: " <> Exception.message(exception))
+      []
+  catch
+    :exit, reason ->
+      Logger.warning("gateway: icons unavailable: #{inspect(reason)}")
+      []
+  end
+
+  # A rates.subscribe job finished: count it down; keep a held broadcast (it is
+  # at least as new as the read), else hold what the job read.
+  defp release_icons(conn, icons) do
+    conn = put(conn, :icons_in_flight, max(get(conn, :icons_in_flight, 0) - 1, 0))
+
+    if get(conn, :icons_held, nil) == nil and icons != [],
+      do: put(conn, :icons_held, icons),
+      else: conn
+  end
+
+  defp flush_icons(conn) do
+    held = get(conn, :icons_held, nil)
+
+    cond do
+      held == nil or get(conn, :icons_in_flight, 0) > 0 ->
+        {[], conn}
+
+      get(conn, :rates_subscribed, false) and held != [] ->
+        {[{:push, "icons.update", icons_payload(held)}], put(conn, :icons_held, nil)}
+
+      true ->
+        {[], put(conn, :icons_held, nil)}
     end
   end
 

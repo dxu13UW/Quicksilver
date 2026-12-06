@@ -10,6 +10,7 @@ defmodule Quicksilver.Integrations.Urls do
 
   @pathofexile "https://www.pathofexile.com"
   @poe_ninja "https://poe.ninja"
+  @poe_cdn "https://web.poecdn.com"
 
   # --- www.pathofexile.com ----------------------------------------------------
 
@@ -80,4 +81,52 @@ defmodule Quicksilver.Integrations.Urls do
 
   defp query(league, type),
     do: URI.encode_query([{"league", league}, {"type", type}], :rfc3986)
+
+  # --- web.poecdn.com (GGG's CDN: item art) ------------------------------------
+
+  @doc """
+  Full URL of an item image that poe.ninja names in its exchange data
+  (`items[].image` / `core.items[].image`, e.g.
+  `"/gen/image/WzI1.../46a2347805/CurrencyRerollRare.png"`, verified
+  2026-12-05 to resolve on `#{@poe_cdn}`).
+
+  A path starting with `/` is resolved against `#{@poe_cdn}`. An absolute
+  URL is accepted only if it is `https` on that same host, so a changed or
+  odd value never makes us download from somewhere else. Returns nil for
+  anything else.
+  """
+  @spec poe_cdn_image(term()) :: String.t() | nil
+  def poe_cdn_image("/" <> _ = path) do
+    if String.starts_with?(path, "//"), do: nil, else: checked_cdn(@poe_cdn <> path)
+  end
+
+  def poe_cdn_image("https://" <> _ = url), do: checked_cdn(url)
+  def poe_cdn_image(_), do: nil
+
+  defp checked_cdn(url) do
+    case URI.parse(url) do
+      %URI{scheme: "https", host: "web.poecdn.com", userinfo: nil, port: 443, path: "/" <> _} ->
+        url
+
+      _ ->
+        nil
+    end
+  end
+
+  @doc """
+  The same image on GGG's main host: `https://web.poecdn.com/<path>` →
+  `https://www.pathofexile.com/<path>` (verified 2026-12-05: same
+  `/gen/image/...` paths, byte-identical PNGs, `cache-control: public,
+  max-age=86400`). Used only when the CDN's TLS handshake fails; nil for
+  anything that isn't a CDN image URL.
+  """
+  @spec poe_image_mirror(String.t()) :: String.t() | nil
+  def poe_image_mirror(url) when is_binary(url) do
+    case poe_cdn_image(url) do
+      "https://web.poecdn.com" <> path -> @pathofexile <> path
+      nil -> nil
+    end
+  end
+
+  def poe_image_mirror(_), do: nil
 end

@@ -135,6 +135,47 @@ defmodule Quicksilver.Integrations.Parser do
     end
   end
 
+  @typedoc "Where an exchange item's icon can be downloaded (`exchange_images/1`)."
+  @type image_source :: %{id: String.t(), name: String.t(), url: String.t()}
+
+  @doc """
+  poe.ninja exchange overview → icon sources `[%{id, name, url}]` (verified
+  2026-12-05 on the `Currency` overview):
+
+    * `core.items` first: the chaos and divine entries (`id` `"chaos"` /
+      `"divine"`), so **Chaos Orb is included** even though it has no rates
+      row; then `items` (one per line, joined to `lines` on `id`).
+    * `image` is a path relative to `web.poecdn.com`
+      (`/gen/image/.../CurrencyRerollRare.png`), resolved with
+      `Quicksilver.Integrations.Urls.poe_cdn_image/1`. Entries without an
+      image (divination cards have none), without a string id, or with an
+      image URL on another host are skipped.
+    * The first entry per `id` wins; the name falls back to the id.
+  """
+  @spec exchange_images(term()) :: [image_source()]
+  def exchange_images(body) when is_map(body) do
+    core = get_in(body, ["core", "items"])
+
+    entries =
+      List.wrap(if is_list(core), do: core) ++
+        List.wrap(if is_list(body["items"]), do: body["items"])
+
+    entries
+    |> Enum.flat_map(fn
+      %{"id" => id} = item when is_binary(id) and id != "" ->
+        case Quicksilver.Integrations.Urls.poe_cdn_image(item["image"]) do
+          nil -> []
+          url -> [%{id: id, name: string(item["name"]) || id, url: url}]
+        end
+
+      _ ->
+        []
+    end)
+    |> Enum.uniq_by(& &1.id)
+  end
+
+  def exchange_images(_), do: []
+
   @doc """
   poe.ninja stash item overview → item price lines (`t:stash_line/0`), in
   response order. `type` is the overview type the response belongs to; it

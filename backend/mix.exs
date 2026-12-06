@@ -10,8 +10,41 @@ defmodule Quicksilver.MixProject do
       elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
-      deps: deps()
+      deps: deps(),
+      releases: releases()
     ]
+  end
+
+  # B6: a self-contained release (ERTS included) that runs on a PC without
+  # Elixir or Erlang, from any folder (including paths with spaces such as
+  # C:\Program Files\Quicksilver\backend). Build with
+  # `MIX_ENV=prod mix release`; see RELEASE.md for the launch command the client
+  # uses. VM flags and env: rel/vm.args.eex, rel/env.bat.eex.
+  defp releases do
+    [
+      quicksilver: [
+        include_executables_for: [:windows],
+        include_erts: true,
+        applications: [quicksilver: :permanent],
+        strip_beams: true,
+        steps: [:assemble, &drop_erts_debug_files/1]
+      ]
+    ]
+  end
+
+  # The Windows ERTS ships debug symbols (*.pdb) and a debug emulator
+  # (beam.debug.smp.dll, only used with `-emu_type debug`): about 27 MB the
+  # installed app never loads.
+  defp drop_erts_debug_files(release) do
+    erts_bin = Path.join([release.path, "erts-#{release.erts_version}", "bin"])
+
+    for file <-
+          Path.wildcard(Path.join(erts_bin, "*.pdb")) ++
+            [Path.join(erts_bin, "beam.debug.smp.dll")] do
+      File.rm(file)
+    end
+
+    release
   end
 
   def application do

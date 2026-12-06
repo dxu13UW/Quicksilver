@@ -15,13 +15,13 @@ defmodule Quicksilver.Gateway.DataSource do
 
     * `subscribe/2` and `unsubscribe/2` are called from the connection process
       itself, because the subscription belongs to the caller.
-    * `list_leagues/2`, `current_league/1`, `set_league/2` and `rates/2` are
-      called from a task (they may wait on the network), never from the
+    * `list_leagues/2`, `current_league/1`, `set_league/2`, `rates/2` and
+      `icons/1` are called from a task (they may wait on the network), never from the
       connection process.
   """
 
   @type arg :: term()
-  @type topic :: :rates | :league
+  @type topic :: :rates | :league | :icons
 
   @callback list_leagues(arg(), timeout()) ::
               {:ok, [%{id: String.t(), text: String.t()}]} | {:error, :unavailable}
@@ -30,6 +30,7 @@ defmodule Quicksilver.Gateway.DataSource do
               :ok | {:error, :unknown_league | :unavailable | {:settings, term()}}
   @callback rates(arg(), keyword()) ::
               {:ok, map()} | {:error, :no_league | :league_not_covered | :unavailable}
+  @callback icons(arg()) :: [%{id: String.t(), name: String.t(), path: String.t()}]
   @callback subscribe(arg(), topic()) :: :ok
   @callback unsubscribe(arg(), topic()) :: :ok
 end
@@ -52,6 +53,9 @@ defmodule Quicksilver.Gateway.DataSource.Integrations do
 
   @impl true
   def rates(_arg, opts), do: Integrations.rates(opts)
+
+  @impl true
+  def icons(_arg), do: Integrations.icons()
 
   @impl true
   def subscribe(_arg, topic), do: Integrations.subscribe(topic)
