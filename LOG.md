@@ -542,3 +542,177 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - `QUICKSILVER_SNAPSHOT_DIR` (dev aid) now also saves the window after a tab switch and a new or updated price check, named after the visible tab (`price-checks-10.png`). It renders only Quicksilver's own window (`QWidget::grab`), never the screen, so the game can't be captured.
 - README: Week 3 screenshots (Price checks and Shortcuts tabs, from the owner's in-game session) above the Week 2 dashboard; the feature list marks the dashboard and price check done.
 - Verified: frontend build OK; `ctest -LE native` 15/15.
+
+### 2026-12-05: B6 backend release (ERTS included)
+- Who: backend agent
+- Goal: package the backend so it runs on a PC without Elixir/Erlang (B6, INS-2), as a folder the Inno Setup installer can copy anywhere.
+- Done:
+  - `backend/mix.exs`: `releases: [quicksilver: ...]` with `include_erts: true`, `include_executables_for: [:windows]`, `strip_beams`, and a step that drops ERTS's `*.pdb` files and `beam.debug.smp.dll` (53 MB → 27 MB).
+  - `backend/rel/env.bat.eex`: `RELEASE_DISTRIBUTION=none`; `backend/rel/vm.args.eex`: `-start_epmd false` (no epmd.exe daemon outliving the backend, no extra listener) and `+sbwt none` (no scheduler busy-wait next to the game).
+  - Paths: `priv/pricing/*.json` were already read through `Application.app_dir/2`; no repo-relative paths at run time. No `runtime.exs` needed (launch config is read from env vars at boot; settings in `%APPDATA%\Quicksilver`). Backend logs still go to stderr; the client writes them to `%LOCALAPPDATA%\Quicksilver\logs`.
+  - `backend/RELEASE.md` (build, launch command, VC++ runtime note); pointer in `backend/CLAUDE.md`.
+  - Smoke test: release copied to a scratchpad path containing `Program Files\Quicksilver\backend`, started from another folder (also with spaces) with `PATH=C:\Windows\System32` only, `erl.exe` run directly. READY in 0.5 s; `hello` → `welcome` + `health`; online run fetched poe.ninja and trade leagues over TLS (both `ok` within 5 s); no child process except a transient `inet_gethost.exe`. Exit 0 about 1 s after stdin closed; also exits when the parent is killed without closing stdin; nothing left running. `bin\quicksilver.bat start` also works (cmd.exe → erl.exe).
+  - `mix test`: 397 tests, 0 failures; `mix format --check-formatted` clean.
+- Decisions: standard `mix release`, no single-binary wrapper (ADR-003; lead's call, owner can overrule). The client runs `erl.exe` directly, not the `.bat`.
+- Problems / surprises:
+  - The OTP Windows binaries need the **Visual C++ 2015–2022 x64 runtime** (`VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`, `MSVCP140.dll`). Present here because the Erlang installer installs it; not guaranteed on a clean PC. Not tested on a clean VM (Q3).
+  - The smoke test used the real `%APPDATA%\Quicksilver\settings.json` (read the saved league `Covens`).
+- Handoffs:
+  - **Frontend (BackendLocator):** add a "release" mode before the dev lookup: when `<appDir>\backend\releases\start_erl.data` exists, read `<ERTS> <VSN>` from it and run, with `<B>` = `<appDir>\backend`:
+    `<B>\erts-<ERTS>\bin\erl.exe -config <B>\releases\<VSN>\sys -boot <B>\releases\<VSN>\start -boot_var RELEASE_LIB <B>\lib -args_file <B>\releases\<VSN>\vm.args -noshell -s elixir start_cli -mode embedded -extra --no-halt`
+    (each path one argument), working dir `<B>`, env as today (`QUICKSILVER_PORT=0`, `QUICKSILVER_TOKEN`). Don't run `bin\quicksilver.bat` (cmd.exe in between; the locator already rejects batch files). Job object + stdin close work unchanged. Details: `backend/RELEASE.md`.
+  - **F7 installer:** copy the contents of `backend/_build/prod/rel/quicksilver/` (after `MIX_ENV=prod mix release --overwrite`) to `<appDir>\backend\`; install `vc_redist.x64.exe` when missing (the Qt client needs it too).
+- Next step: frontend release mode in BackendLocator; F7 installer; Q3 clean-VM check of INS-2.
+
+### 2026-12-05: F11 Map profit tab (frontend)
+- Who: frontend agent
+- Goal: Week 4 F11 / SES-3: a "Map profit" tab where the player types chaos + divines at three checkpoints and the number of maps, with investment, net profit, per map and per hour, saved per league.
+- Done:
+  - `src/core/map_profit.{h,cpp}` (pure): checkpoints, `summarize` (no division by zero: maps 0 → no per-map figure; 0 s or a clock that went back → no per-hour figure), step order, `record()` (rate kept with the session at the first record that has one; later dashboard rates never change it; divines with no rate are refused with a plain message), `parseRate`, all wording.
+  - `src/core/map_profit_store.{h,cpp}`: `%APPDATA%\Quicksilver\map_profit.ini` (next to client.ini; QSettings INI like client.ini), per league: the session in progress (survives a restart) + finished sessions, newest first (max 500). Save first, then change; a write error changes nothing.
+  - `src/ui/map_profit_panel.{h,cpp}`: the tab (rate line + optional typed rate, three rows with Record / Record again, Maps run, four figures + status line, Save to history / Discard session, saved sessions table + Remove; discard and remove ask first). Rate = `RatesFeed::divineChaos()` only when the feed's league is the tab's league. Follows the selected league; before the backend names one it shows the league used last time. No protocol change, no backend message, no game access, no timers.
+  - `CommandCenterWindow::addMapProfitTab(store)`: tab after "Price checks", in a scroll area; the snapshot dev aid also fires on map profit changes (`map-profit-NN.png`). `main.cpp` creates the store before the window.
+  - Tests: `tst_map_profit` (18 test functions incl. the SES-3 worked example: 120 c / +50 c / +5 c / +50 c) and `tst_map_profit_panel` (7 test functions, offscreen, fake backend: the example typed through the tab, rate kept after a rates push, no-rate path with a typed rate, no league, restart, confirmations, league switch, tab place, minimum window size unchanged, snapshot). `frontend/CLAUDE.md` updated.
+  - Verified: `build.bat` OK (no warnings), 18/18 incl. native; `ctest -LE native` 17/17.
+- Decisions: the rate is locked at the first recorded step that has a rate available (a chaos-only start can still be recorded with no rate); steps go in order and a step can be re-recorded until the next one is; history rows are only finished sessions (End recorded + "Save to history"). Sessions live in their own `map_profit.ini`, not in client.ini, so client.ini stays short and hand-editable.
+- Problems / surprises: my snapshot test first looked for `map-profit-01.png` exactly; under load the queued snapshot from the recordings can land on the Dashboard tab first, so it now accepts any `map-profit-NN.png`.
+- Handoffs: none (frontend only). Docs lane: README/PLAN can tick F11 once the owner has tried it.
+- Next step: owner checks the tab by hand (see the session report); then the BackendLocator release mode (B6 handoff above) and F7.
+
+### 2026-12-05: Frontend release mode for the backend + Release staging script (F7 prep)
+- Who: frontend agent
+- Goal: let the installed client start the bundled backend release (B6 handoff), and stage a Release Quicksilver.exe with its Qt runtime for the installer.
+- Done:
+  - `BackendLocator`: new release mode, checked after `QUICKSILVER_BACKEND_EXE` and before the dev lookup. If `<appDir>\backend\releases\start_erl.data` exists ("15.2 0.1.0"), it runs `<B>\erts-<ERTS>\bin\erl.exe` with exactly the argument list from the B6 handoff (each path one argument), working dir `<B>`, environment unchanged. Never `bin\quicksilver.bat`. A set `QUICKSILVER_BACKEND_DIR` skips it (a developer's choice). A malformed `start_erl.data` (not two plain version tokens; `..` and slashes refused) or a missing erl.exe / start.boot / sys.config / vm.args / lib falls back to the dev lookup, and `main.cpp` logs `backend locator: Backend release skipped, trying the development backend instead: <reason>.`. If the dev lookup finds nothing either, the error shown is "The backend that came with Quicksilver can't start: … Reinstall Quicksilver." client.log now also says `backend mode: release|dev|explicit`.
+  - `tst_backend_locator`: 7 new cases (exact command in a path with spaces, release before dev, explicit and `QUICKSILVER_BACKEND_DIR` overrides, no folder → no note, 10 malformed or incomplete releases → dev + note, broken release with no dev → "Reinstall").
+  - `frontend/build_release.bat [staging dir]` (default `frontend\dist`): Release build in `build-release\` (Ninja, same vcvars / `QT_DIR` as build.bat, `QS_DEPLOY_QT=OFF`, target Quicksilver only), copies the exe, then runs `windeployqt --release --no-translations --no-compiler-runtime --no-system-d3d-compiler --no-system-dxc-compiler --no-opengl-sw`. It only clears a folder that has a Quicksilver.exe or is empty, and fails if a PDB / ILK / `Qt6*d.dll` gets staged. CRLF, per .gitattributes.
+  - Staged result: 19 files, 27 MB. Quicksilver.exe (768 KB, GUI subsystem, icon resource linked), Qt6Core / Gui / Network / Svg / WebSockets / Widgets, and plugins in platforms/qwindows, styles/qmodernwindowsstyle, tls/(schannel, certonly, openssl backends), networkinformation/qnetworklistmanager, iconengines/qsvgicon, imageformats/(gif, ico, jpeg, svg), generic/qtuiotouchplugin. `--no-system-dxc-compiler` drops dxcompiler.dll + dxil.dll (15 MB), which a widgets app doesn't use.
+  - `.gitignore`: `/frontend/dist/` (`build-release` was already covered by `/frontend/build-*/`). `frontend/CLAUDE.md` updated.
+  - Verified end to end: copied `dist` + the B6 release (`mixbuild_rel\prod\rel\quicksilver`) to a scratchpad `...\stage\Program Files\Quicksilver\{,backend}` and started it with `PATH=C:\Windows\System32;C:\Windows` (no Erlang, Elixir or Qt on PATH) and its own log, config and snapshot folders. Mode `release`, READY in 0.5 s, connected, 8 leagues, 107 Covens rates, dashboard snapshot OK. After the client was killed, the job object ended erl.exe and nothing was left running.
+  - Tests: `build.bat` 18/18 (incl. native); `ctest -LE native` 17/17.
+- Decisions: release > dev, but `QUICKSILVER_BACKEND_DIR` beats release so a developer can point an installed exe at the source backend. The tls plugins are staged as asked, though the client only talks plain `ws://127.0.0.1`; `qopensslbackend` is inert without OpenSSL DLLs (Qt falls back to schannel).
+- Problems / surprises: a `q*d.dll` debug-DLL check wrongly matched `qschannelbackend.dll`, so the check is now limited to `Qt6*d.dll`.
+- Handoffs: **Installer (F7):** copy `frontend\dist\*` to `{app}`, and the backend release to `{app}\backend` (must contain `releases\start_erl.data`). Install `vc_redist.x64.exe` when missing; neither side ships the VC++ runtime.
+- Next step: installer script; Q3 clean-VM check (VC++ runtime, SmartScreen).
+
+### 2026-12-05: Currency icons: downloader + disk cache (integrations)
+- Who: integrations agent
+- Goal: Stretch "Currency icons": download each currency's icon once and cache it on disk, so the backend lane can send PROTOCOL `icons.update`.
+- Done:
+  - `Quicksilver.Integrations.Icons` (new, last child of `Integrations.Supervisor`):
+    - Subscribes to `:rates`. After each rates push it runs one download round in a task, so `rates.update` is never delayed.
+    - Sources: the `image` paths in the Currency overview we already fetch (`core.items` first, so Chaos Orb is included, then `items`). `Parser.exchange_images/1`; `PoeNinja.currency_images/2` serves them from the cached entry.
+    - Files go in `%LOCALAPPDATA%\Quicksilver\icons\<id>.png` plus `index.json` (names and source URLs). The PNG signature is checked and each file is written atomically. Ids are sanitised.
+    - Each icon is downloaded once and reused across restarts. It is downloaded again only if its image URL changes.
+    - No 4xx storms: a 4xx, a non-PNG body or a body over 1 MiB is not retried this session. A 429, 5xx or network error ends the round.
+  - `HTTP.get_binary/2` (same User-Agent and limiter as `get_json`; `:accept`, `:max_body`). `Urls.poe_cdn_image/1` accepts `https` on `web.poecdn.com` only. `Urls.poe_image_mirror/1`.
+  - `Config.icons_dir/0`: config `:icons_dir` or `QUICKSILVER_ICONS_DIR`. In the test env it points under the system temp dir, so tests never touch the real cache.
+  - `PubSub` topic `:icons` (table updated). `Integrations.subscribe/1` and `unsubscribe/1` accept `:icons`.
+  - DATA_SOURCES.md: source table row, "Implementation (currency icons)", caching-policy row, behaviour-changes entry.
+  - Tests: `icons_test.exs` (13 tests): fixture HTTP only, synthetic PNG bytes, per-test tmp dir. `integrations_test` child order updated.
+  - Verified: `mix test` 410 tests, 0 failures; `mix format --check-formatted` clean; no compile warnings.
+  - Online smoke (dev, cache in the session scratchpad, random port): 107 icons (Covens), 588 KiB total (2.6–7.5 KB each), 54 s cold. One push with the full list. A second run listed 107 icons at boot, downloaded nothing and sent no push. The real `%LOCALAPPDATA%\Quicksilver` got no `icons` folder. No PNG is in the repo.
+- Decisions:
+  - Cache dir is `:filename.basedir(:user_data, "Quicksilver")` + `icons`. `:user_cache` would be `...\Quicksilver\Cache`.
+  - Pacing: limiter bucket `:poe_images`. Neither host sends rate-limit headers, so that means one request in flight, plus a 250 ms gap (4 per second at most).
+  - Icons never expire. They are re-checked after every Currency refresh and on each league change.
+  - The `:icons` push fires on new icons **or a changed name**.
+- Problems / surprises:
+  - **`web.poecdn.com` fails TLS with our Erlang/OTP 27.2 (`ssl` 11.2.6).** Its new Let's Encrypt `YE2`/`Root YE` chain gets `unsupported_certificate` / `key_usage_mismatch`; OpenSSL/curl accept it.
+  - `www.pathofexile.com` serves the same `/gen/image/...` paths with byte-identical PNGs (md5 checked). So after a TLS failure on the CDN (nothing was sent there), icons come from www for the rest of the session. TLS verification was not relaxed.
+  - This will matter for any other GGG CDN use, e.g. the Currency Exchange history API on `web.poecdn.com`. An OTP upgrade may fix it.
+- Handoffs:
+  - **Backend (gateway, `icons.update`):**
+    - `Quicksilver.Integrations.icons/0` returns `[%{id: String.t(), name: String.t(), path: String.t()}]`.
+      - `path` is an absolute native Windows path (`C:\Users\...\icons\chaos.png`).
+      - Only entries whose file exists, sorted by name, `"chaos"` included.
+      - Never blocks on the network; `[]` before any download.
+    - `Quicksilver.Integrations.subscribe(:icons)` delivers `{Quicksilver.Integrations, :icons, icons}`: the full list, once per download round that saved new icons (or renamed one).
+    - Not sent when nothing changed, so on `rates.subscribe` send `icons.update` from `icons/0` if it is non-empty.
+    - No error case.
+  - **Docs lane (PROTOCOL `icons.update`):** "Where they come from" says `web.poecdn.com`. The URLs are on that host, but with OTP 27.2 the bytes come from `www.pathofexile.com`. Worth a word there; my lane doesn't edit PROTOCOL.
+- Next step: backend lane wires `icons.update`. Re-check the CDN's TLS after an OTP upgrade.
+
+### 2026-12-05: Currency icons in the client (Stretch, frontend)
+- Who: frontend agent
+- Goal: the owner's ask: wherever a pop-up or the command center names a currency, show its icon at the font's size next to it. Contract: PROTOCOL `icons.update` (backend side built in parallel; tested against `fake_backend.h`).
+- Done:
+  - `src/core/currency_icons.{h,cpp}`: `CurrencyIcons` registry (owned by `Dashboard`, attached to its `ProtocolClient`): handles the `icons.update` push (full list replaces the previous one; unknown fields ignored; malformed push ignored; harmless with no rates subscription). Lookup by id or name, case-insensitive. Reads only the local file the backend names, lazily; relative, UNC and URL-like paths refused (rule 1), over 1 MiB / missing / unreadable → no icon. Cached smooth scaling per size and device pixel ratio, and data: URLs for rich text. `currency::split()` finds the units in UI text ("145.7 c", "3 div", "1 divine = 200 chaos", "c per divine"). `kCurrencyKeysRole` on `RatesModel` (Name) and `PriceHistoryModel` (Item); Chaos / Divine header icons on the rates table.
+  - `src/ui/currency_text.{h,cpp}`: `setCurrencyText()` for labels (rich text only when an icon is drawn, everything else HTML-escaped; plain text kept for the accessors) and `CurrencyItemDelegate` / `attachCurrencyIcons()` for tables (icon in place of units, leading icon from the role, wider size hint).
+  - Wired: rates table + meta line, Price checks tab, Map profit tab (Chaos held / Divines held labels, rate line and "c per divine" unit, recorded lines, figures, message, saved sessions table), overlay (title of a currency item, price, range / stack, body; re-renders and refits if icons arrive while it is open). `main.cpp` gives the overlay the dashboard's registry. Snapshot dev aid also fires on an icons change.
+  - Tests: new `tst_currency_icons` (9 functions) and `tst_currency_icons_widgets` (4 functions; pixel checks on coloured PNGs the test makes in a temp dir; `QS_ICONS_SNAPSHOT_DIR` keeps real-font PNGs). `fake_backend.h`: `pushIcons`, `iconsUpdate`, `iconEntry`. `ctest -LE native` 19/19 (incl. backend e2e). `frontend/CLAUDE.md` updated.
+- Decisions (style): an amount's unit is replaced by the icon **after** the number ("145.7 [icon]", "3 [icon]", "Range 14 – 16 [icon]", "1 [div] = 200 [c]", "150 [c] per [div]"); a currency's **name** gets the icon **before** it (rates Name column, a priced currency item's title, the history Item cell, the map profit field labels). Icon height = `QFontMetrics::height()` of the text's own font (so 16pt price line → bigger icon than 9pt meta), rendered at device pixels for the screen's DPR. No icon → the text is exactly as before. Spin box suffixes (" c", " div") stay text (QSpinBox can't hold images); their column labels carry the icons. Plain numbers in the rates Chaos / Divine columns get no per-cell icon; the headers have them.
+- Problems / surprises: an icon is wider than the letter "c", so resize-to-contents columns clipped it until the delegate's `sizeHint` added the difference. Offscreen has no fonts, so the visual check used the `windows` platform snapshots.
+- Handoffs: none. Backend lane: the client relies on `path` being an absolute local path (drive letter); a UNC path would be refused.
+- Next step: owner checks by hand with the real backend icons (see the session report).
+
+### 2026-12-05: `icons.update` in the gateway (backend)
+- Who: backend agent
+- Goal: wire the integrations lane's icon source into the gateway per PROTOCOL `icons.update`.
+- Done:
+  - `Gateway.DataSource`: new `icons/1` callback (topic `:icons` added); production forwards to `Quicksilver.Integrations.icons/0`.
+  - `Handlers.Dashboard`:
+    - `rates.subscribe` also subscribes to `:icons`, and its task reads `icons/1` after the rates and league reads.
+    - Right after the reply, it sends `icons.update` (id null) when the list is non-empty. This follows the error reply too, because the subscription stays.
+    - `:icons` broadcasts are pushed while subscribed, and are held (newest only) while a `rates.subscribe` is in flight, so on a cold start they still come after the reply.
+    - `rates.unsubscribe` unsubscribes `:icons` and drops held icons.
+    - Payload is exactly `{icons: [{id, name, path}]}`.
+    - A failing icons read is logged and treated as `[]`, so the rates reply is never spoiled.
+  - Test support: `StackSource.icons/1` returns `[]`; `ScriptedSource` takes an `:icons` fun.
+  - Tests: 8 new in `dashboard_test.exs` "icons.update":
+    - pushed after the reply, extra keys stripped
+    - not sent when empty
+    - sent after an error reply
+    - a failing read is harmless
+    - broadcasts forwarded
+    - a cold/pending subscribe holds a broadcast until after the reply, sent once
+    - never-subscribed client gets nothing
+    - unsubscribe stops pushes
+  - `mix test`: 418 pass. `mix format --check-formatted` clean.
+- Decisions: `league.set` in flight doesn't hold icons (only `rates.subscribe` does). When a held broadcast exists at reply time it wins over the task's read (a later state always brings its own broadcast).
+- Problems / surprises: none. Pre-existing compile warnings in `test/support/pricing_sources.ex` (`@impl` with no behaviour), not touched.
+- Handoffs: none.
+- Next step: owner checks icons end to end with the real backend.
+
+### 2026-12-05: Currency icons: quiet, remembered CDN fallback (integrations)
+- Who: integrations agent
+- Goal: The owner read the CDN TLS fallback in backend.log as an error. Make it quiet and stop it repeating on every launch, without relaxing TLS verification.
+- Done:
+  - `Icons` saves the refusal in `icons/index.json` as `"cdn_tls": {"refused_at", "ssl"}`.
+    - For 7 days (`:cdn_retry_s`), or until the `ssl` application version changes, downloads go straight to `www.pathofexile.com`, across restarts too.
+    - After that, the next download probes the CDN once. If the CDN answers, the record is cleared; if it refuses, the record is renewed.
+  - CDN requests pass `tls_log_level: :error`. This is a new `HTTP.get_binary/2` option, passed to `MintAdapter` as the `ssl` `log_level` of that one connection. OTP's `[notice] TLS ... CLIENT ALERT` line is gone; global logger levels are untouched and verification is unchanged.
+  - Our own line is now `info`, once per probe: "icons: web.poecdn.com's certificate chain isn't accepted by this Erlang version (:unsupported_certificate); downloading icons from www.pathofexile.com instead (same files)".
+  - Tests (7 new):
+    - the refusal is saved with the ssl version;
+    - within the window the CDN isn't contacted;
+    - after the window the CDN is probed once (record cleared when it answers, renewed when it refuses);
+    - a different ssl version probes again;
+    - only CDN requests carry `tls_log_level: :error`;
+    - the log line is a single `[info]` with no warning (non-async module; raises the `Icons` module level to info for the test).
+  - DATA_SOURCES.md updated (implementation and caching rows).
+  - Verified: `mix test` 425 tests, 0 failures; format clean; no warnings.
+  - Live, fresh scratchpad cache: run 1 logged no OTP notice and one info line, then 107 icons; `index.json` has `cdn_tls` with ssl 11.2.6. Run 2 logged nothing about TLS or icons.
+- Handoffs: none. The API is unchanged from the entry above.
+- Next step: none. After an OTP/ssl upgrade the CDN is probed again on its own.
+
+### 2026-12-05: Command center text 2 pt bigger (frontend)
+- Who: frontend agent
+- Goal: owner request: all command center text (every tab, status bar, menus) about 2 pt bigger, set in one place; the in-game overlay unchanged.
+- Done:
+  - `CommandCenterWindow` (one place): the first window raises the **application** font by `kExtraPointSize` = 2 pt, plus the platform's per-class fonts (menu bar, menus, status bar, tool tips, message boxes), before it builds any widget. Headings (×1.25), figures (×1.35) etc. follow because they are computed from it. The Backend log's fixed font gets +2 explicitly. `applyTextSize()` scales fixed table column widths and row heights (factor 11/9 with Windows' 9 pt default). Default window size 960×720 → 1100×800 (fits 1920×1080; the minimum size stays far below it).
+  - Price checks: the Estimate column now also grows to fit its longest estimate (with icons). With real fonts a range row was 14 px wider than the scaled 257 px.
+  - New `tst_text_size` (with `QS_TEXT_SIZE_SNAPSHOT_DIR`): +2 everywhere incl. menu bar, menus, status bar, muted style-sheet labels; heading / figure / log ratios; column widths; row heights; no clipped buttons or one-line labels on any tab at the default size; the Estimate column fits; currency icons at the new font height; the overlay's text sizes are identical to before. `frontend/CLAUDE.md` updated.
+  - Verified: `ctest -LE native` 20/20. The window tests (`tst_text_size`, `tst_game_status`, `tst_map_profit_panel`, `tst_dashboard_widgets`, `tst_chat_shortcuts`) also pass on the real `windows` platform. I looked at a real-font snapshot of every tab.
+- Decisions: the change is to the application font, not only the window's font. A label with a style sheet keeps the font it was polished with when its sheet was set, before it had a parent. With a window-only font, all the muted grey lines stayed at 9 pt (seen in the first snapshots). The overlay is unaffected because every overlay text size is in its own style sheets; only its tool tips are 2 pt bigger.
+- Problems / surprises: see Decisions. A test that constructs a `CommandCenterWindow` leaves the app font raised for the rest of that test exe; all existing tests still pass.
+- Handoffs: none.
+- Next step: owner looks at the window at their display scale (snapshots listed in the session report).
+
+### 2026-12-05: Ctrl+F for the rates filter (frontend)
+- Who: frontend agent
+- Goal: owner request: Ctrl+F on the Dashboard tab focuses the "Filter by name" box and selects its text.
+- Done: `CommandCenterWindow` has a `QShortcut(QKeySequence::Find)` with `Qt::WindowShortcut` context (`findShortcut`). It acts only while the Dashboard tab is current and calls `RatesPanel::focusFilter()` (focus + select all; nothing happens while the box is disabled because there are no rates). It is a Qt shortcut for this window only: nothing goes through `GameInput` / `RegisterHotKey`, so the game and other programs never see it. Esc while the box has focus clears it (a `Qt::WidgetShortcut` on the box). Placeholder "Filter by name (Ctrl+F)" plus a tooltip. Test `commandCenter_ctrlF_focusesFilter_onDashboardOnly` in `tst_dashboard_widgets`: shortcut context, nothing on another tab, focus and select-all on Dashboard, typing replaces, Esc clears, no backend request. Passes offscreen and on the windows platform. `ctest -LE native` 20/20. `frontend/CLAUDE.md` updated.
+- Decisions: on other tabs Ctrl+F does nothing for now (per the request).
+- Handoffs: none.
+- Next step: none.

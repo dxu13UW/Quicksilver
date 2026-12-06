@@ -49,12 +49,12 @@ Goal: both halves run and talk to each other, and the dashboard shows real data.
 Changed 2026-11-29 at the owner's request: the stash trade overlay (B5 whispers, F6) is dropped. GGG reworked trading a few leagues ago, so most trades now happen asynchronously (shop tabs, the Currency Exchange) instead of by whisper. Its slot goes to S1.
 - ~~**B5** Client.txt tailer; parse incoming trade whispers~~ Dropped 2026-11-29 (async trading). The Client.txt tailer itself is still wanted later for B7 (zones and map count).
 - ~~**F6** Trade overlay: request list, stash-cell highlight, quick replies~~ Dropped 2026-11-29 (async trading).
-- ☐ **F11** Map profit tracker (S1, moved from stretch 2026-11-29; REQUIREMENTS SES-3): a "Map profit" tab where the player types chaos + divines at three checkpoints (start, after buying maps, end) and the number of maps. It shows investment, net profit, profit per map and per hour, saved per league. Frontend only: the divine rate comes from the dashboard's rates, so no protocol change. Built before the installer work.
-- ☐ **B6** Package the Elixir release so it runs without the user installing Elixir
-- ☐ **F7** Windows installer wizard (`Quicksilver-Setup.exe`) bundling the Qt client and the backend release
+- ◐ **F11** Map profit tracker (S1, moved from stretch 2026-11-29; REQUIREMENTS SES-3): a "Map profit" tab where the player types chaos + divines at three checkpoints (start, after buying maps, end) and the number of maps. It shows investment, net profit, profit per map and per hour, saved per league. Frontend only: the divine rate comes from the dashboard's rates, so no protocol change. Built before the installer work. (Built and tested 2026-12-05; owner's hand check pending.)
+- ☑ **B6** Package the Elixir release so it runs without the user installing Elixir (2026-12-05: `mix release` with ERTS, 27 MB; see `backend/RELEASE.md`)
+- ◐ **F7** Windows installer wizard (`Quicksilver-Setup.exe`) bundling the Qt client and the backend release (2026-12-05: `installeruild_installer.bat` builds it, 41 MB; Inno Setup, MIT license, installs the VC++ runtime when missing; clean-machine test pending in Q3)
   - Wizard pages: Welcome → License → "Not affiliated with Grinding Gear Games" notice (COMPLIANCE.md) → Install folder → Shortcuts (Start Menu, optional desktop) → Install → Finish with a "Launch Quicksilver" checkbox
   - Registers an uninstaller in Windows "Apps & features"; uninstall removes everything except the user's settings, unless they choose to remove those too
-  - Tool decided in ADR-003 (Inno Setup and WiX both produce this wizard)
+  - Tool decided in ADR-003: Inno Setup (accepted 2026-12-05)
 - ☐ Publish **v0.1** on GitHub Releases with the installer attached
 - ☐ **Q3** QA: install on a clean machine or VM; end-to-end smoke test
 - ☐ Demo script and recording for show and tell
@@ -71,7 +71,7 @@ Changed 2026-11-29 at the owner's request: the stash trade overlay (B5 whispers,
 - ☐ Final portfolio card: title, link, reflection
 
 ## Stretch (only if ahead)
-- **Currency icons** (added 2026-11-29 at the owner's request): every mention of a currency (rates table, price panel, Price checks tab, map profit tab) shows the currency's small icon beside the name or amount.
+- ◐ **Currency icons** (added 2026-11-29 at the owner's request; built 2026-12-05 as PROTOCOL `icons.update`, owner's hand check pending): every mention of a currency (rates table, price panel, Price checks tab, map profit tab) shows the currency's small icon beside the name or amount.
   - **Where icons come from:** the `icon` / `image` paths poe.ninja already returns for each currency (web.poecdn.com). The **backend** downloads them through the rate limiter and caches them in `%LOCALAPPDATA%\Quicksilver\icons`, once per league. The frontend never fetches them itself (CLAUDE.md rule 1).
   - **Protocol:** an optional icon field per currency (e.g. a local cache path or a small PNG sent once), added to PROTOCOL first.
   - **Copyright:** the icons are GGG artwork, so they are never committed or bundled with the installer; they are downloaded on the user's PC only (same rule as S3).
