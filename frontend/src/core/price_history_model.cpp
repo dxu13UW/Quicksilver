@@ -1,5 +1,6 @@
 #include "core/price_history_model.h"
 
+#include "core/currency_icons.h"
 #include "core/dashboard_format.h"
 
 #include <QColor>
@@ -67,6 +68,13 @@ QVariant PriceHistoryModel::data(const QModelIndex &index, int role) const
         }
         default: return {};
         }
+    }
+    if (role == kCurrencyKeysRole && index.column() == ItemCol && r.item && r.status != price::Status::NotAnItem) {
+        QStringList keys;
+        for (const QString &k : {r.item->name, r.item->baseType})
+            if (!k.isEmpty())
+                keys << k;
+        return keys;
     }
     if (role == Qt::ToolTipRole) {
         if (index.column() == TimeCol)

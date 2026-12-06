@@ -8,6 +8,7 @@
 // - Price check (PROTOCOL "Price check"): pricePending() / priceResult() send
 //   the interim and final messages for a price.request in any order;
 //   answerCancels(true|false) makes price.cancel reply price.cancelled.
+// - Icons: pushIcons(iconsUpdate({iconEntry(id, name, path), ...})).
 // No Q_OBJECT: it only uses lambda connections.
 
 #include "core/protocol_codec.h"
@@ -79,6 +80,8 @@ public:
         send("error", request.value("id"), QJsonObject{{"code", code}, {"message", message}});
     }
     void push(const QString &type, const QJsonObject &payload) { send(type, QJsonValue::Null, payload); }
+    // The `icons.update` push (see iconsUpdate() below for the payload).
+    void pushIcons(const QJsonObject &payload) { push("icons.update", payload); }
 
     // --- price.* ---
     void pricePending(const QJsonObject &request, const QJsonValue &waitS, const QJsonValue &position,
@@ -172,6 +175,14 @@ inline QJsonObject ratesErrorPush(const QString &league)
                        {"topic", "rates"},
                        {"league", league}};
 }
+
+// --- icons.update (PROTOCOL; full list each time). Tests make their own
+// coloured PNGs in a temp dir; no game artwork is ever committed. ---
+inline QJsonObject iconEntry(const QString &id, const QString &name, const QString &path)
+{
+    return QJsonObject{{"id", id}, {"name", name}, {"path", path}};
+}
+inline QJsonObject iconsUpdate(const QJsonArray &entries) { return QJsonObject{{"icons", entries}}; }
 
 // --- price.* payload builders (shapes from PROTOCOL "Price check") ---
 inline QJsonObject itemSummary(const QString &name, const QString &base, const QString &rarity,

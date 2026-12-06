@@ -5,6 +5,7 @@
 // no rates). Updates keep the user's sort and scroll (the model updates rows
 // in place).
 
+#include <QPointer>
 #include <QWidget>
 
 class QLabel;
@@ -15,6 +16,7 @@ class QTimer;
 
 namespace qs {
 
+class CurrencyIcons;
 class RatesFeed;
 class RatesSortProxy;
 
@@ -23,7 +25,14 @@ class RatesPanel : public QWidget {
 public:
     explicit RatesPanel(RatesFeed *feed, QWidget *parent = nullptr);
 
+    // Currency icons beside names and in the meta line (optional).
+    void setCurrencyIcons(CurrencyIcons *icons);
+
     QTableView *table() const { return m_table; }
+    QLineEdit *filterEdit() const { return m_filter; }
+    // Ctrl+F (command center, Dashboard tab): focus the name filter and
+    // select its text. Does nothing while the filter is disabled (no rates).
+    void focusFilter();
     RatesSortProxy *proxy() const { return m_proxy; }
     // For tests and screenshots.
     bool showingTable() const;
@@ -48,6 +57,7 @@ private:
     QLabel *m_messageTitle;
     QLabel *m_messageBody;
     QTimer *m_tick;
+    QPointer<CurrencyIcons> m_icons;
 };
 
 } // namespace qs

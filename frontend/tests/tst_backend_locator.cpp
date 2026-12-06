@@ -1,5 +1,6 @@
 // BackendLocator: which program starts the backend.
-// Requirements: CON-1 (the client starts the backend). Also the LOG handoff
+// Requirements: CON-1 (the client starts the backend), INS-2 (the installed
+// backend release runs without Elixir). Also the LOG handoff
 // rule: never launch the backend through a .bat via cmd.exe.
 
 #include "core/backend_locator.h"
@@ -17,6 +18,21 @@ void touch(const QString &path)
     QDir().mkpath(QFileInfo(path).absolutePath());
     QFile f(path);
     QVERIFY(f.open(QIODevice::WriteOnly));
+}
+
+// A mix release layout under <appDir>/backend; returns that folder.
+QString makeRelease(const QString &appDir, const QByteArray &startErlData = "15.2 0.1.0\r\n")
+{
+    const QString b = appDir + "/backend";
+    touch(b + "/erts-15.2/bin/erl.exe");
+    touch(b + "/bin/quicksilver.bat");
+    for (const char *f : {"start.boot", "sys.config", "vm.args"})
+        touch(b + "/releases/0.1.0/" + f);
+    QDir().mkpath(b + "/lib/quicksilver-0.1.0/ebin");
+    QFile data(b + "/releases/start_erl.data");
+    if (data.open(QIODevice::WriteOnly))
+        data.write(startErlData);
+    return b;
 }
 } // namespace
 
@@ -150,6 +166,114 @@ private slots:
         const auto cmd = BackendLocator::resolve(env, {}, {});
         QVERIFY(!cmd.ok());
         QVERIFY(cmd.error.contains("not found"));
+    }
+
+    // ---- Release mode (B6/F7): <appDir>/backend is a mix release ----
+
+    void release_exactCommand()
+    {
+        // Spaces in the path, like C:\Program Files\Quicksilver.
+        const QString app = m_tmp.filePath("Program Files/Quicksilver");
+        const QString b = makeRelease(app);
+        const auto cmd = BackendLocator::resolve(devEnv(), app, {});
+        QVERIFY2(cmd.ok(), qPrintable(cmd.error));
+        QCOMPARE(cmd.mode, QStringLiteral("release"));
+        QVERIFY(cmd.notes.isEmpty());
+        const auto n = [&](const QString &rel) { return QDir::toNativeSeparators(QDir::cleanPath(b + "/" + rel)); };
+        QCOMPARE(cmd.program, n("erts-15.2/bin/erl.exe"));
+        QCOMPARE(cmd.workingDirectory, n("."));
+        // Each path is one argument (QProcess quotes it); never a .bat.
+        QCOMPARE(cmd.arguments, (QStringList{"-config", n("releases/0.1.0/sys"),
+                                             "-boot", n("releases/0.1.0/start"),
+                                             "-boot_var", "RELEASE_LIB", n("lib"),
+                                             "-args_file", n("releases/0.1.0/vm.args"),
+                                             "-noshell", "-s", "elixir", "start_cli",
+                                             "-mode", "embedded", "-extra", "--no-halt"}));
+        QVERIFY(!BackendLocator::isBatchFile(cmd.program));
+        QVERIFY(cmd.display().contains("\"" + n("lib") + "\""));
+    }
+
+    void release_beforeDevLookup()
+    {
+        // The app sits inside a repo whose backend/ the dev lookup would find.
+        const QString app = m_tmp.filePath("repo/app");
+        makeRelease(app);
+        const auto cmd = BackendLocator::resolve(devEnv(), app, m_tmp.filePath("repo/frontend"));
+        QVERIFY2(cmd.ok(), qPrintable(cmd.error));
+        QCOMPARE(cmd.mode, QStringLiteral("release"));
+    }
+
+    void release_overrides()
+    {
+        const QString app = m_tmp.filePath("ov/app");
+        makeRelease(app);
+        // QUICKSILVER_BACKEND_EXE still wins.
+        const QString exe = m_tmp.filePath("ov/other/backend.exe");
+        touch(exe);
+        QProcessEnvironment env = devEnv();
+        env.insert("QUICKSILVER_BACKEND_EXE", exe);
+        QCOMPARE(BackendLocator::resolve(env, app, {}).mode, QStringLiteral("explicit"));
+        // A developer's QUICKSILVER_BACKEND_DIR means the dev backend.
+        env = devEnv();
+        env.insert("QUICKSILVER_BACKEND_DIR", m_backend);
+        const auto cmd = BackendLocator::resolve(env, app, {});
+        QVERIFY2(cmd.ok(), qPrintable(cmd.error));
+        QCOMPARE(cmd.mode, QStringLiteral("dev"));
+        QVERIFY(cmd.notes.isEmpty());
+    }
+
+    void release_noFolder_noNote()
+    {
+        const auto cmd = BackendLocator::resolve(devEnv(), m_tmp.filePath("repo/frontend/build"), {});
+        QCOMPARE(cmd.mode, QStringLiteral("dev"));
+        QVERIFY(cmd.notes.isEmpty());
+        QVERIFY(BackendLocator::releaseCommand(m_tmp.filePath("nowhere")).mode.isEmpty());
+        QVERIFY(BackendLocator::releaseCommand({}).mode.isEmpty());
+    }
+
+    void release_malformed_fallsBackToDev_data()
+    {
+        QTest::addColumn<QByteArray>("data");
+        QTest::addColumn<QString>("remove"); // a file to delete from the release
+        QTest::addColumn<QString>("reason"); // in the note
+        QTest::newRow("empty") << QByteArray() << "" << "start_erl.data";
+        QTest::newRow("one word") << QByteArray("15.2\n") << "" << "start_erl.data";
+        QTest::newRow("three words") << QByteArray("15.2 0.1.0 x") << "" << "start_erl.data";
+        QTest::newRow("dotdot erts") << QByteArray("../x 0.1.0") << "" << "start_erl.data";
+        QTest::newRow("dotdot vsn") << QByteArray("15.2 ..") << "" << "start_erl.data";
+        QTest::newRow("slash") << QByteArray("15.2 a/b") << "" << "start_erl.data";
+        QTest::newRow("other erts") << QByteArray("99.9 0.1.0") << "" << "erl.exe";
+        QTest::newRow("no vm.args") << QByteArray("15.2 0.1.0") << "releases/0.1.0/vm.args" << "vm.args";
+        QTest::newRow("no boot") << QByteArray("15.2 0.1.0") << "releases/0.1.0/start.boot" << "start.boot";
+        QTest::newRow("no sys.config") << QByteArray("15.2 0.1.0") << "releases/0.1.0/sys.config" << "sys.config";
+    }
+    void release_malformed_fallsBackToDev()
+    {
+        QFETCH(QByteArray, data);
+        QFETCH(QString, remove);
+        QFETCH(QString, reason);
+        // Inside the repo, so the dev lookup still finds repo/backend.
+        const QString app = m_tmp.filePath(QStringLiteral("repo/bad-%1").arg(QTest::currentDataTag()).replace(' ', '_'));
+        const QString b = makeRelease(app, data);
+        if (!remove.isEmpty())
+            QVERIFY(QFile::remove(b + "/" + remove));
+        const auto cmd = BackendLocator::resolve(devEnv(), app, {});
+        QVERIFY2(cmd.ok(), qPrintable(cmd.error));
+        QCOMPARE(cmd.mode, QStringLiteral("dev"));
+        QCOMPARE(cmd.notes.size(), 1);
+        QVERIFY2(cmd.notes.first().startsWith("Backend release skipped, trying the development backend instead"),
+                 qPrintable(cmd.notes.first()));
+        QVERIFY2(cmd.notes.first().contains(reason), qPrintable(cmd.notes.first()));
+    }
+
+    void release_malformed_noDev_saysReinstall()
+    {
+        const QString app = m_tmp.filePath("alone/Quicksilver");
+        makeRelease(app, "garbage");
+        const auto cmd = BackendLocator::resolve(QProcessEnvironment(), app, {});
+        QVERIFY(!cmd.ok());
+        QVERIFY2(cmd.error.contains("Reinstall Quicksilver"), qPrintable(cmd.error));
+        QVERIFY(cmd.error.contains("start_erl.data"));
     }
 };
 

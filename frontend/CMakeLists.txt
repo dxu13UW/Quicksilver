@@ -42,6 +42,8 @@ add_library(quicksilver_core STATIC
   src/core/chat_shortcuts.h
   src/core/client_config.cpp
   src/core/client_config.h
+  src/core/currency_icons.cpp
+  src/core/currency_icons.h
   src/core/dashboard.cpp
   src/core/dashboard.h
   src/core/dashboard_format.cpp
@@ -53,6 +55,10 @@ add_library(quicksilver_core STATIC
   src/core/health_model.h
   src/core/league_controller.cpp
   src/core/league_controller.h
+  src/core/map_profit.cpp
+  src/core/map_profit.h
+  src/core/map_profit_store.cpp
+  src/core/map_profit_store.h
   src/core/overlay_geometry.cpp
   src/core/overlay_geometry.h
   src/core/price_check.cpp
@@ -91,10 +97,14 @@ target_compile_definitions(quicksilver_core PUBLIC
 add_library(quicksilver_ui STATIC
   src/ui/command_center_window.cpp
   src/ui/command_center_window.h
+  src/ui/currency_text.cpp
+  src/ui/currency_text.h
   src/ui/health_panel.cpp
   src/ui/health_panel.h
   src/ui/league_selector.cpp
   src/ui/league_selector.h
+  src/ui/map_profit_panel.cpp
+  src/ui/map_profit_panel.h
   src/ui/overlay_window.cpp
   src/ui/overlay_window.h
   src/ui/price_check_overlay.cpp

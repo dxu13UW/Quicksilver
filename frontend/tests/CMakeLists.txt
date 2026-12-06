@@ -36,7 +36,12 @@ qs_add_test(tst_capture LABELS unit)
 qs_add_test(tst_chat_shortcuts LABELS unit LIBS quicksilver_ui)
 qs_add_test(tst_game_status LABELS unit LIBS quicksilver_ui)
 qs_add_test(tst_price_result LABELS unit)
+qs_add_test(tst_map_profit LABELS unit)
+qs_add_test(tst_map_profit_panel LABELS unit LIBS quicksilver_ui)
 qs_add_test(tst_price_check LABELS unit)
+qs_add_test(tst_currency_icons LABELS unit)
+qs_add_test(tst_currency_icons_widgets LABELS unit LIBS quicksilver_ui)
+qs_add_test(tst_text_size LABELS unit LIBS quicksilver_ui)
 qs_add_test(tst_overlay LABELS unit LIBS quicksilver_ui)
 # The overlay as a real native window (windows platform, not offscreen): it
 # must not become the foreground window. Shows a small panel for a moment.

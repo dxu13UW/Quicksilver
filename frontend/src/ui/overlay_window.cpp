@@ -1,8 +1,10 @@
 #include "ui/overlay_window.h"
 
+#include "core/currency_icons.h"
 #include "core/overlay_geometry.h"
 #include "core/price_result.h"
 #include "platform/overlay_native.h"
+#include "ui/currency_text.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -63,11 +65,15 @@ QString rarityColor(const QString &rarity)
     return QLatin1String(kTitleDefault);
 }
 
-void setItem(const std::optional<price::ItemSummary> &item, QString &title, QString &color, QString &details)
+void setItem(const std::optional<price::ItemSummary> &item, QString &title, QStringList &keys, QString &color,
+             QString &details)
 {
     if (!item)
         return;
     title = price::itemTitle(*item);
+    for (const QString &k : {item->name, item->baseType})
+        if (!k.isEmpty())
+            keys << k;
     color = rarityColor(item->rarity);
     details = price::itemDetails(*item);
 }
@@ -163,16 +169,42 @@ OverlayWindow::OverlayWindow(QWidget *parent) : QWidget(parent)
     render(PriceCheck::View{PriceCheck::Phase::Reading});
 }
 
+void OverlayWindow::setCurrencyIcons(CurrencyIcons *icons)
+{
+    if (m_icons)
+        disconnect(m_icons, nullptr, this, nullptr);
+    m_icons = icons;
+    if (icons)
+        connect(icons, &CurrencyIcons::changed, this, [this] {
+            apply(m_content);
+            if (isVisible()) {
+                // Keep the panel fitted to its content where it is.
+                if (layout())
+                    layout()->activate();
+                const int h = heightForWidth(kPanelWidth);
+                resize(kPanelWidth, h > 0 ? h : sizeHint().height());
+            }
+        });
+    apply(m_content);
+}
+
+int OverlayWindow::priceIconCount() const { return ui::iconCount(m_price); }
+int OverlayWindow::titleIconCount() const { return ui::iconCount(m_title); }
+int OverlayWindow::extraIconCount() const { return ui::iconCount(m_extra); }
+
 void OverlayWindow::apply(const Content &c)
 {
-    auto set = [](QLabel *l, const QString &text) {
-        l->setText(text);
+    if (&c != &m_content)
+        m_content = c;
+    // Plain text, or rich text with currency icons (all other text escaped).
+    auto set = [this](QLabel *l, const QString &text, const QStringList &keys = {}) {
+        ui::setCurrencyText(l, text, m_icons, keys);
         l->setVisible(!text.isEmpty());
     };
     m_state->setText(c.state.toUpper());
     m_title->setStyleSheet(QStringLiteral("color:%1; font-size:12pt; font-weight:600;")
                                .arg(c.titleColor.isEmpty() ? QLatin1String(kTitleDefault) : c.titleColor));
-    set(m_title, c.title);
+    set(m_title, c.title, c.titleKeys);
     set(m_details, c.details);
     set(m_price, c.price);
     set(m_extra, c.extra);
@@ -232,7 +264,7 @@ void OverlayWindow::render(const PriceCheck::View &v, const QDateTime &now)
 void OverlayWindow::renderResult(const PriceCheck::View &v, const QDateTime &now, Content &c)
 {
     const price::Result &r = v.result;
-    setItem(r.item, c.title, c.titleColor, c.details);
+    setItem(r.item, c.title, c.titleKeys, c.titleColor, c.details);
     c.strongBase = price::strongBaseText(r); // empty without an item / strong_base
     c.trade = r.tradeUrl;
     switch (r.status) {
@@ -283,6 +315,7 @@ void OverlayWindow::renderResult(const PriceCheck::View &v, const QDateTime &now
     case price::Status::NotAnItem:
         c.state = QStringLiteral("price check");
         c.title = QStringLiteral("Not an item");
+        c.titleKeys.clear();
         c.titleColor.clear();
         c.details.clear();
         c.body = QStringLiteral("The copied text isn't a Path of Exile item. Hover over an item in the game and "
@@ -322,7 +355,7 @@ void OverlayWindow::popUpNear(const QPoint &cursor, const QRect &bounds)
 namespace {
 QString shown(const QWidget *owner, const QLabel *l)
 {
-    return l->isVisibleTo(owner) ? l->text() : QString();
+    return l->isVisibleTo(owner) ? ui::plainText(l) : QString();
 }
 } // namespace
 

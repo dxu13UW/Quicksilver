@@ -14,6 +14,8 @@
 #include "ui/rates_panel.h"
 
 #include <QComboBox>
+#include <QLineEdit>
+#include <QShortcut>
 #include <QHeaderView>
 #include <QScrollBar>
 #include <QSignalSpy>
@@ -311,6 +313,56 @@ private slots:
         QVERIFY(w.ratesPanel()->messageText().startsWith("Waiting for the backend"));
         QVERIFY(!w.leagueSelector()->combo()->isEnabled());
         QVERIFY(!w.grab().isNull());
+    }
+
+    // Ctrl+F: the rates filter, Dashboard tab only, a window shortcut (no OS
+    // hotkey); Esc in the box clears it.
+    void commandCenter_ctrlF_focusesFilter_onDashboardOnly()
+    {
+        FakeBackend fake;
+        BackendCommand cmd;
+        BackendConnection conn(cmd);
+        CommandCenterWindow w(&conn);
+        conn.client()->open(fake.port(), QStringLiteral("t"));
+        QVERIFY(QTest::qWaitFor([&] { return fake.countOf("rates.subscribe") == 1; }, 5000));
+        fake.reply(fake.requestsOf("rates.subscribe").last(), "rates.update", sampleRates("Covens"));
+        QTRY_VERIFY_WITH_TIMEOUT(w.ratesPanel()->showingTable(), 5000);
+        w.show();
+        w.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+
+        auto *find = w.findChild<QShortcut *>(QStringLiteral("findShortcut"));
+        QVERIFY(find);
+        QCOMPARE(find->context(), Qt::WindowShortcut);
+        QCOMPARE(find->key(), QKeySequence(QKeySequence::Find));
+        QLineEdit *filter = w.ratesPanel()->filterEdit();
+        QVERIFY(filter->placeholderText().contains(QStringLiteral("Ctrl+F")));
+        filter->setText(QStringLiteral("orb"));
+
+        // Another tab: Ctrl+F does nothing.
+        w.tabs()->setCurrentIndex(1);
+        w.tabs()->currentWidget()->setFocus();
+        QTest::keyClick(&w, Qt::Key_F, Qt::ControlModifier);
+        QVERIFY(!filter->hasFocus());
+        QVERIFY(!filter->hasSelectedText());
+
+        // Dashboard: focus + all text selected.
+        w.tabs()->setCurrentIndex(0);
+        w.ratesPanel()->table()->setFocus();
+        QVERIFY(!filter->hasFocus());
+        QTest::keyClick(w.ratesPanel()->table(), Qt::Key_F, Qt::ControlModifier);
+        QTRY_VERIFY(filter->hasFocus());
+        QCOMPARE(filter->selectedText(), QStringLiteral("orb"));
+        // Typing replaces the selection.
+        QTest::keyClicks(filter, QStringLiteral("div"));
+        QCOMPARE(filter->text(), QStringLiteral("div"));
+        QCOMPARE(w.ratesPanel()->proxy()->rowCount(), 1);
+        // Esc in the box clears it.
+        QTest::keyClick(filter, Qt::Key_Escape);
+        QCOMPARE(filter->text(), QString());
+        QCOMPARE(w.ratesPanel()->proxy()->rowCount(), 3);
+        // Nothing was sent to the backend for any of this.
+        QCOMPARE(fake.requests.size(), fake.countOf("rates.subscribe") + fake.countOf("leagues.list"));
     }
 };
 

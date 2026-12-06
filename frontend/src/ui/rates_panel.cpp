@@ -1,12 +1,15 @@
 #include "ui/rates_panel.h"
 
+#include "core/currency_icons.h"
 #include "core/dashboard_format.h"
 #include "core/rates_feed.h"
+#include "ui/currency_text.h"
 
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
+#include <QShortcut>
 #include <QStackedWidget>
 #include <QTableView>
 #include <QTimer>
@@ -42,7 +45,13 @@ RatesPanel::RatesPanel(RatesFeed *feed, QWidget *parent) : QWidget(parent), m_fe
     m_offlineChip = chip(QStringLiteral("OFFLINE"), "#6b7280",
                          QStringLiteral("Not connected to the backend. These are the last rates received."));
     m_filter = new QLineEdit;
-    m_filter->setPlaceholderText(QStringLiteral("Filter by name"));
+    m_filter->setObjectName(QStringLiteral("ratesFilter"));
+    m_filter->setPlaceholderText(QStringLiteral("Filter by name (Ctrl+F)"));
+    m_filter->setToolTip(QStringLiteral("Show only currencies whose name contains this text. Ctrl+F jumps here; "
+                                        "Esc clears it."));
+    // Esc in the box clears it (only while the box has focus).
+    auto *clearKey = new QShortcut(QKeySequence(Qt::Key_Escape), m_filter, nullptr, nullptr, Qt::WidgetShortcut);
+    connect(clearKey, &QShortcut::activated, m_filter, &QLineEdit::clear);
     m_filter->setClearButtonEnabled(true);
     m_filter->setMaximumWidth(220);
     m_filter->setAccessibleName(QStringLiteral("Filter currencies by name"));
@@ -117,9 +126,28 @@ RatesPanel::RatesPanel(RatesFeed *feed, QWidget *parent) : QWidget(parent), m_fe
     refresh();
 }
 
+void RatesPanel::setCurrencyIcons(CurrencyIcons *icons)
+{
+    if (m_icons)
+        disconnect(m_icons, nullptr, this, nullptr);
+    m_icons = icons;
+    ui::attachCurrencyIcons(m_table, icons);
+    if (icons)
+        connect(icons, &CurrencyIcons::changed, this, &RatesPanel::refresh);
+    refresh();
+}
+
+void RatesPanel::focusFilter()
+{
+    if (!m_filter->isEnabled())
+        return;
+    m_filter->setFocus(Qt::ShortcutFocusReason);
+    m_filter->selectAll();
+}
+
 bool RatesPanel::showingTable() const { return m_stack->currentWidget() == m_table; }
 QString RatesPanel::headingText() const { return m_heading->text(); }
-QString RatesPanel::metaText() const { return m_meta->text(); }
+QString RatesPanel::metaText() const { return ui::plainText(m_meta); }
 QString RatesPanel::messageText() const { return m_messageTitle->text() + QLatin1Char('\n') + m_messageBody->text(); }
 bool RatesPanel::staleMarkerVisible() const { return !m_staleChip->isHidden(); }
 
@@ -142,18 +170,18 @@ void RatesPanel::refresh()
 
     switch (f->state()) {
     case RatesFeed::State::Waiting:
-        m_meta->clear();
+        ui::setCurrencyText(m_meta, QString(), nullptr);
         showMessage(QStringLiteral("Waiting for the backend"),
                     QStringLiteral("Rates appear here once Quicksilver is connected."));
         return;
     case RatesFeed::State::Loading:
-        m_meta->clear();
+        ui::setCurrencyText(m_meta, QString(), nullptr);
         showMessage(league.isEmpty() ? QStringLiteral("Loading rates…")
                                      : QStringLiteral("Loading rates for %1…").arg(league),
                     QStringLiteral("Prices come from poe.ninja through the backend."));
         return;
     case RatesFeed::State::Error:
-        m_meta->clear();
+        ui::setCurrencyText(m_meta, QString(), nullptr);
         showMessage(league.isEmpty() ? QStringLiteral("No rates available")
                                      : QStringLiteral("No rates for %1").arg(league),
                     f->message() + QStringLiteral("\nIf rates become available, the table fills in by itself."));
@@ -175,7 +203,7 @@ void RatesPanel::refresh()
         meta << QStringLiteral("the last refresh failed, so this is cached data");
     if (!f->live())
         meta << QStringLiteral("not connected");
-    m_meta->setText(meta.join(QStringLiteral(" · ")));
+    ui::setCurrencyText(m_meta, meta.join(QStringLiteral(" · ")), m_icons);
     m_meta->setToolTip(f->fetchedAt().isValid()
                            ? QStringLiteral("Fetched %1").arg(
                                  f->fetchedAt().toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss")))

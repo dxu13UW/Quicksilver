@@ -1,6 +1,6 @@
 // Quicksilver.exe: starts the backend, connects to it, shows the command center,
 // and runs the price check: hotkey + capture (F4) -> backend -> overlay panel
-// and history (F5); chat command shortcuts (F9).
+// and history (F5); chat command shortcuts (F9); the map profit tab (F11).
 
 #include "core/app_log.h"
 #include "core/backend_connection.h"
@@ -8,6 +8,7 @@
 #include "core/capture_controller.h"
 #include "core/chat_shortcuts.h"
 #include "core/client_config.h"
+#include "core/map_profit_store.h"
 #include "core/price_check.h"
 #include "platform/game_input.h"
 #include "ui/command_center_window.h"
@@ -41,6 +42,9 @@ int main(int argc, char *argv[])
     const auto env = QProcessEnvironment::systemEnvironment();
     const qs::BackendCommand command =
         qs::BackendLocator::resolve(env, QApplication::applicationDirPath(), QStringLiteral(QS_SOURCE_DIR));
+    for (const QString &note : command.notes)
+        qWarning().noquote() << "backend locator:" << note;
+    qInfo().noquote() << "backend mode:" << command.mode;
 
     qs::BackendConnection connection(command);
     connection.process()->setLogFilePath(qs::applog::backendLogPath());
@@ -49,7 +53,14 @@ int main(int argc, char *argv[])
     if (okTimeout && readyTimeoutS > 0)
         connection.process()->setReadyTimeoutMs(readyTimeoutS * 1000);
 
+    // Map profit sessions (F11), next to client.ini. Declared before the
+    // window so it outlives the tab that shows it.
+    qs::MapProfitStore mapProfit(qs::MapProfitStore::pathNextTo(qs::ClientConfig::defaultPath(env)));
+
     qs::CommandCenterWindow window(&connection);
+    // Map profit tab (F11): typed-in amounts only; nothing is read from or
+    // sent to the game.
+    window.addMapProfitTab(&mapProfit);
     // Dev aid: save a PNG of the window after each dashboard change.
     window.setSnapshotDir(env.value(QStringLiteral("QUICKSILVER_SNAPSHOT_DIR")));
     window.show();
@@ -72,6 +83,9 @@ int main(int argc, char *argv[])
                      &qs::PriceHistoryModel::add);
     window.priceHistoryPanel()->setHotkeyName(config.priceCheckHotkey.toString());
     qs::OverlayWindow overlay;
+    // Currency icons from the backend's local cache (icons.update), the same
+    // registry the command center uses.
+    overlay.setCurrencyIcons(window.dashboard()->icons());
     qs::PriceCheckOverlay priceOverlay(&gameInput, &priceCheck, &overlay);
     gameInput.setCaptureHotkey(config.priceCheckHotkey);
     // Game client status in the command center (F10): only reads state.

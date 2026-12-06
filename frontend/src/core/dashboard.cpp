@@ -6,6 +6,7 @@ namespace qs {
 
 Dashboard::Dashboard(QObject *parent) : QObject(parent)
 {
+    m_rates.model()->setCurrencyIcons(&m_icons);
     connect(&m_leagues, &LeagueController::changeSucceeded, &m_rates, &RatesFeed::expectLeague);
     // The backend switched by itself: same loading behaviour as a user switch.
     connect(&m_leagues, &LeagueController::backendChanged, &m_rates, &RatesFeed::expectLeague);
@@ -21,6 +22,7 @@ void Dashboard::attach(ProtocolClient *client)
 {
     m_leagues.attach(client);
     m_rates.attach(client);
+    m_icons.attach(client);
     connect(client, &ProtocolClient::healthReceived, this,
             [this](const QJsonObject &payload) { m_health.setReport(payload); });
     connect(client, &ProtocolClient::closed, this, &Dashboard::connectionLost);

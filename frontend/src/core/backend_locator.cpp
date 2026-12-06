@@ -2,7 +2,9 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QFile>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QStandardPaths>
 
 namespace qs {
@@ -34,6 +36,68 @@ QStringList BackendLocator::devErlArguments(const QString &elixirLib, const QStr
     };
     args << mixArgs;
     return args;
+}
+
+BackendCommand BackendLocator::releaseCommand(const QString &releaseDir)
+{
+    BackendCommand cmd;
+    const QDir b(QDir::cleanPath(releaseDir));
+    const QString dataPath = b.filePath(QStringLiteral("releases/start_erl.data"));
+    if (releaseDir.isEmpty() || !QFileInfo::exists(dataPath))
+        return cmd; // not a release: no mode, no error
+    cmd.mode = QStringLiteral("release");
+    const QString shown = QDir::toNativeSeparators(dataPath);
+
+    QFile f(dataPath);
+    if (!f.open(QIODevice::ReadOnly)) {
+        cmd.error = QStringLiteral("%1 can't be read").arg(shown);
+        return cmd;
+    }
+    const QString text = QString::fromUtf8(f.read(256)).trimmed();
+    const QStringList parts = text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    // Plain version tokens only, so nothing can point outside the folder.
+    static const QRegularExpression token(QStringLiteral("^[0-9A-Za-z][0-9A-Za-z._+-]*$"));
+    if (parts.size() != 2 || !token.match(parts[0]).hasMatch() || !token.match(parts[1]).hasMatch()
+        || parts[0].contains(QStringLiteral("..")) || parts[1].contains(QStringLiteral(".."))) {
+        cmd.error = QStringLiteral("%1 should hold \"<ERTS version> <release version>\" but holds \"%2\"")
+                        .arg(shown, text.left(80));
+        return cmd;
+    }
+    const QString erts = parts[0];
+    const QString vsn = parts[1];
+    const QString erl = b.filePath(QStringLiteral("erts-%1/bin/erl.exe").arg(erts));
+    const QString rel = b.filePath(QStringLiteral("releases/%1").arg(vsn));
+    const struct {
+        QString path;
+        const char *what;
+    } needed[] = {
+        {erl, "erl.exe"},
+        {rel + QStringLiteral("/start.boot"), "start.boot"},
+        {rel + QStringLiteral("/sys.config"), "sys.config"},
+        {rel + QStringLiteral("/vm.args"), "vm.args"},
+        {b.filePath(QStringLiteral("lib")), "lib folder"},
+    };
+    for (const auto &n : needed) {
+        if (!QFileInfo::exists(n.path)) {
+            cmd.error = QStringLiteral("the backend release is incomplete: %1 is missing (%2)")
+                            .arg(QLatin1String(n.what), QDir::toNativeSeparators(n.path));
+            return cmd;
+        }
+    }
+    const auto native = [](const QString &p) { return QDir::toNativeSeparators(QDir::cleanPath(p)); };
+    cmd.program = native(erl);
+    cmd.workingDirectory = native(b.path());
+    cmd.arguments = {
+        QStringLiteral("-config"), native(rel + QStringLiteral("/sys")),
+        QStringLiteral("-boot"), native(rel + QStringLiteral("/start")),
+        QStringLiteral("-boot_var"), QStringLiteral("RELEASE_LIB"), native(b.filePath(QStringLiteral("lib"))),
+        QStringLiteral("-args_file"), native(rel + QStringLiteral("/vm.args")),
+        QStringLiteral("-noshell"),
+        QStringLiteral("-s"), QStringLiteral("elixir"), QStringLiteral("start_cli"),
+        QStringLiteral("-mode"), QStringLiteral("embedded"),
+        QStringLiteral("-extra"), QStringLiteral("--no-halt"),
+    };
+    return cmd;
 }
 
 namespace {
@@ -102,13 +166,32 @@ BackendCommand BackendLocator::resolve(const QProcessEnvironment &env, const QSt
         return cmd;
     }
 
+    // Release mode: <appDir>/backend is a mix release (the installed app),
+    // unless a developer chose a backend folder.
+    QString releaseProblem;
+    if (!appDir.isEmpty() && env.value(QStringLiteral("QUICKSILVER_BACKEND_DIR")).isEmpty()) {
+        BackendCommand rel = releaseCommand(QDir(appDir).filePath(QStringLiteral("backend")));
+        if (rel.mode == QLatin1String("release")) {
+            if (rel.ok())
+                return rel;
+            releaseProblem = rel.error;
+            cmd.notes << QStringLiteral("Backend release skipped, trying the development backend instead: %1.")
+                             .arg(rel.error);
+        }
+    }
+
     cmd.mode = QStringLiteral("dev");
     QString backendDir = env.value(QStringLiteral("QUICKSILVER_BACKEND_DIR"));
     if (backendDir.isEmpty())
         backendDir = findBackendDir(appDir, sourceDir);
     if (backendDir.isEmpty() || !QFileInfo::exists(backendDir + QStringLiteral("/mix.exs"))) {
-        cmd.error = QStringLiteral("Can't find the backend. Set QUICKSILVER_BACKEND_DIR to the backend folder "
-                                   "(the one with mix.exs), or QUICKSILVER_BACKEND_EXE to a backend executable.");
+        // An installed app with a damaged release: say that, not the dev hint.
+        cmd.error = releaseProblem.isEmpty()
+                        ? QStringLiteral("Can't find the backend. Set QUICKSILVER_BACKEND_DIR to the backend folder "
+                                         "(the one with mix.exs), or QUICKSILVER_BACKEND_EXE to a backend executable.")
+                        : QStringLiteral("The backend that came with Quicksilver can't start: %1. Reinstall "
+                                         "Quicksilver.")
+                              .arg(releaseProblem);
         return cmd;
     }
     cmd.workingDirectory = QDir::cleanPath(backendDir);

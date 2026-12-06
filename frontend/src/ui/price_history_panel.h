@@ -11,12 +11,16 @@ class QTableView;
 
 namespace qs {
 
+class CurrencyIcons;
 class PriceHistoryModel;
 
 class PriceHistoryPanel : public QWidget {
     Q_OBJECT
 public:
     explicit PriceHistoryPanel(PriceHistoryModel *model, QWidget *parent = nullptr);
+
+    // Currency icons for amounts and currency item names (optional).
+    void setCurrencyIcons(CurrencyIcons *icons);
 
     QTableView *table() const { return m_table; }
     bool showingEmptyMessage() const;

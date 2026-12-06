@@ -1,6 +1,8 @@
 #include "ui/price_history_panel.h"
 
 #include "core/price_history_model.h"
+#include "core/currency_icons.h"
+#include "ui/currency_text.h"
 
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -73,12 +75,36 @@ PriceHistoryPanel::PriceHistoryPanel(PriceHistoryModel *model, QWidget *parent) 
     refresh();
 }
 
+void PriceHistoryPanel::setCurrencyIcons(CurrencyIcons *icons)
+{
+    ui::attachCurrencyIcons(m_table, icons);
+    if (icons)
+        connect(icons, &CurrencyIcons::changed, this, &PriceHistoryPanel::refresh);
+    refresh();
+}
+
 void PriceHistoryPanel::refresh()
 {
     const int n = m_model->rowCount();
     m_pages->setCurrentWidget(n == 0 ? static_cast<QWidget *>(m_empty) : m_table);
     m_summary->setText(n == 0 ? QString() : (n == 1 ? QStringLiteral("1 check") : QStringLiteral("%1 checks").arg(n)));
     m_clear->setEnabled(n > 0);
+    // The estimate column grows (never shrinks) to fit its longest text, so a
+    // range with icons or a bigger font isn't cut off.
+    if (n > 0) {
+        // Every row, not just the visible ones (the tab may be hidden).
+        QStyleOptionViewItem opt;
+        opt.initFrom(m_table);
+        opt.font = m_table->font();
+        opt.fontMetrics = m_table->fontMetrics();
+        int need = 0;
+        for (int r = 0; r < n; ++r) {
+            const QModelIndex idx = m_model->index(r, PriceHistoryModel::EstimateCol);
+            need = qMax(need, m_table->itemDelegateForIndex(idx)->sizeHint(opt, idx).width() + 2);
+        }
+        if (need > m_table->columnWidth(PriceHistoryModel::EstimateCol))
+            m_table->setColumnWidth(PriceHistoryModel::EstimateCol, need);
+    }
 }
 
 bool PriceHistoryPanel::showingEmptyMessage() const { return m_pages->currentWidget() == m_empty; }

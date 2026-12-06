@@ -3,22 +3,30 @@
 #include "core/app_log.h"
 #include "core/game_port.h"
 #include "ui/health_panel.h"
+#include "core/map_profit_store.h"
 #include "ui/league_selector.h"
+#include "ui/map_profit_panel.h"
 #include "ui/price_history_panel.h"
 #include "ui/rates_panel.h"
 #include "ui/shortcuts_panel.h"
 
 #include <QApplication>
+#include <cmath>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFontDatabase>
 #include <QFrame>
+#include <QHeaderView>
+#include <QMenu>
+#include <QTableView>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QShortcut>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -46,11 +54,71 @@ const char *gameDotColor(gamestatus::Tone tone)
 }
 } // namespace
 
+qreal CommandCenterWindow::defaultPointSize()
+{
+    const QVariant saved = qApp->property("qsDefaultFontPt");
+    return saved.isValid() ? saved.toReal() : QApplication::font().pointSizeF();
+}
+
+qreal CommandCenterWindow::textScale()
+{
+    const qreal base = defaultPointSize();
+    return base > 0 ? (base + kExtraPointSize) / base : 1.0;
+}
+
+void CommandCenterWindow::applyTextSize(QWidget *root)
+{
+    // Fonts follow the application font by themselves (headings etc. are
+    // computed from it). What doesn't: fixed column widths and row heights.
+    if (!root)
+        return;
+    const qreal scale = textScale();
+    QList<QTableView *> tables = root->findChildren<QTableView *>();
+    if (auto *t = qobject_cast<QTableView *>(root))
+        tables.prepend(t);
+    for (QTableView *table : tables) {
+        if (table->property("qsTextSized").toBool())
+            continue;
+        table->setProperty("qsTextSized", true);
+        QHeaderView *rows = table->verticalHeader();
+        rows->setDefaultSectionSize(qMax(rows->defaultSectionSize(), table->fontMetrics().height() + 8));
+        QHeaderView *cols = table->horizontalHeader();
+        for (int c = 0; c < cols->count(); ++c)
+            if (cols->sectionResizeMode(c) == QHeaderView::Interactive
+                || cols->sectionResizeMode(c) == QHeaderView::Fixed)
+                cols->resizeSection(c, qRound(cols->sectionSize(c) * scale));
+    }
+}
+
 CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget *parent)
     : QMainWindow(parent), m_connection(connection)
 {
     setWindowTitle(QStringLiteral("Quicksilver"));
-    resize(960, 720);
+    // Bigger text (owner request): the application font + kExtraPointSize,
+    // once, before any widget of this window exists, so every tab, the
+    // status bar, menus, dialogs and tool tips follow, and relative sizes
+    // (headings x1.25, figures x1.35) scale from it. Style-sheet labels are
+    // polished with the font at that moment, which is why it has to be the
+    // application font and not this window's. The overlay sets every text
+    // size in its own style sheets, so it is unchanged.
+    if (!qApp->property("qsDefaultFontPt").isValid()) {
+        QFont big = QApplication::font();
+        qApp->setProperty("qsDefaultFontPt", big.pointSizeF());
+        // The platform's own per-class fonts (Windows: menu bar, menus,
+        // status bar, tool tips, message boxes) get the same +2.
+        for (const char *cls : {"QMenuBar", "QMenu", "QStatusBar", "QTipLabel", "QToolTip", "QMessageBox",
+                                "QMessageBoxLabel", "QLabel", "QHeaderView", "QTabBar", "QComboMenuItem"}) {
+            QFont own = QApplication::font(cls);
+            if (own != big) {
+                own.setPointSizeF(own.pointSizeF() + kExtraPointSize);
+                QApplication::setFont(own, cls);
+            }
+        }
+        big.setPointSizeF(big.pointSizeF() + kExtraPointSize);
+        QApplication::setFont(big);
+    }
+    // Fits a 1920x1080 screen (taskbar and title bar included).
+    resize(1100, 800);
 
     // --- Connection card (compact strip) ---
     m_dot = new QLabel;
@@ -115,6 +183,7 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     m_dashboard.attach(m_connection->client());
     m_leagueSelector = new LeagueSelector(m_dashboard.leagues());
     m_ratesPanel = new RatesPanel(m_dashboard.rates());
+    m_ratesPanel->setCurrencyIcons(m_dashboard.icons());
     m_healthPanel = new HealthPanel(m_dashboard.health());
 
     auto *split = new QSplitter(Qt::Vertical);
@@ -126,6 +195,7 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     split->setSizes({480, 150});
 
     auto *dashPage = new QWidget;
+    m_dashPage = dashPage;
     auto *dashLayout = new QVBoxLayout(dashPage);
     dashLayout->addWidget(m_leagueSelector);
     dashLayout->addSpacing(4);
@@ -136,7 +206,9 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     m_log->setReadOnly(true);
     m_log->setMaximumBlockCount(500);
     m_log->setLineWrapMode(QPlainTextEdit::NoWrap);
-    m_log->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    fixed.setPointSizeF(fixed.pointSizeF() + kExtraPointSize); // not tied to the application font
+    m_log->setFont(fixed);
     for (const QString &line : m_connection->process()->recentLog())
         m_log->appendPlainText(line);
 
@@ -144,6 +216,7 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     m_tabs->setDocumentMode(true);
     m_tabs->addTab(dashPage, QStringLiteral("Dashboard"));
     m_historyPanel = new PriceHistoryPanel(&m_history);
+    m_historyPanel->setCurrencyIcons(m_dashboard.icons());
     m_tabs->addTab(m_historyPanel, QStringLiteral("Price checks"));
     m_tabs->addTab(m_log, QStringLiteral("Backend log"));
 
@@ -163,7 +236,18 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     QMenu *helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
     helpMenu->addAction(QStringLiteral("&About Quicksilver"), this, &CommandCenterWindow::showAbout);
 
+    // Ctrl+F: the rates filter, only on the Dashboard tab. A Qt shortcut of
+    // this window only (Qt::WindowShortcut): nothing is registered with the
+    // OS, so it never sees keys meant for the game or other programs.
+    auto *find = new QShortcut(QKeySequence::Find, this, nullptr, nullptr, Qt::WindowShortcut);
+    find->setObjectName(QStringLiteral("findShortcut"));
+    connect(find, &QShortcut::activated, this, [this] {
+        if (m_tabs->currentWidget() == m_dashPage)
+            m_ratesPanel->focusFilter();
+    });
+
     statusBar()->showMessage(QStringLiteral("Client %1").arg(QStringLiteral(QS_CLIENT_VERSION)));
+    applyTextSize(this);
 
     connect(m_connection, &BackendConnection::statusChanged, this, &CommandCenterWindow::showStatus);
     connect(m_connection->process(), &BackendProcess::logLine, this, &CommandCenterWindow::appendLog);
@@ -231,7 +315,28 @@ ShortcutsPanel *CommandCenterWindow::addShortcutsTab(ChatShortcutStore *store)
         return m_shortcutsPanel;
     m_shortcutsPanel = new ShortcutsPanel(store);
     m_tabs->insertTab(m_tabs->indexOf(m_log), m_shortcutsPanel, QStringLiteral("Shortcuts"));
+    applyTextSize(m_shortcutsPanel);
     return m_shortcutsPanel;
+}
+
+MapProfitPanel *CommandCenterWindow::addMapProfitTab(MapProfitStore *store)
+{
+    if (m_mapProfitPanel || !store)
+        return m_mapProfitPanel;
+    m_mapProfitPanel = new MapProfitPanel(store, m_dashboard.leagues(), m_dashboard.rates());
+    m_mapProfitPanel->setCurrencyIcons(m_dashboard.icons());
+    // In a scroll area, so a small window scrolls instead of squeezing the form.
+    auto *scroll = new QScrollArea;
+    scroll->setObjectName(QStringLiteral("mapProfitScroll"));
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidget(m_mapProfitPanel);
+    m_tabs->insertTab(m_tabs->indexOf(m_historyPanel) + 1, scroll, QStringLiteral("Map profit"));
+    applyTextSize(scroll);
+    // Snapshot dev aid: also after each recorded step or saved session
+    // (scheduleSnapshot does nothing unless a snapshot folder is set).
+    connect(store, &MapProfitStore::changed, this, &CommandCenterWindow::scheduleSnapshot);
+    return m_mapProfitPanel;
 }
 
 void CommandCenterWindow::appendLog(const QString &line)
@@ -247,6 +352,7 @@ void CommandCenterWindow::setSnapshotDir(const QString &dir)
     QDir().mkpath(dir);
     connect(m_dashboard.rates(), &RatesFeed::changed, this, &CommandCenterWindow::scheduleSnapshot);
     connect(m_dashboard.leagues(), &LeagueController::changed, this, &CommandCenterWindow::scheduleSnapshot);
+    connect(m_dashboard.icons(), &CurrencyIcons::changed, this, &CommandCenterWindow::scheduleSnapshot);
     // Also after a tab switch and a new or updated price check, so every tab
     // can be captured (README screenshots). Only this window is rendered.
     connect(m_tabs, &QTabWidget::currentChanged, this, &CommandCenterWindow::scheduleSnapshot);

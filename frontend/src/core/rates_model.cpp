@@ -1,10 +1,13 @@
 #include "core/rates_model.h"
 
+#include "core/currency_icons.h"
 #include "core/dashboard_format.h"
 
 #include <QBrush>
 #include <QColor>
 #include <QHash>
+#include <QIcon>
+#include <QPixmap>
 #include <QJsonArray>
 
 #include <cmath>
@@ -89,6 +92,10 @@ QVariant RatesModel::data(const QModelIndex &index, int role) const
         return m_rank.value(index.row());
     case IdRole:
         return r.id;
+    case kCurrencyKeysRole:
+        if (index.column() == Name)
+            return QStringList{r.id, r.name};
+        break;
     case Qt::TextAlignmentRole:
         if (index.column() != Name)
             return QVariant::fromValue(Qt::AlignRight | Qt::AlignVCenter);
@@ -135,9 +142,27 @@ QVariant RatesModel::headerData(int section, Qt::Orientation orientation, int ro
         case Volume: return QStringLiteral("Traded volume, in chaos");
         }
     }
+    if (role == Qt::DecorationRole && m_icons && (section == Chaos || section == Divine)) {
+        const QImage img = m_icons->image(section == Chaos ? currency::chaosKeys() : currency::divineKeys());
+        if (!img.isNull())
+            return QIcon(QPixmap::fromImage(img)); // the header scales it (smooth) to its icon size
+    }
     if (role == Qt::TextAlignmentRole && section != Name)
         return QVariant::fromValue(Qt::AlignRight | Qt::AlignVCenter);
     return {};
+}
+
+void RatesModel::setCurrencyIcons(CurrencyIcons *icons)
+{
+    if (m_icons)
+        disconnect(m_icons, nullptr, this, nullptr);
+    m_icons = icons;
+    if (icons)
+        connect(icons, &CurrencyIcons::changed, this, [this] {
+            emit headerDataChanged(Qt::Horizontal, Chaos, Divine);
+            if (!m_rows.isEmpty())
+                emit dataChanged(index(0, Name), index(int(m_rows.size()) - 1, Name), {Qt::DecorationRole});
+        });
 }
 
 void RatesModel::clear()

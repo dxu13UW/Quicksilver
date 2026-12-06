@@ -29,6 +29,7 @@
 
 #include "core/price_check.h"
 
+#include <QPointer>
 #include <QUrl>
 #include <QWidget>
 
@@ -37,12 +38,23 @@ class QPushButton;
 
 namespace qs {
 
+class CurrencyIcons;
+
 class OverlayWindow : public QWidget {
     Q_OBJECT
 public:
     static constexpr int kPanelWidth = 360;
 
     explicit OverlayWindow(QWidget *parent = nullptr);
+
+    // Currency icons (optional): the unit of each amount ("145.7 c") is drawn
+    // as the currency's icon, after the number, and a priced currency item
+    // gets its icon before its name. Re-renders when the icons change.
+    void setCurrencyIcons(CurrencyIcons *icons);
+    // Icons drawn in the price / title / extra / body lines (tests).
+    int priceIconCount() const;
+    int titleIconCount() const;
+    int extraIconCount() const;
 
     // Panel content.
     void render(const PriceCheck::View &view, const QDateTime &now = QDateTime::currentDateTimeUtc());
@@ -78,6 +90,7 @@ private:
     struct Content {
         QString state;
         QString title;
+        QStringList titleKeys; // registry keys of the item (currency icon before the name)
         QString titleColor;
         QString details;
         QString price;
@@ -107,6 +120,8 @@ private:
     QPushButton *m_trade = nullptr;
     QLabel *m_hint = nullptr;
     QUrl m_tradeUrl;
+    QPointer<CurrencyIcons> m_icons;
+    Content m_content;
 };
 
 } // namespace qs

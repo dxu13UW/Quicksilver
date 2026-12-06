@@ -6,6 +6,7 @@
 // Wiring: a successful league change tells the rates feed which league to
 // expect next, so the table shows "loading" instead of the old league's rows.
 
+#include "core/currency_icons.h"
 #include "core/health_model.h"
 #include "core/league_controller.h"
 #include "core/rates_feed.h"
@@ -26,6 +27,8 @@ public:
     LeagueController *leagues() { return &m_leagues; }
     RatesFeed *rates() { return &m_rates; }
     HealthModel *health() { return &m_health; }
+    // Currency icons from `icons.update` (sent after the rates subscription).
+    CurrencyIcons *icons() { return &m_icons; }
 
 public slots:
     // For closes the client doesn't signal (ProtocolClient::close(), e.g. a
@@ -33,6 +36,7 @@ public slots:
     void connectionLost();
 
 private:
+    CurrencyIcons m_icons; // before m_rates: its model points at it
     LeagueController m_leagues;
     RatesFeed m_rates;
     HealthModel m_health;

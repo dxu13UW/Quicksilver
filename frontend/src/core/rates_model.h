@@ -10,9 +10,12 @@
 //   (change_7d / volume may be null) always go to the bottom; ties keep the
 //   backend's order (chaos, highest first).
 
+#include "core/currency_icons.h"
+
 #include <QAbstractTableModel>
 #include <QDateTime>
 #include <QJsonObject>
+#include <QPointer>
 #include <QSortFilterProxyModel>
 #include <QString>
 #include <QVector>
@@ -60,6 +63,10 @@ public:
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
+    // Icons: kCurrencyKeysRole on the Name column ({id, name}) and a
+    // DecorationRole on the Chaos / Divine headers. Optional.
+    void setCurrencyIcons(CurrencyIcons *icons);
+
     void setSnapshot(const RatesSnapshot &snapshot);
     void clear();
 
@@ -72,6 +79,7 @@ private:
     QVector<RateRow> m_rows;
     QVector<int> m_rank;
     QString m_league;
+    QPointer<CurrencyIcons> m_icons;
 };
 
 class RatesSortProxy : public QSortFilterProxyModel {
