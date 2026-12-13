@@ -169,7 +169,7 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
   2. `cd backend && mix deps.get && mix test`, plus `mix test --include e2e`. All must pass on Windows. Fix anything Windows-specific first.
   3. Smoke-test by hand: run `mix run --no-halt` in one terminal, and check that the READY line appears and Ctrl+C / closing stdin stops it.
   4. Continue Week 2 with integrations I1/I2 (poe.ninja + trade league clients, rate limiter, cache, Health reporting). Then backend Phase C, Q1, and F1/F2 once Qt is installed.
-  5. Keep appending every design decision to the Obsidian note `C:\Users\turtl\Documents\Obsidian\TCSS490 Generative AI and Software Development\Artifact 5.md`, as the next D-number.
+  5. Keep appending every design decision to the Obsidian note (the owner's local decision-log note), as the next D-number.
 
 ### 2026-11-19: I1 + I2 poe.ninja client, league list, rate limiter
 - Who: integrations agent
@@ -287,7 +287,7 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Goal: install and verify the Qt toolchain, build the dashboard routes, and review F1 (its own entry is above).
 - Done:
   - Installed Qt 6.8.3 (MSVC 2022 64-bit + Qt WebSockets, 2.3 GB custom install) and VS 2022 Build Tools (MSVC 19.44, plus the CMake and Ninja that ship with it). A smoke build and run against the real backend confirmed a default `QWebSocket` sends **no Origin header**.
-  - Fixed this machine's cmd AutoRun, which broke `vcvars64.bat`: VsDevCmd's `for /f` subshells ran `alias.cmd`, which printed a banner and changed directory. `C:\Users\turtl\alias.cmd` now returns at once for non-interactive cmd (`/c`); the original is in `alias.cmd.bak`. Gotcha: substring substitution on `CMDCMDLINE` changes the real command line in place, so copy it first.
+  - Fixed this machine's cmd AutoRun, which broke `vcvars64.bat`: VsDevCmd's `for /f` subshells ran `alias.cmd`, which printed a banner and changed directory. `%USERPROFILE%\alias.cmd` now returns at once for non-interactive cmd (`/c`); the original is in `alias.cmd.bak`. Gotcha: substring substitution on `CMDCMDLINE` changes the real command line in place, so copy it first.
   - Backend Phase C (backend agent): `leagues.list`, `league.set`, `rates.subscribe` and `rates.unsubscribe` in `Gateway.Handlers.Dashboard`, through a `Gateway.DataSource` interface (production calls `Quicksilver.Integrations`).
     - Slow upstream calls run in `Quicksilver.Gateway.TaskSupervisor` tasks, so the socket never blocks.
     - Pushes that arrive while a reply is pending are held back, so the reply always comes first.
@@ -716,3 +716,278 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Decisions: on other tabs Ctrl+F does nothing for now (per the request).
 - Handoffs: none.
 - Next step: none.
+
+### 2026-12-07: UX audit of the Qt client (frontend, audit only)
+- Who: frontend agent
+- Goal: final-week UX/UI audit as a first-time user: real-font snapshots of every command center tab and overlay state, then a ranked list of problems and improvements.
+- Done:
+  - About 90 real-font snapshots (`QT_QPA_PLATFORM=windows`), made at 100 %, 125 % and 150 % scale:
+    - every tab with data;
+    - first run (backend starting), ready timeout, broken install, loading, stale + degraded, no rates for the league, league list error, disconnected;
+    - map profit with no rate / no league;
+    - shortcuts refusal and held key;
+    - About dialog and menus;
+    - every overlay state, with and without currency icons.
+  - The snapshot helper was built out of tree in the session scratchpad (it `add_subdirectory`s `frontend/`). No repo files changed apart from this entry; no version bump.
+  - Ranked findings (5 High, 10 Medium, 13 Low) are in the session report.
+  - Top items:
+    - no first-run guidance (Ctrl+D, Windowed / Windowed Fullscreen, admin);
+    - hotkey errors point to client.ini with no path, and there is no settings UI;
+    - closing the window quits the hotkeys (no tray icon);
+    - the Failed state still shows "Waiting for the backend";
+    - the 1100×800 default doesn't fit 1080p at 150 % and the geometry isn't remembered;
+    - hard-coded light-theme greys, amber and red are about 3.3–3.4:1 in dark mode;
+    - chaos and divine icons can't be told apart at table size.
+- Decisions: none (audit only).
+- Problems / surprises: the app follows Windows dark mode, but its style-sheet colours were picked for a light background. The strong-base `border-left` bar on the overlay doesn't render.
+- Handoffs: **Backend (if M6 is taken up):** send `trade_url` for `no_matches` (poe.ninja) and, where possible, `unsupported`, so those overlay panels get an "Open on trade site" button. PROTOCOL first.
+- Next step: owner picks which items to fix before v0.1; the quick wins (H4, H5, M1, M2, M7, M10, H1's status line) are each S.
+
+### 2026-12-12: Security review #6, capped gzip inflate
+- Who: integrations agent
+- Goal: fix SECURITY_REVIEW.md #6 (gzip bodies inflated with `:zlib.gunzip/1` and no size limit).
+- Done:
+  - `Integrations.HTTP` now inflates with `gunzip_capped/2` (`:zlib.open`, `inflateInit(z, 31)`, `safeInflate` loop, `inflateEnd` to detect truncation, `:zlib.close` in `after`). Cap = the request's `:max_body` (icons 1 MiB), default 128 MiB. Also applies to the error-body path of `:error_body` requests.
+  - Over the cap: `{:error, {:transport, :body_too_large}}`, the adapter's existing error, so Icons marks the URL failed for the session (no retry storm); `describe_error` gives "response too large". Corrupt/truncated gzip: `{:decode, {:gzip, _}}`.
+  - Tests (`http_test.exs` "gzip cap"): in-limit gzip decodes; a 200 MiB-of-zeros gzip bomb (built in 1 MiB deflate steps, ~200 KB) is refused under a 1 MiB cap inside a process with a 32 MiB `max_heap_size` including shared binaries (verified the guard kills the process with a 100 MB cap), and under the default cap within 5 s; truncated, header-only, corrupt and empty gzip are decode errors.
+  - DATA_SOURCES.md: decompressed-size cap documented.
+- Decisions: reuse `:body_too_large` rather than a new error so existing callers handle it.
+- Problems / surprises: `:zlib.safeInflate` returns `{:finished, _}` when the *input* is used up, even for a truncated stream; only `inflateEnd/1` raises `data_error`.
+- Handoffs: none. No VERSION change (0.2.0 already set by the caller).
+- Next step: none.
+
+### 2026-12-12: Security review backend fixes #1, #2, #7, #10 (backend)
+- Who: backend agent
+- Goal: fix the backend rows of `docs/SECURITY_REVIEW.md` for the 0.2.0 release (version already bumped to **0.2.0** by the caller; not changed here).
+- Done:
+  - **#1 token fails closed.** `Launch.parse_env/2` now returns an error for a missing/empty `QUICKSILVER_TOKEN`; `Launch.config!/0` writes one `quicksilver: cannot start: ...` line to stderr and halts with status 1 (an invalid `QUICKSILVER_PORT` now exits the same way instead of a crash report). Dev opt-in `QUICKSILVER_ALLOW_NO_TOKEN=1` (exactly `"1"`) is honoured only when app env `:allow_no_token_opt_in` is true: `false` in `config.exs`, `true` in `dev.exs`/`test.exs`, so a `mix release` (prod) refuses it with its own message. The Qt client always passes a token (dev and release), so it is unaffected. PROTOCOL.md "Development" token line, `backend/CLAUDE.md` and `RELEASE.md` updated. Tests: `launch_test` (missing/empty refused with and without permission, opt-in only where permitted, exact value, token wins, prod config is false) and a new e2e test (`mix run` with no token exits 1 with the message; with the opt-in it gets READY).
+  - **#2 log hygiene.** `Gateway.HTTP.log_safe/1` = `inspect(x, printable_limit: 40, limit: 5)`; used for the pre-hello `type` (`socket.ex`) and the refused `Origin` (`gateway/http.ex`). New `log_hygiene_test.exs`: 500 KB type and 5 KB Origin give log output under 1 KB, newlines escaped (no forged lines).
+  - **#7 listener.** `Endpoint.transport_options/0` = `[exclusiveaddruse: true]` passed via `thousand_island_options` (OTP 27 accepts it on Windows; ignored elsewhere). Checked by hand: with OTP 27.2 on Windows a second bind already failed even with plain `reuseaddr` (and a Python SO_REUSEADDR squatter got WSAEACCES), so this pins the behaviour rather than fixing a live hole. `endpoint_test`: port 0 and a fixed free port both serve a handshake, and a second gen_tcp bind and a second Endpoint on the same port both fail. Also checked on 47474 by hand (free at the time): binds, duplicate binds `:eaddrinuse`.
+  - **#10 release trimming.** New release step `drop_unused_executables/1` in `mix.exs` deletes `ct_run dialyzer epmd erl_call erl_log erlc erlsrv escript heart start_erl typer yielding_c_fun` (.exe) and `releases/COOKIE`. ERTS bin now holds only `erl.exe`, `erlexec.dll`, `beam.smp.dll`, `inet_gethost.exe` (DNS) and the `erl` script. `rel/env.bat.eex` sets a random per-run `RELEASE_COOKIE` so `bin\quicksilver.bat start` still works without the file (verified). Release is 26 MB.
+  - Smoke test of the built release (scratchpad, erl.exe started the client's way): with a token, READY + `welcome`, wrong token `unauthorized`; no token, empty token, and no token + `QUICKSILVER_ALLOW_NO_TOKEN=1` all exit 1 with the stderr line and no READY.
+  - `mix test`: 440 tests, 0 failures (2 e2e excluded; `--only e2e` passes). `mix format --check-formatted` clean; no compile warnings.
+- Decisions: opt-in permission lives in app config (compiled into the release's `sys.config` from `config.exs`/`prod.exs`) rather than a runtime check for `RELEASE_*` vars, because the client starts erl.exe directly and those vars aren't set.
+- Problems / surprises: I ran a project-wide `mix format` while integrations was editing `integrations/http.ex` for #6; if that file had unformatted in-progress code it may have been reformatted (whitespace only). No other edits to integrations files.
+- Handoffs:
+  - **QA:** TEST_PLAN TP-LAUNCH-004 ("no token turns the check off") is now "no token refuses to start; `QUICKSILVER_ALLOW_NO_TOKEN=1` in dev turns it off"; covered by `launch_test` and the e2e test.
+  - **Owner / anyone running the backend by hand:** `mix run --no-halt` now needs `QUICKSILVER_ALLOW_NO_TOKEN=1` or a token.
+- Next step: rebuild the installer so the staged backend picks up the trimmed release.
+
+### 2026-12-12: Client 0.2.0 security and UX fixes (frontend)
+- Who: frontend agent
+- Goal: the owner-approved frontend rows of docs/SECURITY_REVIEW.md and the UX audit items for release **0.2.0**. VERSION was already 0.2.0 and wasn't changed.
+- Done:
+  - Security:
+    - #5: every label that shows server or user text is now `Qt::PlainText`.
+    - #3: Release builds have no dev backend lookup, env overrides or embedded source path (`resolveInstalled`, `QS_DEV_BACKEND`).
+    - #2 (client half): client.log and backend.log are capped at 5 MB per run.
+    - #13: Release builds link with `/guard:cf` and `/CETCOMPAT`. Confirmed with dumpbin on `frontend\dist\Quicksilver.exe`, and no dev strings were found in the exe.
+  - UX:
+    - H4: the failed-backend state reads "The backend didn't start", with Restart backend and Open log folder buttons, readable error text, and the game card says "Ctrl+D waits for the backend". The log view wraps.
+    - H5: the first window size is clamped to the screen, and the geometry is saved in client.ini.
+    - M1/M2: `ui/text_tone` dark/light colours at 4.5:1 or better, and a readable overlay hint.
+    - M3: table cells show the unit and its icon; Volume is now "Volume (c)" with no per-cell icon.
+    - M7: capture failures name the hotkey and the admin cause.
+    - H1: Getting started card (Hide is remembered) and Help > How to use Quicksilver.
+    - H2: messages give client.ini's full path, plus File > Open settings folder.
+    - M5: single instance (`core/single_instance`, new `tst_single_instance`).
+    - M9: About dialog with version, repo link, MIT, Qt LGPL v3, the not-affiliated line, and what it reads (clipboard once per press, game window state; never memory, traffic or game files; no Client.txt claim), plus About Qt.
+    - M10: "No currency matches …" and an unclipped "Filter (Ctrl+F)".
+  - Tests: 22/22 pass with `ctest -LE native`. `build_release.bat` staged cleanly. Real-font after-snapshots are in the session scratchpad (`ux_after\`).
+- Decisions: the single-instance dev override `QUICKSILVER_ALLOW_SECOND_INSTANCE=1` exists only in non-Release builds. Status-dot colours were left unchanged.
+- Problems / surprises: the Getting started text widened the window's minimum size; it now uses an Ignored horizontal size policy. The offscreen screen is 800×800, so the geometry test uses a size relative to it.
+- Handoffs: scribe: frontend/CLAUDE.md has new notes, but its paragraph on release fallback to the dev lookup now applies to dev builds only. Release notes for 0.2.0 should list the items above. qa: a manual pass on a real install is needed for single instance (double launch) and the About links.
+- Next step: the owner's manual check of the installed 0.2.0, then commit.
+
+### 2026-12-12: Navigation sidebar, client 0.3.0 (frontend)
+- Who: frontend agent
+- Goal: the owner's request to replace the command center's top tab bar with a collapsible left navigation rail. **VERSION 0.2.0 → 0.3.0** (frontend iteration).
+- Done:
+  - New `frontend/src/ui/nav_rail.{h,cpp}`. The rail is collapsed by default at 56 px, showing icons with the name and key in the tooltip. Expanded, it shows icon + name and is as wide as the longest name.
+  - Switching: a toggle at the top or Ctrl+B. The state is kept in client.ini as `ui/nav_expanded`. Ctrl+1…6 jump to pages.
+  - The selected page has an accent bar and background; there is a hover background and a focus ring. Items are focusable buttons with accessible names.
+  - Pages in order: Dashboard, Price checks, Map profit, Shortcuts, Backend log. Help (How to use) and Settings (settings folder) sit at the bottom, with room for a future Build page.
+  - The QTabWidget stays as the page stack with its bar hidden, so Ctrl+F on the Dashboard, snapshot file names, the getting-started card, geometry and existing tests are unchanged.
+  - Icons: no art was added. `frontend/resources/nav/README.md` lists the 10 expected files (256×256, white on transparent). Any `resources/nav/*.png` is compiled into `:/nav/` by a CMake glob with CONFIGURE_DEPENDS. That wiring was verified in a scratch project, not in the repo. Icons are tinted to the text colour, or the accent when selected. A missing file gets a rounded-square monogram (D, PC, MP, S, L, ?, St, « / »).
+  - `Tone::Accent` added to `ui/text_tone`. All rail colours are at least 4.5:1, and a test checks this.
+  - Tests: new `tst_nav_rail` covers order, the hidden bar, click, Ctrl+N and Ctrl+B, persistence, tooltips, Help, monogram vs tinted icon, and contrast. `tst_text_size` and `tst_dashboard_widgets` were adjusted. `ctest -LE native`: 23/23 pass. Snapshots are in the session scratchpad `ux_sidebar\`.
+- Decisions: no width animation (instant), which the request allows. Adding a page grows the window to its new minimum size.
+- Problems / surprises: the rail adds 56 px to the minimum width. The offscreen test screen (800 px) is now narrower than that minimum, so tst_text_size checks the minimum against the 1920×1080 default size.
+- Handoffs: owner: drop the icon PNGs into `frontend/resources/nav/` and rebuild. scribe: release notes for 0.3.0.
+- Next step: the owner's review of the sidebar, then the icons.
+
+### 2026-12-12: Build page data sources: passive tree + build links (integrations)
+- Who: integrations agent
+- Goal: the two data sources behind PROTOCOL "Builds: Path of Building": GGG's passive tree export (node names) and pobb.in/pastebin build links. VERSION is already 0.3.0 and wasn't changed (this is part of the 0.3.0 build page feature).
+- Done:
+  - `Quicksilver.Integrations.PassiveTree` (new). It downloads GGG's `skilltree-export` `data.json`, keeps it on disk at `%LOCALAPPDATA%\Quicksilver\tree\data.json` (config `:tree_dir` / `QUICKSILVER_TREE_DIR`; test env under temp) with a 7-day refresh, and serves the cached copy if a refresh fails. Only a compact node lookup is held in memory. Loading is lazy and concurrent callers share one load. After a failed download it backs off for 5 min.
+  - `Quicksilver.Integrations.BuildLinks` (new): fetches pobb.in and pastebin raw codes with an allow-list URL check (`Urls.build_link_raw/1`), a 512 KiB cap (wire and gunzip), 2 s pacing per host plus one in flight, and 429 pauses. Codes are cached in memory for 24 h (max 50). Concurrent calls for one link share one fetch.
+  - `Urls`: `skilltree_export/0`, `skilltree_export_mirror/0`, `build_link_raw/1`. `Config.tree_dir/0`. Both servers are added to `Integrations.Supervisor` (after Icons). There is a public API in `Quicksilver.Integrations`.
+  - Tests: `passive_tree_test.exs` (14) and `build_links_test.exs` (12, incl. 23 rejected URL forms), all on fixtures. There is a new recorded fixture `skilltree_export.json`, trimmed to 10 real nodes. `integrations_test.exs` was updated for the new children and the offline API. Full `mix test`: 466 tests, 0 failures, 2 excluded. My files are formatted.
+  - DATA_SOURCES.md: source table rows, "Implementation (build page)", two caching rows, and a behaviour-change entry.
+- Decisions: GitHub's API host is the TLS fallback for the tree (below). The tree's 7-day TTL is based on the file mtime and ignores the 300 s header (patch-cadence data). Build-link codes are checked to be base64-like characters before they are returned (so an HTML page is `:bad_response`, not a decoder error).
+- Problems / surprises:
+  - **raw.githubusercontent.com fails TLS on OTP 27.2** (`key_usage_mismatch`, Let's Encrypt `YR2` chain, the same bug as the icons CDN). Downloads fall back to `api.github.com/repos/grindinggear/skilltree-export/contents/data.json?ref=master` (`accept: application/vnd.github.raw+json`). It has a Sectigo chain, the file is verified byte-identical, and it is 6.7 MB uncompressed. Verified live in dev through `MintAdapter`: 3,461 nodes in about 1 s, and a disk reload took 74 ms. GitHub's `x-ratelimit-*` (60/h unauthenticated) isn't parsed by our limiter. At most one download a week keeps us far below it (documented).
+  - No public pobb.in build id was at hand, so only the 404 path of `pobb.in/<id>/raw` (JSON body) and `pastebin.com/raw/<id>` (HTML) was seen live. A 200 `text/plain` code is expected but unverified.
+  - The export's `tree` field is `"Default"`, so the data has no tree version to compare with the build's `tree_version`.
+  - My `mix format` run also reformatted `lib/quicksilver/builds/build.ex` and `pob_item.ex` (whitespace only). `mix format --check-formatted` still flags `lib/quicksilver/builds.ex` and `builds/folder.ex`, which are the backend agent's files in progress and weren't touched.
+- Handoffs:
+  - backend (builds decoder/gateway): the final API.
+    - `Quicksilver.Integrations.tree_nodes/0` returns `{:ok, %{integer_id => %{name: String.t(), kind: :keystone | :notable | :ascendancy_notable | :ascendancy_start | :class_start | :mastery | :normal, ascendancy: String.t() | nil}}}` or `{:error, :offline | :unavailable | :bad_response | :timeout}`. Any error → `tree_data: "missing"`. It blocks at most 35 s, only on the first load (fast after that). Keys are the integers in PoB's `<Spec nodes="...">`. Jewel sockets and ascendancy small nodes are `:normal`. To exclude ascendancy nodes from `points`, use `ascendancy != nil`.
+    - `Quicksilver.Integrations.fetch_build_code(url)` returns `{:ok, code}` (whitespace stripped) or `{:error, :unsupported_link}` → `unsupported_link`. Any other `{:error, :not_found | :too_large | :bad_response | :rate_limited | :unavailable | :offline | :timeout}` → `upstream_unavailable`. It blocks up to 60 s (2 s pacing per host). Run it in a task, not in the socket process.
+  - backend (owner of `backend/CLAUDE.md` / ARCHITECTURE): the integrations subtree now has `PassiveTree` and `BuildLinks` (see the `Integrations.Supervisor` moduledoc).
+  - qa: one real pobb.in link through `build.load` once the gateway is in. Check a `200` `text/plain` body, then update DATA_SOURCES.md from "unverified".
+- Next step: record a real pobb.in 200 response as a fixture when a public build link is available.
+
+### 2026-12-12: Path of Building build page, backend (build.list / build.load)
+- Who: backend agent
+- Goal: implement PROTOCOL "Builds: Path of Building" (`build.list`, `build.load` saved / code / link) in the backend, tested and hardened. VERSION stays **0.3.0** (already set by the caller).
+- Done:
+  - `Quicksilver.Builds` (facade) + `backend/lib/quicksilver/builds/`:
+    - `Code`: export code ↔ XML. Whitespace, missing padding and `+`/`/` are tolerated. The code may be at most 512 KiB. zlib inflate is capped at 8 MiB output (a `safeInflate` loop like integrations' `gunzip_capped`, window bits 15). Encode = zlib + URL-safe base64, padded like PoB.
+    - `Xml`: OTP `xmerl_sax_parser` with `disallow_entities` + `skip_external_dtd`, plus a pre-check that refuses any `<!DOCTYPE` / `<!ENTITY`. Documents over 8 MiB, and any trailing content after the root, are refused. The tree is binaries only.
+    - `Folder`: Documents comes from the registry (`User Shell Folders\Personal`, %VARS% expanded, then `Shell Folders`, then `%USERPROFILE%\Documents`); app env `:pob_builds_dir` / gateway option `:builds_dir` override it. The list walks at most 3 folder levels and 20k entries, `.xml` only, newest first, max 500. Each entry's `<Build>` attrs come from the first 64 KiB by regex. `resolve/2` refuses `..`, `.`, empty segments, absolute paths, any `:` (drive letters, ADS), backslashes, NUL, more than 3 folders, and non-.xml names. It lstat-checks every component, so symlinks and junctions are refused (tested with a real junction). Files over 8 MiB are refused.
+    - `Build`: Build attrs; main skill = the active SkillSet's `mainSocketGroup`-th Skill → its `mainActiveSkill`-th enabled non-support gem (null if unclear). Stages: points exclude class start, ascendancy start and ascendancy nodes; unknown ids count as points but have no name; sorted ascending; `added` = set difference with the previous stage. Item sets include tree jewels from the active spec's `<Sockets>` as slot `"Jewel <nodeId>"`. Notes: colour codes stripped, 20k cap.
+    - `PobItem`: PoB item → game Ctrl+C text (CRLF). Handles the head up to `Implicits: N`, including variant-tagged base lines, `Selected Variant`, `Selected Alt Variant*`, `Selected Variant Group: g=v` and the `<Item variant>` attribute. `{range:r}` rolls are applied PoB-style. Tags become `(implicit)` / `(enchant)` / `(scourge)` / `(crafted)` / `(fractured)`, `//` comment lines are dropped, flags and influences go at the end, and `Item Class` is written only when it's certain.
+    - `Source` behaviour (`tree_nodes/1`, `fetch_build_code/2`) with production `Source.Integrations` → `Quicksilver.Integrations.tree_nodes/0` / `fetch_build_code/1`.
+  - Gateway: `Handlers.Build`, routes `build.list` / `build.load`, and envelope error codes `build_not_found`, `bad_build`, `unsupported_link`. Endpoint options `:build_source` and `:builds_dir`.
+    - Lists and loads run in tasks. A load task has a 512 MiB `max_heap_size` (killed → `internal`).
+    - A new `build.load` kills the previous load of that connection, and the superseded request gets no reply.
+    - Link errors: `:unsupported_link` → `unsupported_link`; any other → `upstream_unavailable`. Tree data errors or exits → `tree_data: "missing"`.
+  - `mix.exs`: `extra_applications: [:logger, :xmerl]`. `MIX_ENV=prod mix release` builds (27 MB) and includes `xmerl-2.1`; `bin\quicksilver.bat eval` decoded and parsed a document with it.
+  - Item parser (`items/parser.ex`), one rule change: with no `Item Level` section, the first section is read as mods (not properties) if the item can have mods and the section looks like mods. PoB often doesn't know an item's level (2094 of 3088 items in the smoke test), and without this their mods were lost. All 157 items/pricing tests still pass.
+  - Tests (44 new, all with synthetic data: fixture `backend/test/fixtures/builds/synthetic_build.xml`, `test/support/build_fixtures.ex`):
+    - code: round trip, alphabet and whitespace, bad base64, gzip/plain/truncated zlib, a 64 MiB zlib bomb refused under a heap cap including shared binaries;
+    - xml: entities, malformed input, billion laughs, XXE (file not read), the SAX options alone refuse entity declarations, 5000 distinct names add no atoms, the 8 MiB cap;
+    - PoB items (rare gloves, unique with variants, relic/decimal ranges, jewel, flask, weapon, cluster jewel), each parsed by `Items.Parser`;
+    - the build model;
+    - folder: listing, depth, the 500 cap, 21 hostile ids, junction escape, the size cap;
+    - gateway: list, saved/code/link loads, every error code, an entity bomb and a zlib bomb over the wire, bad_request, supersede.
+  - `mix test`: 510 tests, 0 failures (2 e2e excluded). `mix format --check-formatted` clean; `--warnings-as-errors` compile clean.
+  - Smoke test over the owner's 44 saved builds (read locally only; nothing copied):
+    - all 44 listed with class and level, and all 44 loaded (slowest 226 ms);
+    - 176 item sets and 3088 items (1372 rare, 1208 unique, 465 magic, 43 normal), all parsed;
+    - no `{` tags or `(a-b)` ranges left in any item text;
+    - 13 items parse with no mods. The one I checked was an affix-less flask; the other 12 weren't inspected;
+    - 264 stages; the main skill is null for 1 build; 20 builds have notes;
+    - all 44 `export_code`s decode back.
+- Decisions:
+  - xmerl's SAX parser rather than `xmerl_scan` (which creates an atom per element/attribute name: atom-table DoS) or a hand parser. Measured: 62 ms for the largest real file (766 KB), 0.6 s for 8 MB.
+  - `name` is the file name for saved builds and `null` for code/link loads (PoB's XML has no build name).
+  - Tree jewel slots are named `"Jewel <nodeId>"` (PoB's internal slot name).
+- Problems / surprises:
+  - PoB's item text is looser than its `Implicits:` format suggests: some files have variant-tagged base lines, "Requires Class X" lines, variant groups and `//` comment lines.
+  - I ran a project-wide `mix format` once, while integrations may have been editing `build_links.ex` / `passive_tree.ex`. If those files changed, it was whitespace only.
+- Handoffs:
+  - **Scribe / PROTOCOL owner (doc clarifications, no wire change):** `build.result.name` may be `null` for `code`/`link`. A `build.load` superseded by a newer one on the same connection gets no reply. `build.list` `folder` is `""` for top-level builds. Tree jewel slots are `"Jewel <nodeId>"`.
+  - **QA:** the synthetic PoB fixture could move to `shared/samples/pob/` if QA wants it shared (backend doesn't own `shared/`).
+- Next step: an end-to-end check with the frontend's build page against the owner's real folder; with network on, check `tree_data: "ok"` once integrations' tree data is cached.
+
+### 2026-12-12: New app icon and passive tree nav icon (owner request, via backend agent)
+- Who: backend agent, at the owner's request (asset copy only, no code)
+- Goal: bring in the Gemini-made icon set the owner downloaded: the missing passive tree nav icon, and switch the app icon to the new flat design.
+- Done:
+  - Added `frontend/resources/nav/nav-tree.png` (256 px) and `frontend/resources/icons/sizes/nav-tree_{16..256}.png`. The rest of that set was already in the repo, byte-identical.
+  - Replaced `frontend/resources/icons/quicksilver_{16,24,32,48,64,128,256}.png` and `quicksilver.ico` with the new flat design (clearer at 16–32 px, matches `app-logo.png`).
+  - Added a warning at the top of `make_icons.ps1`: `quicksilver.svg` still describes the old textured icon.
+  - Deleted the owner's download folder afterwards, as asked.
+- Decisions: owner chose the new icon on my recommendation (legibility at taskbar size, consistency with `app-logo.png`).
+- Problems / surprises: the new icon has no SVG source.
+- Handoffs: **Frontend:** `quicksilver.svg` no longer matches the shipped PNG/ICO. Either redraw it to the new design or document the PNGs/ICO as the source (`frontend/CLAUDE.md` "App icon" still says to regenerate from the SVG). Not built or checked in the app yet.
+- Next step: frontend rebuild (and installer rebuild) to pick up the new icon.
+
+### 2026-12-12: Handoff: hide the menu bar (owner request, written by backend agent)
+- Who: backend agent, recording an owner decision for the frontend lane (no code changed)
+- Goal: the owner finds the static File / Help menu bar awkward and approved this design.
+- Done: design agreed with the owner; nothing implemented.
+- Decisions (owner-approved):
+  1. **No menu bar by default.** Move its items to pop-up menus on the nav rail's bottom buttons, opening beside the button:
+     - **Help** (`navHelp`): "How to use Quicksilver", separator, "About Quicksilver", "About Qt".
+     - **Settings** (`navSettings`): "Open settings folder", "Open log folder", separator, "Exit".
+  2. **Alt reveals it.** Pressing and releasing Alt alone (no other key in between) while the command center has focus shows the menu bar with File active. It hides again when the menu closes, an action is picked, Esc is pressed, or the window loses focus. Window-local only: nothing registered with the OS, so Alt in the game is unaffected (check against `GameInput`, which never registers Alt).
+- Problems / surprises:
+  - `command_center_window.cpp:344` binds Exit to `QKeySequence::Quit`. That standard key has no binding on Windows, so Ctrl+Q probably does nothing today. Use an explicit `QKeySequence(Qt::CTRL | Qt::Key_Q)` added to the window (`addAction`), so it keeps working while the bar is hidden.
+  - Menu actions on a hidden `QMenuBar` don't fire their shortcuts; keep any shortcut on window-level actions.
+- Handoffs: **Frontend:** implement 1 and 2 with tests (rail menus list the right actions and trigger the same slots; bar hidden at start; lone Alt press+release shows it, Alt as part of a chord (Alt+Tab, Alt+F4) does not; hides on close / focus loss; Ctrl+Q quits with the bar hidden; minimum window size and `tst_text_size` still fine). Update `frontend/CLAUDE.md` (menus line under client.ini / Help) and the How to use text if it mentions File or Help menus. New UI iteration, so bump the minor version in `VERSION` (currently 0.3.0 → 0.4.0) unless it ships together with the 0.3.0 nav rail change, in which case keep 0.3.0.
+- Next step: frontend agent picks it up.
+
+### 2026-12-12: Build page, Passive tree (WIP), nav icon pack (frontend, 0.3.0)
+- Who: frontend agent
+- Goal: the coordinator's Build page against PROTOCOL "Builds: Path of Building" (developed with fake_backend.h while the backend is built in parallel), a Passive tree work-in-progress page, and wiring the owner's icon pack. Still **0.3.0** (same iteration, no bump).
+- Done:
+  - New files:
+    - `core/build_data`: structs, lenient parsing, all wording, paste classification and the PoB exe lookup.
+    - `core/build_controller`: the list and load flows. It also prices items with plain `price.request {text, mode:"auto"}`, one request in flight with a queue behind it. It never uses the overlay, CaptureController or the game.
+    - `ui/build_panel`: BuildPanel and PassiveTreeWipPage.
+  - Pages are now Dashboard, Price checks, Map profit, Build, Passive tree, Shortcuts, Backend log, with Ctrl+1…9. So Build is **Ctrl+4**, not Ctrl+6 as first asked, because it sits fourth.
+  - The Build page covers:
+    - saved builds labelled by folder, with Refresh
+    - paste a code or link, plus an empty state when PoB's folder is missing
+    - a plain message for every error code
+    - the header, with Open in Path of Building (exe, no arguments) and Copy PoB code
+    - stages, with a highlighted "New in this stage" group, and a points-only note when tree data is missing
+    - item sets and a gear table with rarity colours and Price / Price all / Trade site
+    - collapsible notes
+    - All build strings are plain text.
+  - Icon pack:
+    - All 10 nav icons are compiled in through the existing glob, plus `nav-tree.png`, which appeared later. They render crisply at 100% and 150%.
+    - Measured: about 14% padding and strokes of roughly 1 px at 24 px. They look fine, though slightly light at 100%.
+    - The `state-*.png` status icons were tried and dropped. Their glyphs are wide and flat (about 4 px tall at 16 px, strokes under 1 px), so they were unreadable in the connection strip. The status marks stay painted dots.
+    - The app/window icon is unchanged, and `sizes/`, the logo variants and `empty-no-data.png` are not wired.
+  - Nav focus ring now shows only for keyboard focus.
+  - Fixed a test flake in tst_map_profit (about 1 run in 3). QSettings' atomic save on Windows sometimes fails on quick successive writes. `MapProfitStore::save` now retries twice (40 / 80 ms) before reporting an error; a read-only file still fails at once. 0/40 failures after the fix.
+  - Tests: new `tst_build` covers parsing and wording, PoB lookup order, rarity contrast, list / refresh / no folder, load from saved / code / link, an abandoned earlier load, each error, not connected, stages and "new in stage", tree data missing, item sets, single price with pending / result / trade link / unsafe link, an error, sequential Price all, a new build dropping pricing, the PoB exe found / not found, copy, page order, Ctrl+N, and the WIP page. `tst_nav_rail` gained checks for the shipped icons and the status marks.
+  - `ctest -LE native`: 24/24. The owner's running `Quicksilver.exe` locked `frontenduild`, so the last runs used `QS_BUILD_DIR=build-agent`.
+  - Snapshots are in the session scratchpad `ux_build\` and `ux_sidebar\with-icons-*`.
+- Decisions:
+  - Build shows the final (largest) stage first.
+  - Pricing is only ever started by a click: Price, or Price all, which queues the set's items.
+  - The Trade site button opens only a safeTradeUrl-checked link.
+- Problems / surprises:
+  - One ctest run had tst_backend_e2e fail at 30 s, probably while the backend was mid-change. It passes on its own and in later full runs.
+  - The heredoc `
+` trap struck once more; it was caught by the build.
+- Handoffs:
+  - backend: the client sends exactly the payloads in PROTOCOL `build.list` / `build.load` and expects `build.list.result` / `build.result`.
+  - owner: the state icons need a taller, bolder glyph to be usable at 16 px.
+- Next step: an end-to-end check against the real backend once `build.*` lands.
+
+### 2026-12-12: Handoff: currency icon hover magnifier (owner request, written by backend agent)
+- Who: backend agent, recording an owner QOL request for the frontend lane (no code changed)
+- Goal: hovering a currency icon shows an enlarged copy; moving off the icon hides it. Also helps the UX audit's "chaos and divine icons can't be told apart at table size".
+- Done: nothing implemented. Checked the icon cache: the backend's PNGs are 48 × 48 px (e.g. `%LOCALAPPDATA%\Quicksilver\icons\chaos.png`), shown at font height (~20 px).
+- Decisions (proposed, owner asked for the behaviour; details are frontend's call):
+  - A small frameless `Qt::ToolTip`-type popup (never takes focus or activates) showing the icon at its **native 48 × 48 px, never upscaled** (owner decision: anything bigger only blurs it). Draw it 1:1 in device pixels: a pixmap with `setDevicePixelRatio(widget dpr)`, so at 150 % Windows scaling it is 48 physical px (32 logical), not stretched to 72. If a future source is larger, scale down to 48, never up. Show the currency's name under it (e.g. "Divine Orb"), from the same keys `CurrencyIcons` matched.
+  - Appears when the mouse is over the **icon itself** (not the whole cell or label), after a short delay (~150 ms) so sweeping across a table doesn't flash popups. Placed beside the icon and kept on screen (`overlay_geometry::placePanel` logic). Hides as soon as the mouse leaves the icon's rect, and also on scroll, tab switch, window deactivation and Esc.
+  - Where: every view that draws currency icons in the command center. `CurrencyItemDelegate` (rates table, price history) records the rects it painted icons into, per index, for hit-testing in a viewport event filter. `setCurrencyText` labels (map profit, rates meta line) can hit-test with `label` document `documentLayout()->imageAt(pos)`. Suppress the normal cell tooltip while the magnifier is up (the history Estimate column has one).
+  - **Not in the in-game overlay** for now: the overlay never takes focus and hides on a click outside, and a second popup over the game adds risk for little gain. Revisit if the owner wants it.
+- Handoffs: **Frontend:** implement with tests (icon rect hit → popup after delay; popup pixmap is exactly 48 × 48 device px at dpr 1, 1.5 and 2; off-icon in the same cell → none; leave → hidden; scroll / deactivate → hidden; no popup when the icon is missing (text fallback); popup never active window; name caption). Update `frontend/CLAUDE.md` (currency icons section). New feature, so bump the minor version in `VERSION` unless it ships in the same release as other 0.x.0 frontend work.
+- Next step: frontend agent picks it up (together with the menu bar handoff above).
+
+### 2026-12-12: Hidden menu bar, icon magnifier, new app icon (frontend, 0.4.0)
+- Who: frontend agent
+- Goal: the three owner-approved handoffs above (hide the menu bar; currency icon hover magnifier; new app icon). **VERSION 0.3.0 → 0.4.0** (new UI iteration).
+- Done:
+  - **Menus:**
+    - No menu bar at start. The rail's Help button opens How to use / About Quicksilver / About Qt; Settings opens Open settings folder / Open log folder / Exit. Each menu pops up beside its button, and the actions are shared with the hidden bar.
+    - A lone Alt press + release (window-local Qt key events only, nothing registered with the OS) shows the bar with File open. Alt chords don't count. It hides on close, Esc and focus loss.
+    - Ctrl+Q is a window-level action (it never worked before: `QKeySequence::Quit` is unbound on Windows).
+    - Text that named the File / Help menus now names the sidebar buttons: How to use, the Getting started card, the "Hotkey unavailable" message, the About text and the Hide button tooltip.
+    - New `tst_menus`.
+  - **Magnifier:**
+    - New `ui/icon_magnifier`, installed by `attachCurrencyIcons`, so it covers all command-center tables with icons (rates, price checks, map profit sessions, build gear).
+    - The delegate records icon rects; CurrencyIcons gained `nameFor`.
+    - The popup shows the icon at native size, ≤ 48 device px and never upscaled, at the screen's dpr, with the currency name. It appears after 150 ms over the icon only and hides on leave / scroll / wheel / click / page switch / deactivate / Esc. Cell tooltips are held back over icons.
+    - Not in the overlay, and not on labels (setCurrencyText): only tables.
+    - New `tst_icon_magnifier`.
+  - **App icon:** rebuilt with the new PNG/ICO, which look right at 16 and 32 px on dark and light. `frontend/CLAUDE.md` "App icon" now names the PNGs / ICO as the source, with the SVG and `make_icons.ps1` marked historical.
+  - `ctest -LE native`: 26/26. Built in `frontenduild-agent` because the owner's `Quicksilver.exe` (from `frontenduild`) was running.
+  - Snapshots are in the session scratchpad `ux_menus\`.
+- Decisions: the magnifier sits to the right of the icon (it covers the start of the name, which its caption repeats). The status dots stay (see 0.3.0 entry).
+- Problems / surprises:
+  - Two test-only issues:
+    - Qt drops a synthetic mouse move to the cursor's current position, so the tests nudge first.
+    - A view that is its own window needs deactivation handled on the view itself.
+  - With the real Windows platform the snapshot helper's test window may not get activation, so the helper forces it for the magnifier shot.
+- Handoffs: none.
+- Next step: the owner tries Alt, the rail menus and the magnifier in the real app; installer rebuild for the new icon.

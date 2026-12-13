@@ -21,7 +21,7 @@ The only interface between the C++ client and the Elixir backend.
 
 **Development (backend run by hand with `mix run --no-halt`)**
 - Port: `QUICKSILVER_PORT` if set; otherwise **47474**.
-- Token: if `QUICKSILVER_TOKEN` isn't set, the token check is off and a warning is logged. The production client always sets it.
+- Token: if `QUICKSILVER_TOKEN` is unset or empty, the backend refuses to start (one stderr line, exit status 1). Only for development, `QUICKSILVER_ALLOW_NO_TOKEN=1` runs it with the token check off and a warning logged; a release build ignores it. The production client always sets a token.
 - The backend still prints the `QUICKSILVER_READY` line.
 - `QUICKSILVER_EXIT_ON_STDIN_EOF=0` (dev only) turns off the stdin guard, for running the backend in the background with no stdin. The production client never sets it.
 
@@ -326,6 +326,56 @@ Errors for `price.request`:
 - A missing or non-string `request_id` is `bad_request`.
 
 **History** (F5): the client keeps the session's price-check history itself, from the `price.result` messages. The backend doesn't store it in v1.
+
+## Builds: Path of Building (added 2026-12-12, optional, `protocol_version` stays 1)
+Reads builds made in Path of Building Community (PoB), the community's build planner. PoB has no API: Quicksilver reads PoB's build format, which is an XML document. A PoB "export code" is the same XML, zlib-compressed and URL-safe base64-encoded. The backend does all reading, decoding and fetching; the client only shows the result.
+
+### `build.list` (c→s) → `build.list.result` (s→c)
+- Request payload: `{}`.
+- Reply:
+```json
+{"folder": "C:\\Users\\me\\Documents\\Path of Building\\Builds",
+ "builds": [{"id": "AFFLICTION/hexblast.xml", "name": "hexblast", "folder": "AFFLICTION",
+             "modified": "2026-11-30T12:00:00Z", "class": "Shadow", "ascendancy": "Trickster", "level": 94}]}
+```
+- `folder` is PoB's saved-builds folder (`Documents\Path of Building\Builds`, using the Windows Documents folder), or `null` if it doesn't exist. `builds` is then `[]`.
+- `id` is the path relative to `folder`, with `/` separators. It is the only way to name a saved build in `build.load`. Newest `modified` first. At most 500 entries; subfolders are searched up to 3 levels deep. `class`, `ascendancy` and `level` may be `null` if the file can't be read (the entry is still listed).
+
+### `build.load` (c→s) → `build.result` (s→c)
+- Request payload: `{"source": "saved" | "code" | "link", "value": "<id | export code | URL>"}`.
+  - `saved`: an `id` from `build.list`. The backend refuses anything outside `folder` (`..`, absolute paths, drive letters).
+  - `code`: a PoB export code (whitespace trimmed; at most 512 KiB).
+  - `link`: `https://pobb.in/<id>` or `https://pastebin.com/<id>` only (the backend fetches the raw code through its rate-limited client). Other hosts get `unsupported_link`.
+- Reply:
+```json
+{"name": "hexblast", "class": "Shadow", "ascendancy": "Trickster", "level": 94,
+ "tree_version": "3_23", "tree_data": "ok",
+ "main_skill": "Hexblast",
+ "stages": [
+   {"title": "For levelling tree check POB notes", "points": 38,
+    "keystones": [], "notables": ["Arcane Capacitor"], "ascendancy": [],
+    "added": {"points": 38, "keystones": [], "notables": ["Arcane Capacitor"]}},
+   {"title": "Final Tree lvl 100", "points": 123,
+    "keystones": ["Elemental Overload"], "notables": ["Arcane Capacitor", "Heart of Thunder"], "ascendancy": ["Polymath"],
+    "added": {"points": 85, "keystones": ["Elemental Overload"], "notables": ["Heart of Thunder"]}}
+ ],
+ "item_sets": [
+   {"title": "Endgame", "items": [
+     {"slot": "Gloves", "name": "Doom Grip", "base_type": "Sorcerer Gloves", "rarity": "rare",
+      "item_level": 84, "text": "Item Class: Gloves\r\nRarity: Rare\r\nDoom Grip\r\nSorcerer Gloves\r\n--------\r\n..."}]}
+ ],
+ "notes": "…",
+ "export_code": "eNrt…"}
+```
+- **`stages`:** PoB's passive trees ("specs"), sorted by `points` ascending so they read as a levelling path. `title` is PoB's own title (a fallback "Tree N" if empty). `points` is the number of allocated passive nodes, not counting the class start or ascendancy nodes. `added` compares with the previous stage in this order (the first stage's `added` is the whole stage). `ascendancy` lists ascendancy notables.
+- **`tree_data`:** `"ok"` when node names were available; `"missing"` when the passive tree data couldn't be loaded (offline with nothing cached). Then `keystones`, `notables`, `ascendancy` and `added`'s name lists are `[]` and only `points` are set. Tree data comes from GGG's official `skilltree-export` data on GitHub, downloaded and cached by the backend; it may be a newer tree version than the build's `tree_version`, so a renamed or removed node is simply left out.
+- **`item_sets`:** PoB's item sets in file order (`title` falls back to "Item set N"). Each item is one equipped slot (`slot` as PoB names it, e.g. "Weapon 1", "Body Armour", "Ring 2", "Flask 1"; abyssal and jewel sockets included only when an item is in them). `text` is the item rewritten in the game's Ctrl+C format, so the client can price it with a normal `price.request {text, mode: "auto"}`. `rarity` uses `price.result`'s values.
+- **`notes`:** PoB's build notes as plain text, PoB colour codes (`^1`, `^xRRGGBB`) removed, at most 20,000 characters.
+- **`export_code`:** the build as a PoB export code, so the client can offer "Copy PoB code" (paste into PoB's Import). For `code` and `link` sources it is the input code.
+- **Errors** (`error` reply): `build_not_found` (no such saved build), `bad_build` (the file or code isn't a valid PoB build), `unsupported_link`, `upstream_unavailable` (the link couldn't be fetched). Nothing is cached between loads except the tree data and fetched links (24 h).
+- **Details settled in the implementation (2026-12-12):** `name` is `null` for `code` and `link` loads (PoB's XML has no build name; the client shows the class and ascendancy instead). A `build.load` superseded by a newer one on the same connection gets no reply. In `build.list`, `folder` is `""` for builds at the top level. Passive-tree jewel sockets appear in `item_sets` with `slot` `"Jewel <nodeId>"`.
+- **Opening PoB:** the client may start PoB's own exe (no arguments) when the user clicks "Open in Path of Building". It never sends input to PoB and never edits PoB's files.
+- **Drawing the tree:** not in this version (a "Passive tree" page shows "Work in progress").
 
 ## Trade overlay (dropped 2026-11-29)
 Not built: GGG's async trading replaced most whisper trades (PLAN Week 4). Kept for reference only; no messages below are implemented.

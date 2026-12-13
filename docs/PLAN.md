@@ -64,10 +64,16 @@ Changed 2026-11-29 at the owner's request: the stash trade overlay (B5 whispers,
   - **The tab:** per league, filterable by character; the owner can correct an entry before it is saved.
   - **Before code:** a COMPLIANCE.md entry (one screen read per key press; no input, no timer). Also helpful: the owner's two Faustus tests (hover tooltip, Ctrl+C on a card), and what the badges mean.
 
-## Dec 7–13: Show, then finish
+## Week 5 (Dec 7–13, final): Polish, security, finish
+Final submission: Sunday, Dec 13, 11:59 PM. Every frontend/backend change bumps `VERSION` (CLAUDE.md "Versioning").
 - ☐ Show and tell (Dec 7)
-- ☐ **B7/F8** Session summary: maps run and time per zone from Client.txt
-- ☐ Fix issues found at the demo; publish v0.2 if possible
+- ☑ **Q4** Security review (`docs/SECURITY_REVIEW.md`): local WebSocket exposure, input handling, files, outbound HTTP, installer, repo hygiene, dependencies. Fix every High/Critical finding; document accepted risks.
+- ☑ **F12** UI/UX pass from an audit of every tab and overlay state: first-run guidance, clearer errors and empty states, consistency, keyboard use, contrast.
+- ☐ **Q3** Install on a clean machine (Windows Sandbox or VM); end-to-end smoke test.
+- ☐ **Release:** publish on GitHub Releases with the installer, install notes (SmartScreen) and a `CHANGELOG.md`.
+- ☑ **Docs for a complete project:** README (install, first use, features, privacy and what the app reads, troubleshooting), `CHANGELOG.md`, `SECURITY.md` (how to report a problem), up-to-date ARCHITECTURE and TEST_PLAN results.
+- ✗ **B7/F8** Session summary: not started; left for after the course (owner's choice, 2026-12-12)
+- ☐ Fix issues found at the demo
 - ☐ Final portfolio card: title, link, reflection
 
 ## Stretch (only if ahead)
