@@ -37,6 +37,91 @@ defmodule Quicksilver.Integrations.HTTPTest do
     assert {:ok, %{"ok" => true}, %Response{body: ~s({"ok":true})}} = get("https://x.test/", a, l)
   end
 
+  # SECURITY_REVIEW.md #6: inflation is capped by the request's `:max_body`.
+  describe "gzip cap" do
+    # 200 MiB of zeros, gzipped in 1 MiB steps so the test never holds the
+    # plain 200 MiB (the result is ~200 KB).
+    defp gzip_bomb(mib) do
+      z = :zlib.open()
+      :ok = :zlib.deflateInit(z, :best_compression, :deflated, 31, 8, :default)
+      zeros = :binary.copy(<<0>>, 1024 * 1024)
+      parts = for _ <- 1..mib, do: :zlib.deflate(z, zeros)
+      last = :zlib.deflate(z, [], :finish)
+      :zlib.close(z)
+      IO.iodata_to_binary([parts, last])
+    end
+
+    defp gz(body), do: %Response{status: 200, headers: [{"content-encoding", "gzip"}], body: body}
+
+    test "a large but in-limit gzip body still decodes", %{limiter: l} do
+      json = Jason.encode!(%{"lines" => List.duplicate("abc", 200_000)})
+      a = FixtureHTTP.start(%{"https://x.test/" => gz(:zlib.gzip(json))})
+      assert {:ok, %{"lines" => lines}, %Response{body: ^json}} = get("https://x.test/", a, l)
+      assert length(lines) == 200_000
+    end
+
+    test "a gzip bomb is refused quickly within the request's cap", %{limiter: l} do
+      bomb = gzip_bomb(200)
+      assert byte_size(bomb) < 1024 * 1024
+      a = FixtureHTTP.start(%{"https://x.test/" => gz(bomb)})
+
+      # Icon-sized cap, in a process that is killed if it (binaries included)
+      # ever holds more than 32 MiB.
+      parent = self()
+
+      {pid, ref} =
+        :erlang.spawn_opt(
+          fn ->
+            r =
+              HTTP.get_binary("https://x.test/",
+                bucket: :t,
+                adapter: a,
+                limiter: l,
+                max_body: 1_048_576
+              )
+
+            send(parent, {:result, r})
+          end,
+          [
+            :monitor,
+            max_heap_size: %{
+              size: div(32 * 1024 * 1024, :erlang.system_info(:wordsize)),
+              kill: true,
+              error_logger: false,
+              include_shared_binaries: true
+            }
+          ]
+        )
+
+      assert_receive {:result, {:error, {:transport, :body_too_large} = e}}, 5_000
+      assert_receive {:DOWN, ^ref, :process, ^pid, :normal}
+      assert HTTP.describe_error(e) == "response too large"
+
+      # Default cap (128 MiB) for JSON: refused, not inflated to 200 MiB.
+      {us, result} = :timer.tc(fn -> get("https://x.test/", a, l) end)
+      assert {:error, {:transport, :body_too_large}} = result
+      assert us < 5_000_000
+      assert %{in_flight: 0} = RateLimiter.status(l, :t)
+    end
+
+    test "truncated or corrupt gzip is a decode error", %{limiter: l} do
+      full = :zlib.gzip(~s({"ok":true,"pad":"#{String.duplicate("x", 5000)}"}))
+
+      a =
+        FixtureHTTP.start(%{
+          "https://x.test/trunc" => gz(binary_part(full, 0, div(byte_size(full), 2))),
+          "https://x.test/header" => gz(binary_part(full, 0, 5)),
+          "https://x.test/corrupt" => gz(<<0x1F, 0x8B>> <> :binary.copy(<<0xAB>>, 64)),
+          "https://x.test/empty" => gz("")
+        })
+
+      for path <- ~w(trunc header corrupt empty) do
+        assert {:error, {:decode, {:gzip, _}} = e} = get("https://x.test/#{path}", a, l)
+        assert HTTP.describe_error(e) == "unexpected response"
+      end
+    end
+  end
+
   test "non-2xx, transport and decode failures are errors with a short description", %{limiter: l} do
     a =
       FixtureHTTP.start(%{

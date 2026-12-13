@@ -114,6 +114,28 @@ defmodule Quicksilver.Integrations do
   (`Quicksilver.Integrations.Icons`); a failed download just leaves the icon
   out, and there is no error to report.
 
+  ## Path of Building build page (PROTOCOL "Builds: Path of Building")
+
+      {:ok, %{12345 => %{name: "Elemental Overload", kind: :keystone, ascendancy: nil}, ...}} =
+        Integrations.tree_nodes()
+      {:ok, "eNrt..."} = Integrations.fetch_build_code("https://pobb.in/AbC_12-x")
+
+  `tree_nodes/0`: node id (integer, the PoB/tree `skill` id) → `%{name, kind,
+  ascendancy}`. `kind` is `:keystone`, `:notable`, `:ascendancy_notable`,
+  `:ascendancy_start`, `:class_start`, `:mastery` or `:normal`; `ascendancy`
+  is the ascendancy name or nil. From GGG's skilltree-export, cached on disk
+  for 7 days (`Quicksilver.Integrations.PassiveTree`). Fast once loaded; the
+  first call may read the disk copy or download it (at most ~35 s). Errors:
+  `:offline` (no network, nothing cached), `:unavailable`, `:bad_response`,
+  `:timeout` → PROTOCOL `tree_data: "missing"`.
+
+  `fetch_build_code/1`: only `https://pobb.in/<id>`, `https://pastebin.com/<id>`
+  and `https://pastebin.com/raw/<id>` (`Quicksilver.Integrations.BuildLinks`).
+  Returns the code with whitespace removed. Cached 24 h per link. Errors:
+  `:unsupported_link` (nothing sent) → `unsupported_link`; `:not_found`,
+  `:too_large`, `:bad_response`, `:rate_limited`, `:unavailable`, `:offline`,
+  `:timeout` → `upstream_unavailable`.
+
   ## Subscriptions
 
       :ok = Integrations.subscribe(:rates)
@@ -215,7 +237,17 @@ defmodule Quicksilver.Integrations do
   | `{:error, {:settings, _}}` | `internal` |
   """
 
-  alias Quicksilver.Integrations.{Icons, Leagues, Parser, PoeNinja, PubSub, Trade, Urls}
+  alias Quicksilver.Integrations.{
+    BuildLinks,
+    Icons,
+    Leagues,
+    Parser,
+    PassiveTree,
+    PoeNinja,
+    PubSub,
+    Trade,
+    Urls
+  }
 
   @doc "PC leagues in source order. See `Quicksilver.Integrations.Leagues.list/2`."
   @spec list_leagues(timeout()) ::
@@ -247,6 +279,14 @@ defmodule Quicksilver.Integrations do
   @doc "Cached currency icons whose file exists (see the moduledoc). Never blocks on the network."
   @spec icons() :: [Icons.icon()]
   def icons, do: Icons.list(Icons)
+
+  @doc "Passive tree node lookup (see the moduledoc and `Quicksilver.Integrations.PassiveTree`)."
+  @spec tree_nodes() :: {:ok, PassiveTree.nodes()} | {:error, PassiveTree.error()}
+  def tree_nodes, do: PassiveTree.nodes(PassiveTree)
+
+  @doc "PoB export code behind a pobb.in / pastebin.com link (see the moduledoc)."
+  @spec fetch_build_code(String.t()) :: {:ok, String.t()} | {:error, BuildLinks.error()}
+  def fetch_build_code(url), do: BuildLinks.fetch(BuildLinks, url)
 
   @topics [:rates, :league, :icons]
 

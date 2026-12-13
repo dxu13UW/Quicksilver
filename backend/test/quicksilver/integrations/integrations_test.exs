@@ -22,7 +22,9 @@ defmodule Quicksilver.IntegrationsTest do
              Integrations.Leagues,
              Integrations.PoeNinja,
              Integrations.Trade,
-             Integrations.Icons
+             Integrations.Icons,
+             Integrations.PassiveTree,
+             Integrations.BuildLinks
            ]
 
     refute Integrations.Config.get(:auto_refresh)
@@ -33,6 +35,13 @@ defmodule Quicksilver.IntegrationsTest do
     assert String.starts_with?(dir, Path.expand(System.tmp_dir!()))
     refute dir == Path.expand(Path.join(:filename.basedir(:user_data, "Quicksilver"), "icons"))
     assert Integrations.icons() == []
+
+    # Build page sources: offline in tests, tree cache under the temp dir.
+    tree_dir = Path.expand(Integrations.Config.tree_dir())
+    assert String.starts_with?(tree_dir, Path.expand(System.tmp_dir!()))
+    assert Integrations.tree_nodes() == {:error, :offline}
+    assert Integrations.fetch_build_code("https://pobb.in/abc") == {:error, :offline}
+    assert Integrations.fetch_build_code("https://example.com/abc") == {:error, :unsupported_link}
   end
 
   test "subscribe is idempotent and messages arrive once" do

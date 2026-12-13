@@ -1,0 +1,421 @@
+{
+ "_note": "Recorded 2026-12-12 from raw.githubusercontent.com/grindinggear/skilltree-export/master/data.json, trimmed to 10 nodes (GGG data; full file is ~6.7 MB). Content-Encoding dropped (body stored decoded).",
+ "status": 200,
+ "headers": [
+  [
+   "cache-control",
+   "max-age=300"
+  ],
+  [
+   "content-type",
+   "text/plain; charset=utf-8"
+  ],
+  [
+   "etag",
+   "W/\"ad744119a3de78ec01ed0b667b9097891fa342aee01846fc93518822442d5e20\""
+  ],
+  [
+   "date",
+   "Sun, 13 Dec 2026 00:54:33 GMT"
+  ],
+  [
+   "x-cache",
+   "HIT"
+  ],
+  [
+   "expires",
+   "Sun, 13 Dec 2026 00:59:33 GMT"
+  ]
+ ],
+ "body": {
+  "tree": "Default",
+  "classes": [
+   {
+    "name": "Scion",
+    "ascendancies": [
+     {
+      "id": "Ascendant",
+      "name": "Ascendant"
+     },
+     {
+      "id": "Reliquarian",
+      "name": "Reliquarian"
+     },
+     {
+      "id": "Luminary",
+      "name": "Luminary"
+     }
+    ]
+   }
+  ],
+  "groups": {
+   "1": {
+    "x": -14159.2,
+    "y": 8413.88,
+    "orbits": [
+     0
+    ],
+    "nodes": [
+     "28609"
+    ]
+   },
+   "66": {
+    "x": -8972.27,
+    "y": -1279.88,
+    "orbits": [
+     0
+    ],
+    "nodes": [
+     "30872"
+    ]
+   },
+   "3": {
+    "x": -13902.9,
+    "y": 6603.92,
+    "orbits": [
+     0
+    ],
+    "nodes": [
+     "52349"
+    ]
+   },
+   "5": {
+    "x": -13812.3,
+    "y": 8613.96,
+    "orbits": [
+     0,
+     2,
+     3
+    ],
+    "background": {
+     "image": "PSGroupBackground3",
+     "isHalfImage": true
+    },
+    "nodes": [
+     "57472",
+     "25703",
+     "58999",
+     "2643",
+     "35214"
+    ]
+   },
+   "365": {
+    "x": -2837.03,
+    "y": -1629.01,
+    "orbits": [
+     0,
+     3
+    ],
+    "background": {
+     "image": "PSGroupBackground3",
+     "isHalfImage": true
+    },
+    "nodes": [
+     "63965",
+     "20228",
+     "61525"
+    ]
+   },
+   "50": {
+    "x": -9609.67,
+    "y": -116.185,
+    "isProxy": true,
+    "orbits": [
+     2
+    ],
+    "background": {
+     "image": "PSGroupBackground2"
+    },
+    "nodes": [
+     "28018",
+     "36931"
+    ]
+   },
+   "116": {
+    "x": -8037.65,
+    "y": -734.625,
+    "orbits": [
+     0
+    ],
+    "nodes": [
+     "58556"
+    ]
+   },
+   "95": {
+    "x": -8302.22,
+    "y": -2419.3,
+    "orbits": [
+     0,
+     2,
+     3
+    ],
+    "background": {
+     "image": "PSGroupBackground3",
+     "isHalfImage": true
+    },
+    "nodes": [
+     "7092",
+     "31153",
+     "11016",
+     "29061",
+     "55993",
+     "41251",
+     "8198",
+     "44298",
+     "13164",
+     "44347",
+     "14665"
+    ]
+   }
+  },
+  "nodes": {
+   "root": {
+    "group": 0,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [
+     "50459",
+     "47175",
+     "50986",
+     "61525",
+     "54447",
+     "44683",
+     "58833",
+     "9414",
+     "42328",
+     "10622",
+     "17297",
+     "542",
+     "9086",
+     "10861",
+     "9920",
+     "31958",
+     "37815",
+     "41389",
+     "9939",
+     "63630",
+     "8133",
+     "7600",
+     "35214"
+    ],
+    "in": []
+   },
+   "58556": {
+    "skill": 58556,
+    "name": "Divine Shield",
+    "icon": "Art/2DArt/SkillIcons/passives/EnergisedFortress.png",
+    "isKeystone": true,
+    "stats": [
+     "Cannot Recover Energy Shield to above Armour\n3% of Physical Damage prevented from Hits Recently is Regenerated as Energy Shield per second"
+    ],
+    "reminderText": [
+     "(Recently refers to the past 4 seconds)"
+    ],
+    "flavourText": [
+     "My faith is my shield."
+    ],
+    "group": 116,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [
+     "44202"
+    ],
+    "in": []
+   },
+   "28609": {
+    "skill": 28609,
+    "name": "Conjoined Spire",
+    "icon": "Art/2DArt/SkillIcons/passives/AbyssRevampStygianSpires.png",
+    "isNotable": true,
+    "ascendancyName": "Abyssal",
+    "isBloodline": true,
+    "stats": [
+     "All other Summoned Totems die when you Summon a Totem",
+     "15% less Damage taken while you have a Totem",
+     "Skills used by Totems have 10% more Area of Effect per maximum number of Summoned Totems",
+     "Skills used by Totems deal 10% more Damage per maximum number of Summoned Totems",
+     "Totems have 5% more Life per maximum number of Summoned Totems"
+    ],
+    "group": 1,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [],
+    "in": [
+     "25703"
+    ]
+   },
+   "35214": {
+    "skill": 35214,
+    "name": "Abyssal Bloodline",
+    "icon": "Art/2DArt/SkillIcons/passives/damage.png",
+    "ascendancyName": "Abyssal",
+    "isAscendancyStart": true,
+    "isBloodline": true,
+    "stats": [],
+    "group": 5,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [
+     "58999",
+     "2643",
+     "25703"
+    ],
+    "in": []
+   },
+   "61525": {
+    "skill": 61525,
+    "name": "TEMPLAR",
+    "icon": "Art/2DArt/SkillIcons/passives/axedmgspeed.png",
+    "stats": [],
+    "classStartIndex": 5,
+    "group": 365,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [
+     "63965",
+     "61871",
+     "30940",
+     "409"
+    ],
+    "in": [
+     "20228"
+    ]
+   },
+   "44298": {
+    "skill": 44298,
+    "name": "Elemental Mastery",
+    "icon": "Art/2DArt/SkillIcons/passives/MasteryElementalDamage.png",
+    "isMastery": true,
+    "inactiveIcon": "Art/2DArt/SkillIcons/passives/MasteryPassiveIcons/PassiveMasteryElementalInactive.png",
+    "activeIcon": "Art/2DArt/SkillIcons/passives/MasteryPassiveIcons/PassiveMasteryElementalActive.png",
+    "activeEffectImage": "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern.png",
+    "masteryEffects": [
+     {
+      "effect": 48385,
+      "stats": [
+       "Exposure you inflict applies at least -18% to the affected Resistance"
+      ]
+     },
+     {
+      "effect": 4119,
+      "stats": [
+       "Prevent +60% of Reflected Elemental Damage"
+      ]
+     },
+     {
+      "effect": 59343,
+      "stats": [
+       "50% reduced Effect of Exposure on you"
+      ]
+     },
+     {
+      "effect": 17942,
+      "stats": [
+       "Hits have 15% chance to treat Enemy Monster Elemental Resistance values as inverted"
+      ]
+     },
+     {
+      "effect": 30502,
+      "stats": [
+       "Critical Strikes against you do not inherently inflict Elemental Ailments"
+      ]
+     },
+     {
+      "effect": 25681,
+      "stats": [
+       "3% chance for Hits to deal 300% of Physical Damage as Extra Damage of a random Element"
+      ]
+     }
+    ],
+    "stats": [],
+    "group": 95,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [],
+    "in": [
+     "13164",
+     "44347",
+     "14665"
+    ]
+   },
+   "36931": {
+    "skill": 36931,
+    "name": "Small Jewel Socket",
+    "icon": "Art/2DArt/SkillIcons/passives/MasteryBlank.png",
+    "isJewelSocket": true,
+    "expansionJewel": {
+     "size": 0,
+     "index": 0,
+     "proxy": "49951",
+     "parent": "17219"
+    },
+    "stats": [],
+    "group": 50,
+    "orbit": 2,
+    "orbitIndex": 12,
+    "out": [],
+    "in": [
+     "49951",
+     "28018"
+    ]
+   },
+   "52349": {
+    "skill": 52349,
+    "name": "The King's Contempt",
+    "icon": "Art/2DArt/SkillIcons/passives/AtlasTrees/AulBloodlinechargeint.png",
+    "ascendancyName": "Aul",
+    "isBloodline": true,
+    "isMultipleChoiceOption": true,
+    "stats": [
+     "Discipline has 50% increased Aura Effect while at Minimum Power Charges",
+     "Wrath has 50% increased Aura Effect while at maximum Power Charges"
+    ],
+    "group": 3,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [],
+    "in": [
+     "10696"
+    ]
+   },
+   "30872": {
+    "skill": 30872,
+    "name": "Mycelial Growth",
+    "icon": "Art/2DArt/SkillIcons/passives/chargedex.png",
+    "isNotable": true,
+    "isProxy": true,
+    "proxyKey": "BlightcoreLeft",
+    "stats": [],
+    "group": 66,
+    "orbit": 0,
+    "orbitIndex": 0,
+    "out": [],
+    "in": [
+     "44752"
+    ]
+   },
+   "7092": {
+    "skill": 7092,
+    "name": "Physical and Lightning Damage",
+    "icon": "Art/2DArt/SkillIcons/passives/DivineWrath.png",
+    "stats": [
+     "8% increased Lightning Damage",
+     "8% increased Physical Damage"
+    ],
+    "group": 95,
+    "orbit": 3,
+    "orbitIndex": 3,
+    "out": [
+     "14665"
+    ],
+    "in": [
+     "29061"
+    ]
+   }
+  },
+  "min_x": -14159,
+  "min_y": -10689,
+  "max_x": 12430,
+  "max_y": 10900
+ }
+}

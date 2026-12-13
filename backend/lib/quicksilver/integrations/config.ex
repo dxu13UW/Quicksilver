@@ -10,6 +10,7 @@ defmodule Quicksilver.Integrations.Config do
   | `:http_adapter` | `HTTP.MintAdapter` (`HTTP.Disabled` in the test env) | transport, see `Quicksilver.Integrations.HTTP` |
   | `:auto_refresh` | `true` (`false` in the test env) | fetch at startup and on the refresh schedule |
   | `:icons_dir` | `nil` = `%LOCALAPPDATA%\\Quicksilver\\icons` (`:filename.basedir(:user_data, "Quicksilver")` + `icons`; a folder under the system temp dir in the test env) | currency icon cache, see `Quicksilver.Integrations.Icons`; `QUICKSILVER_ICONS_DIR` overrides it (dev smoke runs) |
+  | `:tree_dir` | `nil` = `%LOCALAPPDATA%\\Quicksilver\\tree` (test env: under the system temp dir) | passive tree data (`data.json`), see `Quicksilver.Integrations.PassiveTree`; `QUICKSILVER_TREE_DIR` overrides it |
   | `:poe_ninja_types` | 28 eager types + `BaseType` on demand (`@defaults` below) | poe.ninja overviews for the current league: `{kind, type}` (kept fresh from the start) or `{kind, type, :on_demand}` (fetched on first use, then kept fresh while used). `Currency` must be in the list: it feeds `rates.update`. |
 
   TTLs are documented in DATA_SOURCES.md "Caching policy" and set in
@@ -34,6 +35,7 @@ defmodule Quicksilver.Integrations.Config do
     http_adapter: if(@test_env, do: HTTP.Disabled, else: HTTP.MintAdapter),
     auto_refresh: not @test_env,
     icons_dir: nil,
+    tree_dir: nil,
     poe_ninja_types: [
       # Exchange overview (verified 2026-11-23; DATA_SOURCES.md "poe.ninja").
       {:exchange, "Currency"},
@@ -111,6 +113,26 @@ defmodule Quicksilver.Integrations.Config do
   else
     defp default_icons_dir,
       do: Path.join(:filename.basedir(:user_data, "Quicksilver"), "icons")
+  end
+
+  @doc """
+  The passive tree data directory (`data.json` lives there):
+  `QUICKSILVER_TREE_DIR` if set, else the `:tree_dir` setting, else
+  `%LOCALAPPDATA%\\Quicksilver\\tree` on Windows. In the test env the default is
+  under the system temp dir.
+  """
+  @spec tree_dir() :: Path.t()
+  def tree_dir do
+    case System.get_env("QUICKSILVER_TREE_DIR") do
+      dir when is_binary(dir) and dir != "" -> dir
+      _ -> get(:tree_dir) || default_dir("tree")
+    end
+  end
+
+  if @test_env do
+    defp default_dir(name), do: Path.join([System.tmp_dir!(), "quicksilver-test", name])
+  else
+    defp default_dir(name), do: Path.join(:filename.basedir(:user_data, "Quicksilver"), name)
   end
 
   @doc "True when `QUICKSILVER_OFFLINE` is `1` or `true`."

@@ -129,4 +129,66 @@ defmodule Quicksilver.Integrations.Urls do
   end
 
   def poe_image_mirror(_), do: nil
+
+  # --- Path of Building data (build page) ---------------------------------------
+
+  @doc """
+  GGG's official passive tree export (`grindinggear/skilltree-export` on
+  GitHub, branch `master`). Verified 2026-12-12: 200, `text/plain` JSON
+  (~6.7 MB, ~470 KB gzip), `cache-control: max-age=300`, no rate-limit headers.
+  """
+  @spec skilltree_export() :: String.t()
+  def skilltree_export,
+    do: "https://raw.githubusercontent.com/grindinggear/skilltree-export/master/data.json"
+
+  @doc """
+  The same file through GitHub's REST API (contents endpoint; send
+  `accept: application/vnd.github.raw+json` for the raw bytes). Verified
+  2026-12-12 to be byte-identical to `skilltree_export/0`. Used only when
+  raw.githubusercontent.com's TLS handshake fails: it serves a Let's Encrypt
+  `YR2` chain that OTP 27.2 rejects (`key_usage_mismatch`), while
+  api.github.com serves a Sectigo chain that OTP accepts.
+  """
+  @spec skilltree_export_mirror() :: String.t()
+  def skilltree_export_mirror,
+    do: "https://api.github.com/repos/grindinggear/skilltree-export/contents/data.json?ref=master"
+
+  @doc """
+  The raw-code URL for a user-supplied build link, or nil when the link isn't
+  one we accept (PROTOCOL "Builds: Path of Building", `link`):
+
+    * `https://pobb.in/<id>` → `https://pobb.in/<id>/raw`
+    * `https://pastebin.com/<id>` or `https://pastebin.com/raw/<id>` →
+      `https://pastebin.com/raw/<id>`
+
+  `<id>` is `[A-Za-z0-9_-]{1,40}`. Only `https`, only these exact hosts
+  (case-insensitive), default port, no user info, query or fragment.
+  Surrounding whitespace is ignored.
+  """
+  @spec build_link_raw(term()) :: {:pobbin | :pastebin, String.t()} | nil
+  def build_link_raw(link) when is_binary(link) and byte_size(link) <= 200 do
+    case URI.parse(String.trim(link)) do
+      %URI{scheme: "https", userinfo: nil, port: 443, query: nil, fragment: nil, host: host} =
+          uri
+      when is_binary(host) ->
+        raw_link(String.downcase(host), uri.path)
+
+      _ ->
+        nil
+    end
+  end
+
+  def build_link_raw(_), do: nil
+
+  defp raw_link("pobb.in", "/" <> id) do
+    if build_id?(id), do: {:pobbin, "https://pobb.in/" <> id <> "/raw"}
+  end
+
+  defp raw_link("pastebin.com", "/raw/" <> id), do: pastebin(id)
+  defp raw_link("pastebin.com", "/" <> id), do: pastebin(id)
+  defp raw_link(_host, _path), do: nil
+
+  defp pastebin(id), do: if(build_id?(id), do: {:pastebin, "https://pastebin.com/raw/" <> id})
+
+  defp build_id?(id), do: id =~ ~r/\A[A-Za-z0-9_-]{1,40}\z/
 end

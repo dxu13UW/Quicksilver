@@ -10,7 +10,9 @@ defmodule Quicksilver.Integrations.Supervisor do
       ├── Quicksilver.Integrations.Leagues        league list + current league
       ├── Quicksilver.Integrations.PoeNinja       poe.ninja cache + schedule
       ├── Quicksilver.Integrations.Trade          trade API caches + static data
-      └── Quicksilver.Integrations.Icons          currency icon downloads + disk cache
+      ├── Quicksilver.Integrations.Icons          currency icon downloads + disk cache
+      ├── Quicksilver.Integrations.PassiveTree    passive tree node names (build page)
+      └── Quicksilver.Integrations.BuildLinks     pobb.in / pastebin build codes
 
   **Why `rest_for_one`.** Each child depends on the ones above it: the servers
   subscribe through PubSub, fetch through tasks and the limiter, and PoeNinja
@@ -27,7 +29,17 @@ defmodule Quicksilver.Integrations.Supervisor do
 
   use Supervisor
 
-  alias Quicksilver.Integrations.{Config, Icons, Leagues, PoeNinja, PubSub, RateLimiter, Trade}
+  alias Quicksilver.Integrations.{
+    BuildLinks,
+    Config,
+    Icons,
+    Leagues,
+    PassiveTree,
+    PoeNinja,
+    PubSub,
+    RateLimiter,
+    Trade
+  }
 
   def start_link(opts \\ []), do: Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
 
@@ -54,7 +66,9 @@ defmodule Quicksilver.Integrations.Supervisor do
        auto_refresh: config[:auto_refresh],
        types: config[:poe_ninja_types]},
       {Trade, name: Trade, http: http},
-      {Icons, name: Icons, http: http, ninja: PoeNinja}
+      {Icons, name: Icons, http: http, ninja: PoeNinja},
+      {PassiveTree, name: PassiveTree, http: http},
+      {BuildLinks, name: BuildLinks, http: http}
     ]
 
     Supervisor.init(children, strategy: :rest_for_one)

@@ -28,6 +28,11 @@ defmodule Quicksilver.Integrations.HTTP do
 
   @contact "https://github.com/dxu13UW/Quicksilver"
 
+  # Largest decompressed body when the caller gives no `:max_body`
+  # (SECURITY_REVIEW.md #6: a gzip bomb must not OOM the backend). poe.ninja's
+  # biggest response (BaseType overview) is ~9 MB of JSON.
+  @default_max_inflated 128 * 1024 * 1024
+
   defmodule Response do
     @moduledoc "A complete HTTP response. Header names are lowercase."
     defstruct status: nil, headers: [], body: ""
@@ -100,8 +105,9 @@ defmodule Quicksilver.Integrations.HTTP do
 
   Same options as `get_json/2` (`:error_body` is ignored), plus:
     * `:accept`: the `accept` header (default `"*/*"`).
-    * `:max_body`: largest body accepted, in bytes (passed to the adapter;
-      default: the adapter's own limit).
+    * `:max_body`: largest body accepted, in bytes. The adapter applies it to
+      the bytes on the wire (default: the adapter's own limit) and the gzip
+      inflater to the decompressed body (default #{div(128 * 1024 * 1024, 1024 * 1024)} MiB).
     * `:tls_log_level`: `ssl` log level of this one connection (passed to the
       adapter, see `HTTP.MintAdapter`). Logging only, never verification.
 
@@ -154,7 +160,8 @@ defmodule Quicksilver.Integrations.HTTP do
           end
 
         RateLimiter.release(limiter, ticket, outcome(result))
-        handle_response(format, result, Keyword.get(opts, :error_body, false))
+        max = Keyword.get(opts, :max_body, @default_max_inflated)
+        handle_response(format, result, Keyword.get(opts, :error_body, false), max)
 
       {:error, :cancelled} ->
         {:error, :cancelled}
@@ -164,18 +171,18 @@ defmodule Quicksilver.Integrations.HTTP do
     end
   end
 
-  defp handle_response(:binary, result, _error_body?) do
+  defp handle_response(:binary, result, _error_body?, max) do
     with {:ok, %Response{} = resp} <- normalize_result(result),
-         :ok <- check_status(resp, false),
-         {:ok, body} <- decompress(resp) do
+         :ok <- check_status(resp, false, max),
+         {:ok, body} <- decompress(resp, max) do
       {:ok, body, %{resp | body: body}}
     end
   end
 
-  defp handle_response(:json, result, error_body?) do
+  defp handle_response(:json, result, error_body?, max) do
     with {:ok, %Response{} = resp} <- normalize_result(result),
-         :ok <- check_status(resp, error_body?),
-         {:ok, body} <- decompress(resp),
+         :ok <- check_status(resp, error_body?, max),
+         {:ok, body} <- decompress(resp, max),
          {:ok, json} <- decode(body) do
       {:ok, json, %{resp | body: body}}
     end
@@ -188,6 +195,7 @@ defmodule Quicksilver.Integrations.HTTP do
   def describe_error({:rate_limited, _}), do: "rate limited"
   def describe_error(:cancelled), do: "cancelled"
   def describe_error({:transport, :timeout}), do: "network timeout"
+  def describe_error({:transport, :body_too_large}), do: "response too large"
   def describe_error({:transport, _}), do: "network error"
   def describe_error({:decode, _}), do: "unexpected response"
   def describe_error(:http_disabled), do: "network access disabled"
@@ -211,12 +219,12 @@ defmodule Quicksilver.Integrations.HTTP do
   defp normalize_result({:error, {:transport, _}} = e), do: e
   defp normalize_result({:error, reason}), do: {:error, {:transport, reason}}
 
-  defp check_status(%Response{status: s}, _) when s in 200..299, do: :ok
-  defp check_status(%Response{status: s}, false), do: {:error, {:http_status, s}}
+  defp check_status(%Response{status: s}, _, _max) when s in 200..299, do: :ok
+  defp check_status(%Response{status: s}, false, _max), do: {:error, {:http_status, s}}
 
-  defp check_status(%Response{status: s} = resp, true) do
+  defp check_status(%Response{status: s} = resp, true, max) do
     json =
-      with {:ok, body} <- decompress(resp),
+      with {:ok, body} <- decompress(resp, max),
            {:ok, json} <- decode(body) do
         json
       else
@@ -226,7 +234,7 @@ defmodule Quicksilver.Integrations.HTTP do
     {:error, {:http_status, s, json}}
   end
 
-  defp decompress(resp) do
+  defp decompress(resp, max) do
     case resp |> Response.header("content-encoding") |> normalize_encoding() do
       nil ->
         {:ok, resp.body}
@@ -235,14 +243,47 @@ defmodule Quicksilver.Integrations.HTTP do
         {:ok, resp.body}
 
       "gzip" ->
-        try do
-          {:ok, :zlib.gunzip(resp.body)}
-        rescue
-          e -> {:error, {:decode, {:gzip, e}}}
-        end
+        gunzip_capped(resp.body, max)
 
       other ->
         {:error, {:decode, {:content_encoding, other}}}
+    end
+  end
+
+  @doc false
+  # Inflates gzip `data` in bounded chunks (`:zlib.safeInflate/2`) and gives up
+  # as soon as the output passes `max` bytes, so a gzip bomb costs at most
+  # `max` plus one chunk of memory. Over the cap: `{:transport, :body_too_large}`,
+  # the same error the adapter gives for a too-large wire body. Truncated or
+  # corrupt input: `{:decode, {:gzip, reason}}` (`inflateEnd/1` raises
+  # `data_error` when the stream did not reach its end).
+  @spec gunzip_capped(binary(), non_neg_integer()) :: {:ok, binary()} | {:error, error()}
+  def gunzip_capped(data, max) do
+    z = :zlib.open()
+
+    try do
+      :ok = :zlib.inflateInit(z, 31)
+      inflate_loop(z, :zlib.safeInflate(z, data), [], 0, max)
+    catch
+      kind, reason -> {:error, {:decode, {:gzip, {kind, reason}}}}
+    after
+      :zlib.close(z)
+    end
+  end
+
+  defp inflate_loop(z, {tag, out}, acc, size, max) do
+    size = size + IO.iodata_length(out)
+
+    cond do
+      size > max ->
+        {:error, {:transport, :body_too_large}}
+
+      tag == :continue ->
+        inflate_loop(z, :zlib.safeInflate(z, []), [acc | out], size, max)
+
+      tag == :finished ->
+        :ok = :zlib.inflateEnd(z)
+        {:ok, IO.iodata_to_binary([acc | out])}
     end
   end
 
