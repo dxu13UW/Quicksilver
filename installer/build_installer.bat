@@ -5,12 +5,12 @@ rem   2. Self-contained Elixir release (B6)             -> dist\stage\backend
 rem   3. Microsoft VC++ x64 redistributable             -> dist\stage
 rem   4. Inno Setup compiles installer\quicksilver.iss  -> dist\Quicksilver-Setup.exe
 rem Needs: VS 2022 Build Tools, Qt 6.8.3 (QT_DIR), Elixir/Erlang, Inno Setup 6.
-rem Optional: set QS_VERSION (default 0.1.0).
+rem The version comes from the repo-root VERSION file (QS_VERSION overrides it).
 setlocal
 cd /d "%~dp0.."
 set "ROOT=%CD%"
 set "STAGE=%ROOT%\dist\stage"
-if "%QS_VERSION%"=="" set "QS_VERSION=0.1.0"
+if "%QS_VERSION%"=="" set /p QS_VERSION=<"%ROOT%\VERSION"
 
 if exist "%STAGE%" rmdir /s /q "%STAGE%"
 mkdir "%STAGE%" || exit /b 1
@@ -35,6 +35,8 @@ for /d %%D in ("C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\V
 )
 if "%REDIST%"=="" (echo vc_redist.x64.exe not found in the VS Build Tools & exit /b 1)
 copy /y "%REDIST%" "%STAGE%\vc_redist.x64.exe" >nul || exit /b 1
+rem SECURITY_REVIEW #9: only bundle a redistributable that Microsoft signed.
+powershell -NoProfile -Command "$s = Get-AuthenticodeSignature '%STAGE%\vc_redist.x64.exe'; if ($s.Status -ne 'Valid' -or $s.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { Write-Error ('vc_redist signature: ' + $s.Status); exit 1 }" || exit /b 1
 
 echo === 4/4 Inno Setup ===
 set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
@@ -42,5 +44,7 @@ if not exist "%ISCC%" set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if not exist "%ISCC%" (echo Inno Setup 6 not found & exit /b 1)
 "%ISCC%" /Q "/DAppVersion=%QS_VERSION%" "/DStageDir=%STAGE%" "/DOutputDir=%ROOT%\dist" "%ROOT%\installer\quicksilver.iss" || exit /b 1
 
+rem SECURITY_REVIEW #9: publish this checksum with the release.
+powershell -NoProfile -Command "(Get-FileHash '%ROOT%\dist\Quicksilver-Setup.exe' -Algorithm SHA256).Hash.ToLower() + '  Quicksilver-Setup.exe' | Set-Content -Encoding ascii '%ROOT%\dist\Quicksilver-Setup.exe.sha256'" || exit /b 1
 echo Built %ROOT%\dist\Quicksilver-Setup.exe
 exit /b 0

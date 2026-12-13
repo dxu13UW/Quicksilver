@@ -9,7 +9,10 @@
 ; "Launch Quicksilver" checkbox.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  ; The product version lives in the repo-root VERSION file (CLAUDE.md "Versioning").
+  #define VersionFile FileOpen(AddBackslash(SourcePath) + "..\VERSION")
+  #define AppVersion Trim(FileRead(VersionFile))
+  #expr FileClose(VersionFile)
 #endif
 #ifndef StageDir
   #define StageDir "..\dist\stage"
@@ -108,6 +111,29 @@ begin
      RegQueryDWordValue(HKLM64, Key, 'Major', Major) and
      RegQueryDWordValue(HKLM64, Key, 'Minor', Minor) then
     Result := (Major < 14) or ((Major = 14) and (Minor < VCMinMinor));
+end;
+
+// SECURITY_REVIEW #4: a folder outside Program Files (e.g. C:\Quicksilver)
+// inherits "Authenticated Users: modify" from the drive root, so another
+// Windows user could replace the exe or the backend files. Replace the
+// inherited ACL with: Administrators + SYSTEM full control, Users read and
+// run. Inheritable, so it applies to everything installed under {app}.
+procedure LockDownAppDir();
+var
+  ResultCode: Integer;
+  Params: String;
+begin
+  Params := '"' + ExpandConstant('{app}') + '" /inheritance:r ' +
+            '/grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX /Q';
+  if not Exec(ExpandConstant('{sys}\icacls.exe'), Params, '', SW_HIDE, ewWaitUntilTerminated, ResultCode)
+     or (ResultCode <> 0) then
+    Log(Format('icacls on {app} failed (code %d); folder keeps its inherited permissions', [ResultCode]));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+    LockDownAppDir();
 end;
 
 // INS-3: the program is always removed; the user's settings, saved map
