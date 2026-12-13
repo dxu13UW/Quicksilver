@@ -275,6 +275,54 @@ private slots:
         QVERIFY2(cmd.error.contains("Reinstall Quicksilver"), qPrintable(cmd.error));
         QVERIFY(cmd.error.contains("start_erl.data"));
     }
+
+    // ---- Release builds (SECURITY_REVIEW #3): resolveInstalled ----
+
+    void devBuild_hasDevLookup()
+    {
+        // Tests build in Debug, where the dev lookup is compiled in.
+#ifndef QS_DEV_BACKEND
+        QFAIL("QS_DEV_BACKEND should be defined in non-Release builds");
+#endif
+    }
+
+    void installed_sameCommandAsRelease()
+    {
+        const QString app = m_tmp.filePath("inst/Program Files/Quicksilver");
+        makeRelease(app);
+        const auto cmd = BackendLocator::resolveInstalled(app);
+        QVERIFY2(cmd.ok(), qPrintable(cmd.error));
+        QCOMPARE(cmd.mode, QStringLiteral("release"));
+        const auto viaResolve = BackendLocator::resolve(devEnv(), app, {});
+        QCOMPARE(cmd.program, viaResolve.program);
+        QCOMPARE(cmd.arguments, viaResolve.arguments);
+        QCOMPARE(cmd.workingDirectory, viaResolve.workingDirectory);
+    }
+
+    void installed_noRelease_saysReinstall_neverDev()
+    {
+        // Inside the repo: the dev lookup would find repo/backend, but a
+        // release build never looks there.
+        const auto cmd = BackendLocator::resolveInstalled(m_tmp.filePath("repo/frontend/build"));
+        QVERIFY(!cmd.ok());
+        QCOMPARE(cmd.mode, QStringLiteral("release"));
+        QVERIFY(cmd.program.isEmpty());
+        QVERIFY2(cmd.error.contains("is missing") && cmd.error.contains("Reinstall Quicksilver"), qPrintable(cmd.error));
+        QVERIFY(!BackendLocator::resolveInstalled({}).ok());
+    }
+
+    void installed_malformed_saysReinstall()
+    {
+        const QString app = m_tmp.filePath("repo/inst-bad");
+        const QString b = makeRelease(app);
+        QVERIFY(QFile::remove(b + "/releases/0.1.0/vm.args"));
+        const auto cmd = BackendLocator::resolveInstalled(app);
+        QVERIFY(!cmd.ok());
+        QVERIFY(cmd.program.isEmpty());
+        QVERIFY2(cmd.error.startsWith("The backend that came with Quicksilver can't start") && cmd.error.contains("vm.args")
+                     && cmd.error.contains("Reinstall Quicksilver"),
+                 qPrintable(cmd.error));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestBackendLocator)

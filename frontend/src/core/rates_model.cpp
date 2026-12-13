@@ -76,7 +76,7 @@ QVariant RatesModel::data(const QModelIndex &index, int role) const
         case Chaos: return fmt::chaos(r.chaos);
         case Divine: return fmt::divine(r.divine);
         case Change7d: return fmt::percentChange(r.change7d);
-        case Volume: return fmt::volume(r.volumeChaos);
+        case Volume: return fmt::volume(r.volumeChaos, false); // unit in the header (UX M3)
         }
         break;
     case SortRole:
@@ -131,7 +131,7 @@ QVariant RatesModel::headerData(int section, Qt::Orientation orientation, int ro
         case Chaos: return QStringLiteral("Chaos");
         case Divine: return QStringLiteral("Divine");
         case Change7d: return QStringLiteral("7-day change");
-        case Volume: return QStringLiteral("Volume");
+        case Volume: return QStringLiteral("Volume (c)");
         }
     }
     if (role == Qt::ToolTipRole) {

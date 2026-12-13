@@ -10,6 +10,7 @@
 #include "core/client_config.h"
 #include "core/map_profit_store.h"
 #include "core/price_check.h"
+#include "core/single_instance.h"
 #include "platform/game_input.h"
 #include "ui/command_center_window.h"
 #include "ui/overlay_window.h"
@@ -35,13 +36,30 @@ int main(int argc, char *argv[])
         appIcon.addFile(QStringLiteral(":/icons/quicksilver_%1.png").arg(size), QSize(size, size));
     QApplication::setWindowIcon(appIcon);
 
+    // One Quicksilver per user (UX M5): a second launch asks the first to show
+    // its window and exits before it rotates logs or starts a backend.
+    qs::SingleInstance instance;
+    bool allowSecond = false;
+#ifdef QS_DEV_BACKEND
+    // Development only: two instances side by side (see frontend/CLAUDE.md).
+    allowSecond = qEnvironmentVariableIntValue("QUICKSILVER_ALLOW_SECOND_INSTANCE") == 1;
+#endif
+    if (!allowSecond && !instance.tryBecomePrimary())
+        return 0;
+
     qs::applog::installClientLog();
     qs::applog::rotateBackendLog();
     qInfo() << "Quicksilver" << QS_CLIENT_VERSION << "starting; logs in" << qs::applog::logDir();
 
     const auto env = QProcessEnvironment::systemEnvironment();
+#ifdef QS_DEV_BACKEND
+    // Development build: environment overrides, then the release, then mix.
     const qs::BackendCommand command =
         qs::BackendLocator::resolve(env, QApplication::applicationDirPath(), QStringLiteral(QS_SOURCE_DIR));
+#else
+    // Release build (SECURITY_REVIEW #3): only the bundled backend release.
+    const qs::BackendCommand command = qs::BackendLocator::resolveInstalled(QApplication::applicationDirPath());
+#endif
     for (const QString &note : command.notes)
         qWarning().noquote() << "backend locator:" << note;
     qInfo().noquote() << "backend mode:" << command.mode;
@@ -61,9 +79,17 @@ int main(int argc, char *argv[])
     // Map profit tab (F11): typed-in amounts only; nothing is read from or
     // sent to the game.
     window.addMapProfitTab(&mapProfit);
+    window.addBuildTab(); // Build + Passive tree (PROTOCOL "Builds: Path of Building")
     // Dev aid: save a PNG of the window after each dashboard change.
     window.setSnapshotDir(env.value(QStringLiteral("QUICKSILVER_SNAPSHOT_DIR")));
+    // Window size and position from the last run (client.ini [window]).
+    window.setSettingsPath(qs::ClientConfig::defaultPath(env));
     window.show();
+    QObject::connect(&instance, &qs::SingleInstance::activateRequested, &window, [&window] {
+        window.showNormal();
+        window.raise();
+        window.activateWindow();
+    });
     connection.start();
 
     // Price check: hotkey -> one Ctrl+C -> clipboard (F4) -> price.request ->
@@ -76,6 +102,7 @@ int main(int argc, char *argv[])
     if (!gameInput.isValid())
         qWarning().noquote() << "price check hotkey unavailable:" << gameInput.error();
     qs::CaptureController capture(&gameInput);
+    capture.setHotkeyText(config.priceCheckHotkey.toString()); // "press Ctrl+D" in failure messages
     qs::PriceCheck priceCheck;
     priceCheck.attach(connection.client());
     priceCheck.connectCapture(&capture);
@@ -87,6 +114,7 @@ int main(int argc, char *argv[])
     // registry the command center uses.
     overlay.setCurrencyIcons(window.dashboard()->icons());
     qs::PriceCheckOverlay priceOverlay(&gameInput, &priceCheck, &overlay);
+    priceOverlay.setConfigPath(config.path); // named in "Hotkey unavailable"
     gameInput.setCaptureHotkey(config.priceCheckHotkey);
     // Game client status in the command center (F10): only reads state.
     window.attachGame(&gameInput, config.priceCheckHotkey.toString());

@@ -1,4 +1,5 @@
 #include "ui/health_panel.h"
+#include "ui/text_tone.h"
 
 #include "core/dashboard_format.h"
 #include "core/health_model.h"
@@ -73,7 +74,8 @@ HealthPanel::HealthPanel(HealthModel *model, QWidget *parent) : QWidget(parent),
     tf.setPointSizeF(tf.pointSizeF() * 1.1);
     title->setFont(tf);
     m_summary = new QLabel;
-    m_summary->setStyleSheet(QStringLiteral("QLabel { color: #6b7280; }"));
+    m_summary->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
+    m_summary->setStyleSheet(ui::toneStyle(ui::Tone::Muted));
 
     m_table = new QTableView;
     m_table->setObjectName(QStringLiteral("healthTable"));

@@ -52,16 +52,22 @@ private slots:
         QTest::addColumn<Tone>("tone");
         QTest::addColumn<QString>("headline");
         QTest::addColumn<QString>("detail");
+        QTest::addColumn<bool>("backendReady");
         QTest::newRow("not running") << State::NotRunning << "Ctrl+D" << Tone::Off
-                                     << "Path of Exile: not running" << "";
+                                     << "Path of Exile: not running" << "use Windowed or Windowed Fullscreen" << true;
         QTest::newRow("background") << State::Background << "Ctrl+D" << Tone::Neutral
-                                    << "Path of Exile: running in background" << "hotkeys off";
+                                    << "Path of Exile: running in background" << "hotkeys off" << true;
         QTest::newRow("in front") << State::InFront << "Ctrl+D" << Tone::Good << "Path of Exile: in front"
-                                  << "Ctrl+D and shortcuts active";
+                                  << "Ctrl+D and shortcuts active" << true;
         QTest::newRow("in front, other key") << State::InFront << "Alt+Q" << Tone::Good
-                                             << "Path of Exile: in front" << "Alt+Q and shortcuts active";
+                                             << "Path of Exile: in front" << "Alt+Q and shortcuts active" << true;
         QTest::newRow("in front, no key") << State::InFront << "" << Tone::Good << "Path of Exile: in front"
-                                          << "price check and shortcuts active";
+                                          << "price check and shortcuts active" << true;
+        // H4: the backend is down, so Ctrl+D would only show "offline".
+        QTest::newRow("in front, backend down") << State::InFront << "Ctrl+D" << Tone::Neutral
+                                                << "Path of Exile: in front" << "Ctrl+D waits for the backend" << false;
+        QTest::newRow("background, backend down") << State::Background << "Ctrl+D" << Tone::Neutral
+                                                  << "Path of Exile: running in background" << "hotkeys off" << false;
     }
     void describe()
     {
@@ -70,7 +76,8 @@ private slots:
         QFETCH(Tone, tone);
         QFETCH(QString, headline);
         QFETCH(QString, detail);
-        const View v = gamestatus::describe(state, hotkey);
+        QFETCH(bool, backendReady);
+        const View v = gamestatus::describe(state, hotkey, backendReady);
         QCOMPARE(v.state, state);
         QCOMPARE(v.tone, tone);
         QCOMPARE(v.headline, headline);
@@ -116,7 +123,8 @@ private slots:
         port.setFront(true);
         QCOMPARE(w.gameStatus().state, State::InFront);
         QCOMPARE(headline->text(), QStringLiteral("Path of Exile: in front"));
-        QCOMPARE(detail->text(), QStringLiteral("Ctrl+D and shortcuts active"));
+        // Not connected to a backend in this test: it doesn't claim Ctrl+D works.
+        QCOMPARE(detail->text(), QStringLiteral("Ctrl+D waits for the backend"));
 
         port.setFront(false);
         QCOMPARE(w.gameStatus().state, State::Background);
@@ -143,7 +151,7 @@ private slots:
         FakeGamePort port; // running and in front
         w.attachGame(&port, QString());
         QCOMPARE(w.gameStatus().state, State::InFront);
-        QCOMPARE(w.gameStatus().detail, QStringLiteral("price check and shortcuts active"));
+        QCOMPARE(w.gameStatus().detail, QStringLiteral("price check waits for the backend"));
     }
 
     void commandCenter_minimumSizeUnchanged_noClipping()

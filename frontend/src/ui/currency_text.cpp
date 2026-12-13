@@ -1,4 +1,5 @@
 #include "ui/currency_text.h"
+#include "ui/icon_magnifier.h"
 
 #include "core/currency_icons.h"
 
@@ -109,6 +110,11 @@ int iconCount(const QLabel *label)
     return label ? label->property(kIconsProp).toInt() : 0;
 }
 
+namespace {
+// Space between a unit and its icon in table cells.
+int iconGap(int px) { return qMax(2, px / 5); }
+} // namespace
+
 CurrencyItemDelegate::CurrencyItemDelegate(CurrencyIcons *icons, QObject *parent)
     : QStyledItemDelegate(parent), m_icons(icons)
 {
@@ -136,6 +142,16 @@ void CurrencyItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     QStyleOptionViewItem opt(option);
     initStyleOption(&opt, index);
     const QString text = opt.text;
+    QVector<IconHit> &hits = m_hits[hitKey(index)];
+    hits.clear();
+    if (opt.features & QStyleOptionViewItem::HasDecoration) {
+        const QStringList keys = index.data(kCurrencyKeysRole).toStringList();
+        if (!keys.isEmpty() && m_icons && m_icons->has(keys)) {
+            const QWidget *w = opt.widget;
+            QStyle *st = w ? w->style() : QApplication::style();
+            hits.append({st->subElementRect(QStyle::SE_ItemViewItemDecoration, &opt, w), keys});
+        }
+    }
     if (!m_icons || m_icons->entryCount() == 0 || !currency::hasUnits(text)) {
         QStyledItemDelegate::paint(painter, option, index);
         return;
@@ -145,6 +161,7 @@ void CurrencyItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     struct Piece {
         QString text;
         QImage image;
+        QStringList keys;
     };
     QVector<Piece> pieces;
     bool any = false;
@@ -152,7 +169,13 @@ void CurrencyItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
         if (seg.isIcon()) {
             const QImage img = m_icons->scaled(seg.keys, px, dpr);
             if (!img.isNull()) {
-                pieces.append(Piece{QString(), img});
+                // UX M3: at table size the chaos and divine icons look alike,
+                // so the unit text stays and the icon follows it ("110 c [icon]").
+                if (!pieces.isEmpty() && pieces.last().image.isNull())
+                    pieces.last().text += seg.text;
+                else
+                    pieces.append(Piece{seg.text, QImage()});
+                pieces.append(Piece{QString(), img, seg.keys});
                 any = true;
                 continue;
             }
@@ -175,9 +198,10 @@ void CurrencyItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     const int margin = style->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, widget) + 1;
     QRect r = style->subElementRect(QStyle::SE_ItemViewItemText, &opt, widget).adjusted(margin, 0, -margin, 0);
 
+    const int gap = iconGap(px);
     int width = 0;
     for (const Piece &p : pieces)
-        width += p.image.isNull() ? opt.fontMetrics.horizontalAdvance(p.text) : px;
+        width += p.image.isNull() ? opt.fontMetrics.horizontalAdvance(p.text) : px + gap;
     int x = r.left();
     if (opt.displayAlignment & Qt::AlignRight)
         x = qMax(r.left(), r.right() + 1 - width);
@@ -202,8 +226,9 @@ void CurrencyItemDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
             x += w;
         } else {
             const int y = r.top() + (r.height() - px) / 2;
-            painter->drawImage(QRect(x, y, px, px), p.image);
-            x += px;
+            painter->drawImage(QRect(x + gap, y, px, px), p.image);
+            hits.append({QRect(x + gap, y, px, px).intersected(r), p.keys});
+            x += px + gap;
         }
     }
     painter->restore();
@@ -221,7 +246,7 @@ QSize CurrencyItemDelegate::sizeHint(const QStyleOptionViewItem &option, const Q
     int extra = 0;
     for (const currency::Segment &seg : currency::split(opt.text))
         if (seg.isIcon() && !m_icons->scaled(seg.keys, px, dpr).isNull())
-            extra += px - opt.fontMetrics.horizontalAdvance(seg.text);
+            extra += px + iconGap(px); // the unit text stays; the icon is added
     if (extra > 0)
         size.rwidth() += extra;
     size.setHeight(qMax(size.height(), px));
@@ -241,6 +266,7 @@ void attachCurrencyIcons(QAbstractItemView *view, CurrencyIcons *icons)
             QObject::disconnect(delegate->icons(), nullptr, view, nullptr);
         delegate->setIcons(icons);
     }
+    IconMagnifier::attach(view, delegate, icons);
     if (icons) {
         QPointer<QAbstractItemView> v(view);
         QObject::connect(icons, &CurrencyIcons::changed, view, [v] {

@@ -17,6 +17,7 @@
 #include "fake_backend.h"
 #include "fake_game_port.h"
 #include "ui/overlay_window.h"
+#include "ui/text_tone.h"
 #include "ui/price_check_overlay.h"
 #include "ui/price_history_panel.h"
 
@@ -512,6 +513,19 @@ private slots:
         QVERIFY(!w.tradeButton()->isVisibleTo(&w));
     }
 
+    // UX M2: the footer hint is readable (>= 4.5:1 on the panel, >= 8 pt).
+    void panel_hintReadable()
+    {
+        OverlayWindow w;
+        auto *hint = w.findChild<QLabel *>(QStringLiteral("overlayHint"));
+        QVERIFY(hint);
+        QVERIFY(hint->text().startsWith(QStringLiteral("Esc or click outside to close")));
+        hint->ensurePolished();
+        QVERIFY(hint->font().pointSizeF() >= 8.0);
+        const QColor fg = hint->palette().color(QPalette::WindowText);
+        QVERIFY2(ui::contrastRatio(fg, QColor(18, 21, 26)) >= 4.5, qPrintable(fg.name()));
+    }
+
     // Dev aid: QS_OVERLAY_SNAPSHOT_DIR=<dir> saves a PNG of each panel state.
     void snapshots()
     {
@@ -789,6 +803,13 @@ private slots:
         QCOMPARE(rig.window.titleText(), QStringLiteral("Hotkey unavailable"));
         QVERIFY(rig.window.bodyText().contains(QStringLiteral("client.ini")));
         QCOMPARE(rig.port.sendAttempts, 0);
+        // UX H2: with the path known, the message gives it in full.
+        rig.overlay.setConfigPath(QStringLiteral("C:/Users/x/AppData/Roaming/Quicksilver/client.ini"));
+        emit rig.port.hotkeyUnavailable(QStringLiteral("Ctrl+D is already used by another program"));
+        QVERIFY2(rig.window.bodyText().contains(
+                     QStringLiteral("C:\\Users\\x\\AppData\\Roaming\\Quicksilver\\client.ini")),
+                 qPrintable(rig.window.bodyText()));
+        QVERIFY(rig.window.bodyText().contains(QStringLiteral("Settings at the bottom of the sidebar > Open settings folder")));
     }
 
     // ---- Command center history tab ----

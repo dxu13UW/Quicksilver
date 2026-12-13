@@ -20,7 +20,9 @@
 #include <QPointer>
 #include <QString>
 #include <QStringList>
+#include <QHash>
 #include <QStyledItemDelegate>
+#include <QVector>
 
 class QAbstractItemView;
 class QLabel;
@@ -58,6 +60,17 @@ public:
     CurrencyIcons *icons() const { return m_icons; }
 
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+
+    // Where the last paint drew icons in a cell (viewport coordinates), with
+    // the registry keys of each, for the hover magnifier.
+    struct IconHit {
+        QRect rect;
+        QStringList keys;
+    };
+    QVector<IconHit> iconHits(const QModelIndex &index) const
+    {
+        return m_hits.value(hitKey(index));
+    }
     // Wider by what the icons add over their text units (columns that size
     // to their contents don't clip them).
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
@@ -66,7 +79,9 @@ protected:
     void initStyleOption(QStyleOptionViewItem *option, const QModelIndex &index) const override;
 
 private:
+    static quint64 hitKey(const QModelIndex &i) { return (quint64(quint32(i.row())) << 32) | quint32(i.column()); }
     QPointer<CurrencyIcons> m_icons;
+    mutable QHash<quint64, QVector<IconHit>> m_hits;
 };
 
 // Gives the view a CurrencyItemDelegate (once) using icons, and repaints it

@@ -109,16 +109,17 @@ QString percentChange(std::optional<double> v)
     return (r > 0 ? QStringLiteral("+") : QStringLiteral("−")) + num + QStringLiteral("%");
 }
 
-QString volume(std::optional<double> v)
+QString volume(std::optional<double> v, bool unit)
 {
     if (!v)
         return kDash;
+    const QString c = unit ? QStringLiteral(" c") : QString();
     const double a = std::fabs(*v);
     if (a < 1000)
-        return QString::number(*v, 'f', 0) + QStringLiteral(" c");
+        return QString::number(*v, 'f', 0) + c;
     if (a < 1e6)
-        return QString::number(*v / 1e3, 'f', a < 1e4 ? 2 : 1) + QStringLiteral("k c");
-    return QString::number(*v / 1e6, 'f', a < 1e7 ? 2 : 1) + QStringLiteral("M c");
+        return QString::number(*v / 1e3, 'f', a < 1e4 ? 2 : 1) + QStringLiteral("k") + c;
+    return QString::number(*v / 1e6, 'f', a < 1e7 ? 2 : 1) + QStringLiteral("M") + c;
 }
 
 QString sourceName(const QString &id)

@@ -12,10 +12,11 @@
 namespace qs {
 
 namespace {
-constexpr const char *kMuted = "#6b7280";
-constexpr const char *kGood = "#2f9e62";
-constexpr const char *kBad = "#c8433a";
-constexpr const char *kBusy = "#b7791f";
+// Text tones (ui/text_tone.h); readable on light and dark palettes.
+constexpr ui::Tone kMuted = ui::Tone::Muted;
+constexpr ui::Tone kGood = ui::Tone::Green;
+constexpr ui::Tone kBad = ui::Tone::Red;
+constexpr ui::Tone kBusy = ui::Tone::Amber;
 } // namespace
 
 LeagueSelector::LeagueSelector(LeagueController *controller, QWidget *parent)
@@ -40,6 +41,8 @@ LeagueSelector::LeagueSelector(LeagueController *controller, QWidget *parent)
     m_reload->setAccessibleName(QStringLiteral("Reload league list"));
 
     m_note = new QLabel;
+
+    m_note->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     m_note->setObjectName(QStringLiteral("leagueNote"));
     m_note->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
@@ -85,7 +88,7 @@ QString LeagueSelector::noteText() const
     return m_note->text();
 }
 
-void LeagueSelector::setNote(const QString &text, const char *color, int clearAfterMs)
+void LeagueSelector::setNote(const QString &text, ui::Tone color, int clearAfterMs)
 {
     m_eventNote = text;
     m_eventColor = color;
@@ -125,13 +128,13 @@ void LeagueSelector::refresh()
     m_reload->setVisible(c->connected() && c->listState() == LeagueController::ListState::Unavailable);
 
     QString text;
-    const char *color = kMuted;
+    ui::Tone color = kMuted;
     if (c->isPending()) {
         text = QStringLiteral("Switching to %1…").arg(c->textFor(c->pending()));
         color = kBusy;
     } else if (!m_eventNote.isEmpty()) {
         text = m_eventNote;
-        color = m_eventColor ? m_eventColor : kMuted;
+        color = m_eventColor;
     } else if (!c->connected()) {
         text = QStringLiteral("Not connected");
     } else if (c->listState() == LeagueController::ListState::Loading) {
@@ -143,7 +146,7 @@ void LeagueSelector::refresh()
         text = QStringLiteral("No league chosen yet");
     }
     m_note->setText(text);
-    m_note->setStyleSheet(QStringLiteral("QLabel { color: %1; }").arg(QLatin1String(color)));
+    m_note->setStyleSheet(ui::toneStyle(color));
 }
 
 void LeagueSelector::onActivated(int index)

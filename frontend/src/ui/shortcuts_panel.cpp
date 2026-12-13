@@ -1,7 +1,9 @@
 #include "ui/shortcuts_panel.h"
+#include "ui/text_tone.h"
 
 #include "core/chat_shortcuts.h"
 
+#include <QDir>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -28,11 +30,13 @@ ShortcutsPanel::ShortcutsPanel(ChatShortcutStore *store, QWidget *parent) : QWid
                        "keeps its usual job. Close the chat box before you press one: if it is already open with "
                        "text in it, the shortcut sends that text instead."));
     intro->setWordWrap(true);
-    intro->setStyleSheet(QStringLiteral("QLabel { color: #6b7280; }"));
+    intro->setStyleSheet(ui::toneStyle(ui::Tone::Muted));
 
     m_unavailable = new QLabel;
+
+    m_unavailable->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     m_unavailable->setWordWrap(true);
-    m_unavailable->setStyleSheet(QStringLiteral("QLabel { color: #b45309; }"));
+    m_unavailable->setStyleSheet(ui::toneStyle(ui::Tone::Amber));
     m_unavailable->hide();
 
     m_table = new QTableWidget(0, 2);
@@ -74,17 +78,20 @@ ShortcutsPanel::ShortcutsPanel(ChatShortcutStore *store, QWidget *parent) : QWid
     buttons->addStretch(1);
 
     m_message = new QLabel;
+
+    m_message->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     m_message->setWordWrap(true);
     m_message->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_message->hide();
 
-    auto *rules = new QLabel(QStringLiteral("One line, up to %1 characters. Each key can be used once, and not the "
-                                            "price-check hotkey (%2). Letters and digits need Ctrl or Alt; F-keys "
-                                            "work alone. Saved in client.ini.")
-                                 .arg(chat::kMaxTextLength)
-                                 .arg(store->priceHotkey().toString()));
+    auto *rules = new QLabel;
+    m_rules = rules;
+    rules->setObjectName(QStringLiteral("shortcutRules"));
+    rules->setTextFormat(Qt::PlainText);
+    rules->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    refreshRules(QString());
     rules->setWordWrap(true);
-    rules->setStyleSheet(QStringLiteral("QLabel { color: #6b7280; }"));
+    rules->setStyleSheet(ui::toneStyle(ui::Tone::Muted));
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(heading);
@@ -145,8 +152,7 @@ void ShortcutsPanel::showMessage(const QString &text, bool error)
 {
     m_messageIsError = error;
     m_message->setText(text);
-    m_message->setStyleSheet(error ? QStringLiteral("QLabel { color: #c93c3c; }")
-                                   : QStringLiteral("QLabel { color: #2e9d5b; }"));
+    m_message->setStyleSheet(ui::toneStyle(error ? ui::Tone::Red : ui::Tone::Green));
     m_message->setVisible(!text.isEmpty());
 }
 
@@ -189,6 +195,19 @@ void ShortcutsPanel::onRemove()
     m_key->clear();
     m_text->clear();
     showMessage(QStringLiteral("Removed the %1 shortcut.").arg(keyText), false);
+}
+
+void ShortcutsPanel::setConfigPath(const QString &path) { refreshRules(path); }
+
+void ShortcutsPanel::refreshRules(const QString &configPath)
+{
+    m_rules->setText(QStringLiteral("One line, up to %1 characters. Each key can be used once, and not the "
+                                    "price-check hotkey (%2). Letters and digits need Ctrl or Alt; F-keys work "
+                                    "alone. Saved in %3.")
+                         .arg(chat::kMaxTextLength)
+                         .arg(m_store->priceHotkey().toString(),
+                              configPath.isEmpty() ? QStringLiteral("client.ini")
+                                                   : QDir::toNativeSeparators(configPath)));
 }
 
 void ShortcutsPanel::showKeyUnavailable(const QString &keyText)

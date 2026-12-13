@@ -1,4 +1,5 @@
 #include "ui/price_history_panel.h"
+#include "ui/text_tone.h"
 
 #include "core/price_history_model.h"
 #include "core/currency_icons.h"
@@ -22,7 +23,8 @@ PriceHistoryPanel::PriceHistoryPanel(PriceHistoryModel *model, QWidget *parent) 
     hf.setBold(true);
     heading->setFont(hf);
     m_summary = new QLabel;
-    m_summary->setStyleSheet(QStringLiteral("QLabel { color: #6b7280; }"));
+    m_summary->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
+    m_summary->setStyleSheet(ui::toneStyle(ui::Tone::Muted));
     m_clear = new QPushButton(QStringLiteral("Clear list"));
     m_clear->setToolTip(QStringLiteral("Empty this list (it isn't saved anywhere)"));
     connect(m_clear, &QPushButton::clicked, m_model, &PriceHistoryModel::clear);
@@ -56,10 +58,12 @@ PriceHistoryPanel::PriceHistoryPanel(PriceHistoryModel *model, QWidget *parent) 
     m_table->setColumnWidth(PriceHistoryModel::StatusCol, 170);
 
     m_empty = new QLabel;
+
+    m_empty->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     setHotkeyName(QStringLiteral("Ctrl+D"));
     m_empty->setWordWrap(true);
     m_empty->setAlignment(Qt::AlignCenter);
-    m_empty->setStyleSheet(QStringLiteral("QLabel { color: #6b7280; padding: 24px; }"));
+    m_empty->setStyleSheet(ui::toneStyle(ui::Tone::Muted, QStringLiteral("padding: 24px;")));
 
     m_pages = new QStackedWidget;
     m_pages->addWidget(m_empty);

@@ -1,5 +1,10 @@
 # Regenerates the app icon PNGs and quicksilver.ico from quicksilver.svg.
 #
+# WARNING (2026-12-12): the shipped quicksilver_<size>.png and quicksilver.ico
+# were replaced by a new flat design (matching app-logo.png) that quicksilver.svg
+# does NOT describe. Running this script brings back the old textured icon and
+# overwrites them. Update quicksilver.svg to the new design first.
+#
 # The SVG uses filters (feTurbulence, feDisplacementMap, feDropShadow) that Qt's
 # SVG renderer does not support, so it is rasterised with headless Edge (or
 # Chrome) instead, once per size so small sizes stay sharp. The .ico holds

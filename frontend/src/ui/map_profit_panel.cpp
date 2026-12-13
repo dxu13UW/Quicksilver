@@ -1,4 +1,5 @@
 #include "ui/map_profit_panel.h"
+#include "ui/text_tone.h"
 
 #include "core/currency_icons.h"
 #include "core/dashboard_format.h"
@@ -28,7 +29,7 @@ using mapprofit::Step;
 using mapprofit::Summary;
 
 namespace {
-const char *const kMuted = "QLabel { color: #6b7280; }";
+QString mutedStyle() { return ui::toneStyle(ui::Tone::Muted); }
 
 constexpr Step kSteps[] = {Step::Start, Step::Bought, Step::End};
 
@@ -54,7 +55,7 @@ QSpinBox *amountBox(int max, const QString &suffix, const QString &name)
 QLabel *figure(QGridLayout *grid, int column, const QString &caption, const QString &objectName)
 {
     auto *cap = new QLabel(caption);
-    cap->setStyleSheet(QLatin1String(kMuted));
+    cap->setStyleSheet(mutedStyle());
     auto *value = new QLabel(QStringLiteral("–"));
     value->setObjectName(objectName);
     QFont f = value->font();
@@ -71,7 +72,7 @@ QString toneStyle(const std::optional<double> &v)
 {
     if (!v || *v == 0)
         return QString();
-    return *v > 0 ? QStringLiteral("QLabel { color: #2e9d5b; }") : QStringLiteral("QLabel { color: #c93c3c; }");
+    return ui::toneStyle(*v > 0 ? ui::Tone::Green : ui::Tone::Red);
 }
 } // namespace
 
@@ -83,6 +84,7 @@ MapProfitPanel::MapProfitPanel(MapProfitStore *store, LeagueController *leagues,
       })
 {
     m_heading = new QLabel;
+    m_heading->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     QFont hf = m_heading->font();
     hf.setPointSizeF(hf.pointSizeF() * 1.25);
     hf.setBold(true);
@@ -92,7 +94,7 @@ MapProfitPanel::MapProfitPanel(MapProfitStore *store, LeagueController *leagues,
         QStringLiteral("Type the chaos and divines you hold at each step and press Record. Quicksilver works out what "
                        "the maps cost and what they earned. Nothing is read from the game."));
     intro->setWordWrap(true);
-    intro->setStyleSheet(QLatin1String(kMuted));
+    intro->setStyleSheet(mutedStyle());
 
     // --- Divine rate ---
     m_rate = new QLabel;
@@ -109,7 +111,7 @@ MapProfitPanel::MapProfitPanel(MapProfitStore *store, LeagueController *leagues,
     rateRow->addWidget(new QLabel(QStringLiteral("Your rate:")));
     rateRow->addWidget(m_rateEdit);
     m_rateUnit = new QLabel(QStringLiteral("c per divine"));
-    m_rateUnit->setStyleSheet(QLatin1String(kMuted));
+    m_rateUnit->setStyleSheet(mutedStyle());
     rateRow->addWidget(m_rateUnit);
     rateRow->addStretch(1);
     connect(m_rateEdit, &QLineEdit::textChanged, this, &MapProfitPanel::refreshRate);
@@ -121,22 +123,22 @@ MapProfitPanel::MapProfitPanel(MapProfitStore *store, LeagueController *leagues,
     m_divHead = new QLabel(QStringLiteral("Divines held"));
     m_chaosHead->setObjectName(QStringLiteral("mapProfitChaosHead"));
     m_divHead->setObjectName(QStringLiteral("mapProfitDivinesHead"));
-    m_chaosHead->setStyleSheet(QLatin1String(kMuted));
-    m_divHead->setStyleSheet(QLatin1String(kMuted));
+    m_chaosHead->setStyleSheet(mutedStyle());
+    m_divHead->setStyleSheet(mutedStyle());
     grid->addWidget(m_chaosHead, 0, 1);
     grid->addWidget(m_divHead, 0, 2);
     int r = 1;
     for (Step step : kSteps) {
         Row &row = m_rows[size_t(step)];
-        auto *title = new QLabel(QStringLiteral("<b>%1</b><br><span style=\"color:#6b7280\">%2</span>")
+        auto *title = new QLabel(QStringLiteral("<b>%1</b><br><span style=\"color:%3\">%2</span>")
                                      .arg(mapprofit::stepTitle(step).toHtmlEscaped(),
-                                          mapprofit::stepHint(step).toHtmlEscaped()));
+                                          mapprofit::stepHint(step).toHtmlEscaped(), ui::toneHex(ui::Tone::Muted)));
         row.chaos = amountBox(2000000000, QStringLiteral(" c"), mapprofit::stepTitle(step) + QStringLiteral(" chaos"));
         row.divines = amountBox(10000000, QStringLiteral(" div"), mapprofit::stepTitle(step) + QStringLiteral(" divines"));
         row.record = new QPushButton(QStringLiteral("Record"));
         row.record->setToolTip(QStringLiteral("Save these amounts with the current time"));
         row.recorded = new QLabel;
-        row.recorded->setStyleSheet(QLatin1String(kMuted));
+        row.recorded->setStyleSheet(mutedStyle());
         row.recorded->setWordWrap(true);
         grid->addWidget(title, r, 0);
         grid->addWidget(row.chaos, r, 1);
@@ -169,9 +171,10 @@ MapProfitPanel::MapProfitPanel(MapProfitStore *store, LeagueController *leagues,
     m_perHour = figure(figures, 3, QStringLiteral("Per hour"), QStringLiteral("perHour"));
     figures->setColumnStretch(4, 1);
     m_status = new QLabel;
+    m_status->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     m_status->setObjectName(QStringLiteral("mapProfitStatus"));
     m_status->setWordWrap(true);
-    m_status->setStyleSheet(QLatin1String(kMuted));
+    m_status->setStyleSheet(mutedStyle());
     resultsLayout->addLayout(figures);
     resultsLayout->addWidget(m_status);
 
@@ -192,6 +195,7 @@ MapProfitPanel::MapProfitPanel(MapProfitStore *store, LeagueController *leagues,
 
     // --- History ---
     m_historyHeading = new QLabel;
+    m_historyHeading->setTextFormat(Qt::PlainText); // shows server / user strings (SECURITY_REVIEW #5)
     QFont sf = m_historyHeading->font();
     sf.setBold(true);
     m_historyHeading->setFont(sf);
@@ -307,7 +311,7 @@ void MapProfitPanel::refreshRate()
     const auto rate = offeredRate(&typed);
     if (typed && !rate) {
         ui::setCurrencyText(m_rate, QStringLiteral("The rate must be a number above zero, for example 150."), m_icons);
-        m_rate->setStyleSheet(QStringLiteral("QLabel { color: #c93c3c; }"));
+        m_rate->setStyleSheet(ui::toneStyle(ui::Tone::Red));
     } else if (typed) {
         ui::setCurrencyText(m_rate, QStringLiteral("Using your rate: %1. It is kept with the session from the first step you "
                                        "record.")
@@ -321,7 +325,7 @@ void MapProfitPanel::refreshRate()
     } else {
         ui::setCurrencyText(m_rate, QStringLiteral("No divine rate from poe.ninja yet. To count divines, type the chaos value of "
                                        "one divine below."), m_icons);
-        m_rate->setStyleSheet(QStringLiteral("QLabel { color: #b45309; }"));
+        m_rate->setStyleSheet(ui::toneStyle(ui::Tone::Amber));
     }
 }
 
@@ -490,8 +494,7 @@ void MapProfitPanel::showMessage(const QString &text, bool error)
 {
     m_messageIsError = error;
     ui::setCurrencyText(m_message, text, m_icons);
-    m_message->setStyleSheet(error ? QStringLiteral("QLabel { color: #c93c3c; }")
-                                   : QStringLiteral("QLabel { color: #2e9d5b; }"));
+    m_message->setStyleSheet(ui::toneStyle(error ? ui::Tone::Red : ui::Tone::Green));
     m_message->setVisible(!text.isEmpty());
 }
 

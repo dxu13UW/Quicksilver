@@ -152,8 +152,10 @@ OverlayWindow::OverlayWindow(QWidget *parent) : QWidget(parent)
             emit openTradeSiteClicked(m_tradeUrl);
     });
 
-    m_hint = makeLabel(QStringLiteral("color:#646d77; font-size:7pt;"), this);
-    m_hint->setText(QStringLiteral("Esc or a click elsewhere closes this (that Esc stays out of the game)"));
+    // UX M2: 8 pt in the meta colour (about 5.9:1 on the panel), not 7 pt grey.
+    m_hint = makeLabel(QStringLiteral("color:#8a949e; font-size:8pt;"), this);
+    m_hint->setObjectName(QStringLiteral("overlayHint"));
+    m_hint->setText(QStringLiteral("Esc or click outside to close · Esc won't reach the game"));
 
     layout->addWidget(m_title);
     layout->addWidget(m_details);

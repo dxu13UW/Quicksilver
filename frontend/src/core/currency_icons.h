@@ -70,6 +70,9 @@ public:
     QImage image(const QStringList &keys) const;
     QImage image(const QString &key) const { return image(QStringList{key}); }
     bool has(const QStringList &keys) const { return !image(keys).isNull(); }
+    // The currency's name ("Divine Orb", else its id) for the first key that
+    // has a readable icon; empty if none. For the hover magnifier's caption.
+    QString nameFor(const QStringList &keys) const;
     // Scaled to px logical pixels (square, aspect kept, smooth) for a screen
     // with this device pixel ratio; the result carries the ratio. Cached.
     QImage scaled(const QStringList &keys, int px, qreal dpr) const;
@@ -83,6 +86,7 @@ signals:
 private:
     struct Entry {
         QString path;
+        QString name;
         mutable bool tried = false;
         mutable QImage image;
     };

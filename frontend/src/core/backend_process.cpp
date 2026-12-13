@@ -1,5 +1,6 @@
 #include "core/backend_process.h"
 
+#include "core/app_log.h"
 #include "core/protocol_codec.h"
 #include "platform/child_stdin.h"
 #include "platform/process_job.h"
@@ -38,11 +39,8 @@ void BackendProcess::appendLog(const QString &line)
     m_recent.append(line);
     if (m_recent.size() > kRecentLines)
         m_recent.remove(0, m_recent.size() - kRecentLines);
-    if (m_logFile.isOpen()) {
-        m_logFile.write(line.toUtf8());
-        m_logFile.write("\n");
-        m_logFile.flush();
-    }
+    if (m_logFile.isOpen())
+        applog::appendCapped(m_logFile, line.toUtf8() + '\n'); // size cap (SECURITY_REVIEW #2)
     emit logLine(line);
 }
 

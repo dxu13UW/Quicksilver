@@ -8,6 +8,8 @@
 // stays enabled so it keeps keyboard focus); on failure it reverts to the
 // controller's current league and shows the reason.
 
+#include "ui/text_tone.h"
+
 #include <QWidget>
 
 class QComboBox;
@@ -30,7 +32,7 @@ public:
 private:
     void refresh();
     void onActivated(int index);
-    void setNote(const QString &text, const char *color, int clearAfterMs = 0);
+    void setNote(const QString &text, ui::Tone color, int clearAfterMs = 0);
 
     LeagueController *m_controller;
     QComboBox *m_combo;
@@ -38,7 +40,7 @@ private:
     QLabel *m_note;
     QTimer *m_noteTimer;
     QString m_eventNote;      // the last success/failure message
-    const char *m_eventColor = nullptr;
+    ui::Tone m_eventColor = ui::Tone::Muted;
 };
 
 } // namespace qs

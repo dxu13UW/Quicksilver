@@ -41,15 +41,32 @@ void handler(QtMsgType type, const QMessageLogContext &ctx, const QString &msg)
     const QByteArray bytes = line.toUtf8();
     {
         QMutexLocker lock(&g_mutex);
-        if (g_clientLog) {
-            g_clientLog->write(bytes);
-            g_clientLog->flush();
-        }
+        if (g_clientLog)
+            appendCapped(*g_clientLog, bytes);
     }
     std::fputs(bytes.constData(), stderr);
     std::fflush(stderr);
 }
 } // namespace
+
+bool appendCapped(QFile &file, const QByteArray &bytes, qint64 cap)
+{
+    if (!file.isOpen() || file.property("qsLogTruncated").toBool())
+        return false;
+    if (file.size() + bytes.size() > cap) {
+        file.setProperty("qsLogTruncated", true);
+        file.write(QStringLiteral("%1 [log truncated: this file reached its %2 MB limit; later lines are dropped "
+                                  "until Quicksilver restarts]\n")
+                       .arg(QDateTime::currentDateTime().toString(Qt::ISODateWithMs))
+                       .arg(cap / (1024 * 1024))
+                       .toUtf8());
+        file.flush();
+        return false;
+    }
+    file.write(bytes);
+    file.flush();
+    return true;
+}
 
 QString logDir()
 {

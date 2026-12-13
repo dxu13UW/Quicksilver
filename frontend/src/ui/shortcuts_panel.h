@@ -34,6 +34,8 @@ public:
 public slots:
     // Another program holds this key, so it does nothing in the game.
     void showKeyUnavailable(const QString &keyText);
+    // client.ini's full path for the "Saved in …" line (UX H2).
+    void setConfigPath(const QString &path);
 
 private:
     void refill();
@@ -42,6 +44,7 @@ private:
     void onSave();
     void onRemove();
     void showMessage(const QString &text, bool error);
+    void refreshRules(const QString &configPath);
     int selectedRow() const;
 
     ChatShortcutStore *m_store;
@@ -51,6 +54,7 @@ private:
     QPushButton *m_add = nullptr;
     QPushButton *m_save = nullptr;
     QPushButton *m_remove = nullptr;
+    QLabel *m_rules = nullptr;
     QLabel *m_message = nullptr;
     QLabel *m_unavailable = nullptr;
     bool m_messageIsError = false;

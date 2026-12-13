@@ -53,8 +53,11 @@ public:
     void setTimeoutMs(int ms) { m_timer.setInterval(ms); }
     int timeoutMs() const { return m_timer.interval(); }
 
-    // Wording for the overlay and the log.
-    static QString failureText(Failure failure);
+    // Wording for the overlay and the log. `hotkey` names the price-check
+    // key ("Ctrl+D"); empty says "the hotkey".
+    static QString failureText(Failure failure, const QString &hotkey = QString());
+    // The price-check key, for failureText (main.cpp sets it from client.ini).
+    void setHotkeyText(const QString &hotkey) { m_hotkeyText = hotkey; }
 
 public slots:
     void onHotkeyPressed(bool autoRepeat = false);
@@ -68,6 +71,7 @@ signals:
     void pressIgnored(const QString &reason);
 
 private:
+    QString m_hotkeyText;
     void finishTimeout();
     void tryRead();
 

@@ -5,6 +5,7 @@
 #include "ui/overlay_window.h"
 
 #include <QDebug>
+#include <QDir>
 #include <QDesktopServices>
 #include <QGuiApplication>
 #include <QScreen>
@@ -32,7 +33,12 @@ PriceCheckOverlay::PriceCheckOverlay(GamePort *port, PriceCheck *check, OverlayW
     connect(port, &GamePort::hotkeyUnavailable, this, [this](const QString &reason) {
         m_anchor = m_port->cursorPos();
         m_window->showFailure(QStringLiteral("Hotkey unavailable"),
-                              reason + QStringLiteral(". Choose another key in client.ini."));
+                              reason + QStringLiteral(". Choose another key in %1 (in Quicksilver: Settings at the bottom "
+                                                      "of the sidebar > Open settings folder), then restart "
+                                                      "Quicksilver.")
+                                           .arg(m_configPath.isEmpty()
+                                                    ? QStringLiteral("client.ini")
+                                                    : QDir::toNativeSeparators(m_configPath)));
         popUp();
     });
     connect(port, &GamePort::escapePressed, this, [this] { dismiss(QStringLiteral("Esc")); });

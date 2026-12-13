@@ -10,6 +10,7 @@
 
 class QLabel;
 class QLineEdit;
+class QPushButton;
 class QStackedWidget;
 class QTableView;
 class QTimer;
@@ -41,6 +42,18 @@ public:
     QString messageText() const;
     bool staleMarkerVisible() const;
 
+    // H4: the backend failed and won't retry by itself. While there are no
+    // rates, the message page says so (instead of "waiting") and offers
+    // Restart backend / Open log folder.
+    void setBackendFailed(bool failed);
+    bool backendFailedShown() const;
+    QPushButton *restartButton() const { return m_restart; }
+    QPushButton *openLogButton() const { return m_openLog; }
+
+signals:
+    void restartRequested();
+    void openLogFolderRequested();
+
 public slots:
     void refresh();
 
@@ -56,6 +69,10 @@ private:
     QTableView *m_table;
     QLabel *m_messageTitle;
     QLabel *m_messageBody;
+    QWidget *m_messageActions;
+    QPushButton *m_restart;
+    QPushButton *m_openLog;
+    bool m_backendFailed = false;
     QTimer *m_tick;
     QPointer<CurrencyIcons> m_icons;
 };

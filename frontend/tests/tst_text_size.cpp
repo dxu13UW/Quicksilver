@@ -165,8 +165,14 @@ private slots:
         QVERIFY(w.width() <= 1920 && w.height() <= 1000);
         const QSize minimum = w.minimumSizeHint();
         qInfo() << "default" << w.size() << "minimum" << minimum << "scale" << scale;
-        QVERIFY(minimum.width() <= w.width() && minimum.height() <= w.height());
 
+        // The size a 1920x1080 screen gets (the offscreen screen is only
+        // 800x800, so the window started smaller: UX H5 clamps to the screen;
+        // with the 0.3.0 navigation rail the minimum is a little wider than
+        // 90 % of that tiny screen, and Qt applies the minimum when shown).
+        w.resize(CommandCenterWindow::defaultSizeFor(QRect(0, 0, 1920, 1040)));
+        QVERIFY(minimum.width() <= w.width() && minimum.height() <= w.height());
+        QCOMPARE(w.size(), QSize(1100, 800));
         w.show();
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         const QString shots = qEnvironmentVariable("QS_TEXT_SIZE_SNAPSHOT_DIR");

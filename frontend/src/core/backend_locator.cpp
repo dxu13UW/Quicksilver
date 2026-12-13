@@ -100,6 +100,24 @@ BackendCommand BackendLocator::releaseCommand(const QString &releaseDir)
     return cmd;
 }
 
+BackendCommand BackendLocator::resolveInstalled(const QString &appDir)
+{
+    const QString dir = appDir.isEmpty() ? QString() : QDir(appDir).filePath(QStringLiteral("backend"));
+    BackendCommand cmd = releaseCommand(dir);
+    if (cmd.mode == QLatin1String("release")) {
+        if (!cmd.ok())
+            cmd.error = QStringLiteral("The backend that came with Quicksilver can't start: %1. Reinstall "
+                                       "Quicksilver.")
+                            .arg(cmd.error);
+        return cmd;
+    }
+    cmd.mode = QStringLiteral("release");
+    cmd.error = QStringLiteral("The backend that came with Quicksilver is missing (%1). Reinstall Quicksilver.")
+                    .arg(QDir::toNativeSeparators(dir.isEmpty() ? QStringLiteral("backend") : dir));
+    return cmd;
+}
+
+#ifdef QS_DEV_BACKEND
 namespace {
 
 // Searches only the PATH of `env` (QStandardPaths::findExecutable would fall
@@ -215,5 +233,6 @@ BackendCommand BackendLocator::resolve(const QProcessEnvironment &env, const QSt
     cmd.arguments = devErlArguments(elixirLib, {QStringLiteral("run"), QStringLiteral("--no-halt")});
     return cmd;
 }
+#endif // QS_DEV_BACKEND
 
 } // namespace qs

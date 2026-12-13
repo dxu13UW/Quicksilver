@@ -24,6 +24,18 @@ using CK = ChordKey;
 class TestCapture : public QObject {
     Q_OBJECT
 private slots:
+    // UX M7: "No item found" names the hotkey and the likely causes.
+    void failureText_namesHotkeyAndCauses()
+    {
+        const QString t = CaptureController::failureText(CaptureController::Failure::Timeout, QStringLiteral("Ctrl+D"));
+        QVERIFY2(t.contains(QStringLiteral("press Ctrl+D")), qPrintable(t));
+        QVERIFY(t.contains(QStringLiteral("Hover the mouse over an item")));
+        QVERIFY(t.contains(QStringLiteral("run Quicksilver as administrator too")));
+        QVERIFY(CaptureController::failureText(CaptureController::Failure::Timeout).contains(QStringLiteral("the hotkey")));
+        QVERIFY(CaptureController::failureText(CaptureController::Failure::ClipboardBusy, QStringLiteral("F2"))
+                    .contains(QStringLiteral("Press F2 again")));
+    }
+
     // --- CaptureController -------------------------------------------------
 
     void onePress_sendsOneCopy_readsOnce()

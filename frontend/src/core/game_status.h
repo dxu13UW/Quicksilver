@@ -33,6 +33,9 @@ struct View {
 
 // hotkeyText: the configured price-check hotkey ("Ctrl+D"); empty gives
 // generic wording ("price check and shortcuts active").
-View describe(State state, const QString &hotkeyText = QString());
+// backendReady: false while the backend isn't connected; then "in front"
+// doesn't claim the price check works (amber, "Ctrl+D waits for the
+// backend"). Not running suggests the supported window modes.
+View describe(State state, const QString &hotkeyText = QString(), bool backendReady = true);
 
 } // namespace qs::gamestatus

@@ -93,7 +93,7 @@ void CurrencyIcons::setIcons(const QVector<CurrencyIcon> &icons)
     m_urls.clear();
     for (const CurrencyIcon &icon : icons) {
         const int at = int(m_entries.size());
-        m_entries.append(Entry{icon.path});
+        m_entries.append(Entry{icon.path, icon.name.isEmpty() ? icon.id : icon.name});
         // The first entry for a key wins (a later duplicate doesn't override).
         for (const QString &k : {norm(icon.id), norm(icon.name)})
             if (!k.isEmpty() && !m_index.contains(k))
@@ -136,6 +136,14 @@ QImage CurrencyIcons::image(const QStringList &keys) const
     for (const QString &k : keys)
         if (const Entry *e = find(k))
             return e->image;
+    return {};
+}
+
+QString CurrencyIcons::nameFor(const QStringList &keys) const
+{
+    for (const QString &k : keys)
+        if (const Entry *e = find(k); e && !e->image.isNull())
+            return e->name;
     return {};
 }
 

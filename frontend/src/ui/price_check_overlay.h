@@ -41,6 +41,8 @@ public:
 
     // How "Open on trade site" opens the link (default QDesktopServices).
     void setUrlOpener(UrlOpener opener) { m_openUrl = std::move(opener); }
+    // client.ini's full path, named in "Hotkey unavailable" (UX H2).
+    void setConfigPath(const QString &path) { m_configPath = path; }
 
     bool isOpen() const;
     // One sample of the mouse state (the timer calls it; tests call it directly).
@@ -58,6 +60,7 @@ private:
     PriceCheck *m_check;
     OverlayWindow *m_window;
     UrlOpener m_openUrl;
+    QString m_configPath;
     int m_serial = -1;
     QPoint m_anchor;
     QTimer m_poll;

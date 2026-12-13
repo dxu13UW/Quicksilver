@@ -1,5 +1,7 @@
 #pragma once
-// Decides which program starts the backend. Three modes, in this order:
+// Decides which program starts the backend.
+// Release builds use resolveInstalled() only: mode 2 below, nothing else.
+// Development builds (QS_DEV_BACKEND) use resolve(): three modes, in this order:
 //
 // 1. Explicit:
 //      QUICKSILVER_BACKEND_EXE   program to run (must not be a .bat/.cmd)
@@ -47,10 +49,20 @@ struct BackendCommand {
 
 class BackendLocator {
 public:
-    // `appDir` is where Quicksilver.exe lives; `sourceDir` is the frontend
-    // source dir baked in at build time (dev fallback). Both may be empty.
+    // Release builds (SECURITY_REVIEW #3): only the bundled release in
+    // <appDir>ackend. No environment overrides, no parent-folder search,
+    // no build path. A missing or broken release is an error that says to
+    // reinstall. Available in every build (tests run it in Debug).
+    static BackendCommand resolveInstalled(const QString &appDir);
+
+#ifdef QS_DEV_BACKEND
+    // Development builds only (QS_DEV_BACKEND: every config except Release):
+    // explicit > release > dev, as described above. `appDir` is where
+    // Quicksilver.exe lives; `sourceDir` is the frontend source dir baked in
+    // at build time (dev fallback). Both may be empty.
     static BackendCommand resolve(const QProcessEnvironment &env, const QString &appDir,
                                   const QString &sourceDir);
+#endif
 
     // The erl.exe arguments that run `mix <mixArgs>` with Elixir at `elixirLib`.
     static QStringList devErlArguments(const QString &elixirLib, const QStringList &mixArgs);

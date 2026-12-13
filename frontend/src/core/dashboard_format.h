@@ -30,8 +30,9 @@ QString chaos(std::optional<double> value);
 QString divine(std::optional<double> value);
 // "+2.1%", "−0.4%" (true minus sign), "0.0%".
 QString percentChange(std::optional<double> value);
-// Compact chaos volume: "950 c", "12.3k c", "4.56M c".
-QString volume(std::optional<double> value);
+// Compact chaos volume: "950 c", "12.3k c", "4.56M c" (unit false: "12.3k",
+// for the rates table, whose header names the unit).
+QString volume(std::optional<double> value, bool unit = true);
 
 // Friendly names for the health source ids; unknown ids come back unchanged.
 QString sourceName(const QString &id);

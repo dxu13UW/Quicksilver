@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QSettings>
+#include <QThread>
 #include <QUrl>
 
 #include <cmath>
@@ -128,6 +129,23 @@ void MapProfitStore::setLeague(const QString &league)
 }
 
 QString MapProfitStore::save(const Session &current, const QList<Session> &history)
+{
+    // Windows can briefly refuse to replace a file that was just written (a
+    // virus scanner or the indexer has it open), so QSettings' atomic rename
+    // fails now and then on quick successive saves. Try again a couple of
+    // times before reporting it; a read-only file fails at once.
+    QString error;
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        if (attempt > 0)
+            QThread::msleep(40 * attempt);
+        error = saveOnce(current, history);
+        if (error.isEmpty() || error.contains(QLatin1String("read-only")))
+            break;
+    }
+    return error;
+}
+
+QString MapProfitStore::saveOnce(const Session &current, const QList<Session> &history)
 {
     QDir().mkpath(QFileInfo(m_path).absolutePath());
     QSettings ini(m_path, QSettings::IniFormat);

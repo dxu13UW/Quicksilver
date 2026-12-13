@@ -105,6 +105,8 @@ private slots:
         QCOMPARE(fmt::volume(120345.6), QStringLiteral("120.3k c"));
         QCOMPARE(fmt::volume(4560000), QStringLiteral("4.56M c"));
         QCOMPARE(fmt::volume(std::nullopt), QStringLiteral("–"));
+        QCOMPARE(fmt::volume(120345.6, false), QStringLiteral("120.3k")); // rates table (UX M3)
+        QCOMPARE(fmt::volume(950, false), QStringLiteral("950"));
         QCOMPARE(fmt::chaos(std::nullopt), QStringLiteral("–"));
     }
 

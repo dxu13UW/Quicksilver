@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Quicksilver VERSION 0.1.0 LANGUAGES CXX)
+# The product version lives in the repo-root VERSION file (CLAUDE.md "Versioning").
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION" QS_VERSION_FILE)
+string(STRIP "${QS_VERSION_FILE}" QS_VERSION_FILE)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION")
+project(Quicksilver VERSION ${QS_VERSION_FILE} LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,6 +15,10 @@ qt_standard_project_setup()
 
 if(MSVC)
   add_compile_options(/W4 /permissive- /utf-8)
+  # Exploit mitigations for the shipped exe (SECURITY_REVIEW #13): Control
+  # Flow Guard and CET shadow-stack compatibility, Release only.
+  add_compile_options($<$<CONFIG:Release>:/guard:cf>)
+  add_link_options($<$<CONFIG:Release>:/guard:cf> $<$<CONFIG:Release>:/CETCOMPAT>)
 endif()
 
 # --- Core library: protocol, backend process, connection policy, dashboard
@@ -73,8 +81,14 @@ add_library(quicksilver_core STATIC
   src/core/protocol_codec.h
   src/core/rates_feed.cpp
   src/core/rates_feed.h
+  src/core/build_controller.cpp
+  src/core/build_controller.h
+  src/core/build_data.cpp
+  src/core/build_data.h
   src/core/rates_model.cpp
   src/core/rates_model.h
+  src/core/single_instance.cpp
+  src/core/single_instance.h
   src/platform/child_stdin.h
   src/platform/game_input.h
   src/platform/overlay_native.h
@@ -89,8 +103,12 @@ if(WIN32)
 endif()
 target_compile_definitions(quicksilver_core PUBLIC
   QS_CLIENT_VERSION="${PROJECT_VERSION}"
-  # Dev fallback for finding backend/ when the exe isn't run from the repo.
-  QS_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+  # Development builds only (every config except Release; SECURITY_REVIEW #3):
+  # the backend locator's environment overrides and dev lookup, and the
+  # source dir as a fallback for finding backend/. A Release exe only runs
+  # the bundled <app>ackend release and doesn't embed the build path.
+  $<$<NOT:$<CONFIG:Release>>:QS_DEV_BACKEND>
+  $<$<NOT:$<CONFIG:Release>>:QS_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}">
 )
 
 # --- Widgets (a library so widget tests can link it) ---
@@ -115,8 +133,28 @@ add_library(quicksilver_ui STATIC
   src/ui/rates_panel.h
   src/ui/shortcuts_panel.cpp
   src/ui/shortcuts_panel.h
+  src/ui/build_panel.cpp
+  src/ui/build_panel.h
+  src/ui/icon_magnifier.cpp
+  src/ui/icon_magnifier.h
+  src/ui/nav_rail.cpp
+  src/ui/nav_rail.h
+  src/ui/text_tone.cpp
+  src/ui/text_tone.h
 )
 target_link_libraries(quicksilver_ui PUBLIC quicksilver_core Qt6::Widgets)
+
+# Navigation rail icons (0.3.0): every PNG in resources/nav/ becomes
+# ":/nav/<file>". Drop the files in and rebuild (CONFIGURE_DEPENDS re-globs);
+# a missing icon is drawn as a monogram. See resources/nav/README.md.
+file(GLOB QS_NAV_ICONS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/resources/nav/*.png")
+if(QS_NAV_ICONS)
+  qt_add_resources(quicksilver_ui "nav_icons"
+    PREFIX "/nav"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/resources/nav"
+    FILES ${QS_NAV_ICONS})
+endif()
+
 
 # --- The app ---
 qt_add_executable(Quicksilver WIN32

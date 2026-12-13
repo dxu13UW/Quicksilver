@@ -67,6 +67,7 @@ signals:
 
 private:
     QString save(const mapprofit::Session &current, const QList<mapprofit::Session> &history);
+    QString saveOnce(const mapprofit::Session &current, const QList<mapprofit::Session> &history);
     QString commit(const mapprofit::Session &current, const QList<mapprofit::Session> &history);
     QString group() const;
 
