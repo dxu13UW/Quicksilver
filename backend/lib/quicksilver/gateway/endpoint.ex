@@ -17,6 +17,10 @@ defmodule Quicksilver.Gateway.Endpoint do
       (default: the app's `Quicksilver.Integrations`), for `price.*`.
     * `:task_sup`: the `Task.Supervisor` that runs slow handler work
       (default `Quicksilver.Gateway.TaskSupervisor`).
+    * `:build_source`: `{module, arg}` implementing `Quicksilver.Builds.Source`
+      (default: the app's `Quicksilver.Integrations`), for `build.*`.
+    * `:builds_dir`: PoB's saved-builds folder (default
+      `Quicksilver.Builds.Folder.default_dir/0`, looked up per request).
     * `:upstream_timeout_ms` (15000): how long a request waits for a data
       source with nothing cached before answering `upstream_unavailable`.
 
@@ -54,7 +58,10 @@ defmodule Quicksilver.Gateway.Endpoint do
       port: port,
       # Logs go to stderr anyway, but the client-facing signal is the READY line.
       startup_log: false,
-      thousand_island_options: [supervisor_options: [name: name]]
+      thousand_island_options: [
+        supervisor_options: [name: name],
+        transport_options: transport_options()
+      ]
     ]
 
     with {:ok, pid} <- Bandit.start_link(bandit_opts) do
@@ -90,9 +97,25 @@ defmodule Quicksilver.Gateway.Endpoint do
         Keyword.get(opts, :pricing_source, {Quicksilver.Pricing.Source.Integrations, nil}),
       task_sup: Keyword.get(opts, :task_sup, Quicksilver.Gateway.TaskSupervisor),
       upstream_timeout_ms:
-        Keyword.get(opts, :upstream_timeout_ms, Keyword.get(app, :upstream_timeout_ms, 15_000))
+        Keyword.get(opts, :upstream_timeout_ms, Keyword.get(app, :upstream_timeout_ms, 15_000)),
+      build_source:
+        Keyword.get(opts, :build_source, {Quicksilver.Builds.Source.Integrations, nil}),
+      builds_dir: Keyword.get(opts, :builds_dir)
     }
   end
+
+  @doc """
+  Listen-socket options added to ThousandIsland's defaults (security review #7).
+
+  ThousandIsland sets `reuseaddr: true`. On Windows, SO_REUSEADDR semantics
+  would let another socket bind the same ip:port and receive the client's
+  connection (and its token). `exclusiveaddruse: true` (OTP 26+, Windows only,
+  ignored elsewhere) sets SO_EXCLUSIVEADDRUSE so no other socket can bind our
+  port while we hold it. With OTP 27 a second bind already fails without it;
+  this keeps that true regardless of how a future OTP maps `reuseaddr`.
+  """
+  @spec transport_options() :: keyword()
+  def transport_options, do: [exclusiveaddruse: true]
 
   defp remembered_port(name), do: :persistent_term.get({__MODULE__, name, :port}, nil)
 end

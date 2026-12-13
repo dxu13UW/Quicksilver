@@ -17,7 +17,8 @@ defmodule Quicksilver.Gateway.Envelope do
   """
 
   @error_codes ~w(bad_json bad_request unknown_type unauthorized protocol_mismatch
-                  unknown_league upstream_unavailable internal)a
+                  unknown_league upstream_unavailable internal
+                  build_not_found bad_build unsupported_link)a
 
   @type id :: String.t() | nil
   @type t :: %{type: String.t(), id: id(), payload: map()}
@@ -30,8 +31,11 @@ defmodule Quicksilver.Gateway.Envelope do
           | :unknown_league
           | :upstream_unavailable
           | :internal
+          | :build_not_found
+          | :bad_build
+          | :unsupported_link
 
-  @doc "All error codes from the PROTOCOL table."
+  @doc "All error codes from the PROTOCOL table (plus the Builds section's own codes)."
   @spec error_codes() :: [error_code()]
   def error_codes, do: @error_codes
 

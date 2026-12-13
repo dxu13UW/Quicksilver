@@ -57,8 +57,8 @@ defmodule Quicksilver.Application do
 
     if launch.token == nil do
       Logger.warning(
-        "QUICKSILVER_TOKEN is not set: the hello token check is OFF. " <>
-          "This is only acceptable in development; the client always sets it."
+        "QUICKSILVER_TOKEN is not set and QUICKSILVER_ALLOW_NO_TOKEN=1: the hello " <>
+          "token check is OFF. Development only; the client always sets a token."
       )
     end
 

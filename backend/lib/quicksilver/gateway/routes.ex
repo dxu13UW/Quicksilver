@@ -11,7 +11,7 @@ defmodule Quicksilver.Gateway.Routes do
   messages (e.g. data-source broadcasts), add a clause to `info_handler/1`.
   """
 
-  alias Quicksilver.Gateway.Handlers.{Dashboard, Price}
+  alias Quicksilver.Gateway.Handlers.{Build, Dashboard, Price}
 
   @routes %{
     # PROTOCOL.md "Dashboard"
@@ -21,7 +21,10 @@ defmodule Quicksilver.Gateway.Routes do
     "rates.unsubscribe" => Dashboard,
     # PROTOCOL.md "Price check"
     "price.request" => Price,
-    "price.cancel" => Price
+    "price.cancel" => Price,
+    # PROTOCOL.md "Builds: Path of Building"
+    "build.list" => Build,
+    "build.load" => Build
   }
 
   @doc "The handler module for `type`, or `:error` if the type is unknown."

@@ -1,7 +1,9 @@
 defmodule Quicksilver.MixProject do
   use Mix.Project
 
-  @version "0.1.0"
+  # The product version lives in the repo-root VERSION file (one number for
+  # backend, client and installer; see CLAUDE.md "Versioning").
+  @version "../VERSION" |> Path.expand(__DIR__) |> File.read!() |> String.trim()
 
   def project do
     [
@@ -27,7 +29,7 @@ defmodule Quicksilver.MixProject do
         include_erts: true,
         applications: [quicksilver: :permanent],
         strip_beams: true,
-        steps: [:assemble, &drop_erts_debug_files/1]
+        steps: [:assemble, &drop_erts_debug_files/1, &drop_unused_executables/1]
       ]
     ]
   end
@@ -47,9 +49,32 @@ defmodule Quicksilver.MixProject do
     release
   end
 
+  # Security review #10: ship only what the backend runs. The client starts
+  # erts-*/bin/erl.exe, which loads erlexec.dll and beam.smp.dll; the VM starts
+  # inet_gethost.exe for DNS. Everything else in erts-*/bin is a dev tool or a
+  # distribution/service helper that is never used here (distribution is off,
+  # see rel/env.bat.eex and rel/vm.args.eex) and only adds attack surface.
+  @unused_erts_executables ~w(
+    ct_run.exe dialyzer.exe epmd.exe erl_call.exe erl_log.exe erlc.exe
+    erlsrv.exe escript.exe heart.exe start_erl.exe typer.exe yielding_c_fun.exe
+  )
+
+  # releases/COOKIE is only read by bin/quicksilver.bat, and only matters with
+  # Erlang distribution, which is off. It was the same value in every install
+  # of a build; rel/env.bat.eex now gives the .bat a random per-run cookie, so
+  # the file is not shipped.
+  defp drop_unused_executables(release) do
+    erts_bin = Path.join([release.path, "erts-#{release.erts_version}", "bin"])
+
+    for exe <- @unused_erts_executables, do: File.rm(Path.join(erts_bin, exe))
+    File.rm(Path.join([release.path, "releases", "COOKIE"]))
+
+    release
+  end
+
   def application do
     [
-      extra_applications: [:logger],
+      extra_applications: [:logger, :xmerl],
       mod: {Quicksilver.Application, []}
     ]
   end

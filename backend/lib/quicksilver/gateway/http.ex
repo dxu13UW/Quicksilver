@@ -29,12 +29,22 @@ defmodule Quicksilver.Gateway.HTTP do
         upgrade(conn, gateway_opts)
 
       origins ->
-        Logger.info("gateway: rejected /ws request with Origin #{inspect(origins)}")
+        # The Origin value is attacker-controlled: log a bounded form only.
+        Logger.info("gateway: rejected /ws request with Origin #{log_safe(origins)}")
         conn |> send_resp(403, "Forbidden") |> halt()
     end
   end
 
   def call(conn, _opts), do: conn |> send_resp(404, "Not found") |> halt()
+
+  @doc """
+  A short, single-line form of an untrusted value for the log (security review
+  #2): strings are cut to 40 characters, lists to 5 elements, and `inspect`
+  escapes control characters, so a peer can neither fill the disk through the
+  log nor forge log lines.
+  """
+  @spec log_safe(term()) :: String.t()
+  def log_safe(value), do: inspect(value, printable_limit: 40, limit: 5)
 
   defp upgrade(conn, gateway_opts) do
     conn

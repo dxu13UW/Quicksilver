@@ -55,7 +55,12 @@ defmodule Quicksilver.Gateway.Socket do
         handshake(id, payload, conn)
 
       {:ok, %{type: type, id: id}} ->
-        Logger.info("gateway: #{inspect(type)} sent before hello; closing")
+        # `type` is unauthenticated input (up to max_frame_size): log a bounded
+        # form only (security review #2).
+        Logger.info(
+          "gateway: #{Quicksilver.Gateway.HTTP.log_safe(type)} sent before hello; closing"
+        )
+
         reject(:unauthorized, "The first message must be hello.", id, conn)
 
       {:error, _reason, id} ->

@@ -290,7 +290,11 @@ defmodule Quicksilver.Items.Parser do
   defp resolve(:unknown, lines, index, il_index, moddable?) do
     cond do
       il_index != nil and index < il_index -> :properties
-      il_index == nil and index == 0 -> :properties
+      # Without an item-level section the first section is the properties,
+      # unless the item can have mods and the section reads as mods (tagged
+      # lines, or lines that aren't all `Key: value`): text rewritten from
+      # Path of Building has no Item Level when PoB didn't know it.
+      il_index == nil and index == 0 and not (moddable? and mod_like?(lines)) -> :properties
       # Mod lines can contain colons, so moddable items never fall through to
       # the all-`Key: value` rule below.
       moddable? -> :mods
@@ -300,6 +304,8 @@ defmodule Quicksilver.Items.Parser do
   end
 
   defp resolve(kind, _lines, _index, _il_index, _moddable?), do: kind
+
+  defp mod_like?(lines), do: all_tagged?(lines) or not Enum.all?(lines, &Regex.match?(@kv, &1))
 
   defp apply_section(:flags, _lines, item, done?), do: {item, done?}
 

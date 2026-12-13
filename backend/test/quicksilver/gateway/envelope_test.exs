@@ -59,7 +59,8 @@ defmodule Quicksilver.Gateway.EnvelopeTest do
     test "every PROTOCOL error code is accepted" do
       assert Envelope.error_codes() ==
                ~w(bad_json bad_request unknown_type unauthorized protocol_mismatch
-                  unknown_league upstream_unavailable internal)a
+                  unknown_league upstream_unavailable internal
+                  build_not_found bad_build unsupported_link)a
 
       for code <- Envelope.error_codes(), do: assert(is_binary(Envelope.error(code, "m", nil)))
     end

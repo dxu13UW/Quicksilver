@@ -23,6 +23,11 @@ share `_build` with a running `mix test`; the output is then
 Size: about 27 MB (Erlang/OTP 27, ERTS 15.2). The release step
 `drop_erts_debug_files/1` in `mix.exs` removes ERTS's `*.pdb` files and
 `beam.debug.smp.dll` (about 27 MB more that is never loaded).
+It also deletes the ERTS executables the backend never runs (`epmd`, `erl_call`,
+`erlc`, `escript`, `erlsrv`, `heart`, `ct_run`, `dialyzer`, `typer`, ...; only
+`erl.exe`, `erlexec.dll`, `beam.smp.dll` and `inet_gethost.exe` stay) and
+`releases\COOKIE` (distribution is off; `bin\quicksilver.bat` gets a random
+per-run cookie from `rel/env.bat.eex`). Security review #10.
 
 There is no `config/runtime.exs`: everything the backend reads at run time
 comes from environment variables (`Quicksilver.Launch`), and settings live in
@@ -46,6 +51,7 @@ args:     -config <B>\releases\<VSN>\sys
           -extra --no-halt
 cwd:      <B> (any folder works)
 env:      QUICKSILVER_PORT=0, QUICKSILVER_TOKEN=<token>  (PROTOCOL.md "Launch and lifetime")
+          (no token = exit 1; QUICKSILVER_ALLOW_NO_TOKEN is ignored in a release)
 ```
 
 Each path is one argument (no extra quoting needed with `QProcess`). This is
@@ -60,7 +66,7 @@ Lifetime: unchanged from dev. stdout carries only the `QUICKSILVER_READY` line,
 logs go to stderr, and the backend exits about 1 s after its stdin closes
 (`Quicksilver.StdinWatcher`), including when the parent dies without closing it.
 
-For a manual run, `bin\quicksilver.bat start` also works (Ctrl+C to stop, or
+For a manual run, `QUICKSILVER_TOKEN=<any> bin\quicksilver.bat start` also works (Ctrl+C to stop, or
 close stdin). `remote`, `rpc`, `stop`, `restart`, `pid` and `install` don't:
 Erlang distribution is off (`rel/env.bat.eex`) and `epmd` is never started
 (`rel/vm.args.eex`), so nothing but the WebSocket listens and no daemon
