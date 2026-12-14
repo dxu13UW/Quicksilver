@@ -49,6 +49,7 @@ qs_add_test(tst_currency_icons LABELS unit)
 qs_add_test(tst_currency_icons_widgets LABELS unit LIBS quicksilver_ui)
 qs_add_test(tst_text_size LABELS unit LIBS quicksilver_ui)
 qs_add_test(tst_overlay LABELS unit LIBS quicksilver_ui)
+qs_add_test(tst_updates LABELS unit LIBS quicksilver_ui)
 # The overlay as a real native window (windows platform, not offscreen): it
 # must not become the foreground window. Shows a small panel for a moment.
 qs_add_test(tst_overlay_native LABELS native LIBS quicksilver_ui)

@@ -33,11 +33,13 @@ class QPushButton;
 class QTabWidget;
 namespace qs::ui {
 class NavRail;
+class UpdateBanner;
 }
 
 namespace qs {
 
 class BuildController;
+class UpdateController;
 class BuildPanel;
 class PassiveTreeWipPage;
 class LeagueSelector;
@@ -64,6 +66,12 @@ public:
     ~CommandCenterWindow() override;
 
     Dashboard *dashboard() { return &m_dashboard; }
+    // Updates (0.5.0): update.check after each welcome, the banner at the
+    // top, Help > Check for updates now. main.cpp sets the installer
+    // launcher; tests inject their own.
+    UpdateController *updateController() const { return m_updates; }
+    ui::UpdateBanner *updateBanner() const { return m_updateBanner; }
+    QAction *checkUpdatesAction() const { return m_checkUpdatesAction; }
     LeagueSelector *leagueSelector() const { return m_leagueSelector; }
     RatesPanel *ratesPanel() const { return m_ratesPanel; }
     HealthPanel *healthPanel() const { return m_healthPanel; }
@@ -172,6 +180,9 @@ private:
     QAction *m_exitAction = nullptr;
     bool m_altArmed = false;
     BuildController *m_buildController = nullptr;
+    UpdateController *m_updates = nullptr;
+    ui::UpdateBanner *m_updateBanner = nullptr;
+    QAction *m_checkUpdatesAction = nullptr;
     BuildPanel *m_buildPanel = nullptr;
     PassiveTreeWipPage *m_treePage = nullptr;
     QWidget *m_dashPage = nullptr;

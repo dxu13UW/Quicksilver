@@ -27,10 +27,12 @@ endif()
 set(QS_PLATFORM_SOURCES)
 if(WIN32)
   list(APPEND QS_PLATFORM_SOURCES src/platform/process_job_win.cpp src/platform/child_stdin_win.cpp
-    src/platform/game_input_win.cpp src/platform/overlay_native_win.cpp)
+    src/platform/game_input_win.cpp src/platform/overlay_native_win.cpp
+    src/platform/installer_launch_win.cpp)
 else()
   list(APPEND QS_PLATFORM_SOURCES src/platform/process_job_stub.cpp src/platform/child_stdin_stub.cpp
-    src/platform/game_input_stub.cpp src/platform/overlay_native_stub.cpp)
+    src/platform/game_input_stub.cpp src/platform/overlay_native_stub.cpp
+    src/platform/installer_launch_stub.cpp)
 endif()
 
 add_library(quicksilver_core STATIC
@@ -89,8 +91,11 @@ add_library(quicksilver_core STATIC
   src/core/rates_model.h
   src/core/single_instance.cpp
   src/core/single_instance.h
+  src/core/updates.cpp
+  src/core/updates.h
   src/platform/child_stdin.h
   src/platform/game_input.h
+  src/platform/installer_launch.h
   src/platform/overlay_native.h
   src/platform/process_job.h
   ${QS_PLATFORM_SOURCES}
@@ -100,6 +105,8 @@ target_link_libraries(quicksilver_core PUBLIC Qt6::Core Qt6::Gui Qt6::Network Qt
 if(WIN32)
   # RegisterHotKey, SendInput, clipboard, SetWinEventHook (platform/game_input_win.cpp).
   target_link_libraries(quicksilver_core PUBLIC user32)
+  # ShellExecuteExW for the update installer (platform/installer_launch_win.cpp).
+  target_link_libraries(quicksilver_core PUBLIC shell32)
 endif()
 target_compile_definitions(quicksilver_core PUBLIC
   QS_CLIENT_VERSION="${PROJECT_VERSION}"
@@ -140,6 +147,8 @@ add_library(quicksilver_ui STATIC
   src/ui/nav_rail.cpp
   src/ui/nav_rail.h
   src/ui/text_tone.cpp
+  src/ui/update_banner.cpp
+  src/ui/update_banner.h
   src/ui/text_tone.h
 )
 target_link_libraries(quicksilver_ui PUBLIC quicksilver_core Qt6::Widgets)

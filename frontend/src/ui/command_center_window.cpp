@@ -14,6 +14,8 @@
 #include "ui/price_history_panel.h"
 #include "ui/rates_panel.h"
 #include "ui/shortcuts_panel.h"
+#include "ui/update_banner.h"
+#include "core/updates.h"
 
 #include <QAction>
 #include <QApplication>
@@ -309,8 +311,17 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
         ini.setValue(QStringLiteral("ui/nav_expanded"), expanded);
     });
 
+    // Updates (0.5.0; PROTOCOL "Updates"): the backend checks and downloads;
+    // this window only shows the result and installs on the user's click.
+    m_updates = new UpdateController(this);
+    m_updates->setUpdatesDir(update::defaultUpdatesDir(QProcessEnvironment::systemEnvironment()));
+    m_updates->attach(m_connection->client());
+    connect(m_updates, &UpdateController::quitRequested, qApp, &QApplication::quit, Qt::QueuedConnection);
+    m_updateBanner = new ui::UpdateBanner(m_updates);
+
     auto *content = new QWidget;
     auto *layout = new QVBoxLayout(content);
+    layout->addWidget(m_updateBanner);
     layout->addWidget(card);
     layout->addWidget(m_tabs, 1);
     auto *central = new QWidget;
@@ -354,6 +365,9 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     addAction(m_exitAction);
     auto *howTo = new QAction(QStringLiteral("&How to use Quicksilver"), this);
     connect(howTo, &QAction::triggered, this, &CommandCenterWindow::showHowToUse);
+    m_checkUpdatesAction = new QAction(QStringLiteral("Check for &updates now"), this);
+    m_checkUpdatesAction->setObjectName(QStringLiteral("checkUpdatesAction"));
+    connect(m_checkUpdatesAction, &QAction::triggered, m_updates, &UpdateController::checkNow);
     auto *about = new QAction(QStringLiteral("&About Quicksilver"), this);
     connect(about, &QAction::triggered, this, &CommandCenterWindow::showAbout);
     auto *aboutQt = new QAction(QStringLiteral("About &Qt"), this);
@@ -364,7 +378,7 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
     m_fileMenu->addSeparator();
     m_fileMenu->addAction(m_exitAction);
     m_helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
-    m_helpMenu->addAction(howTo);
+    m_helpMenu->addActions({howTo, m_checkUpdatesAction});
     m_helpMenu->addSeparator();
     m_helpMenu->addActions({about, aboutQt});
     menuBar()->hide();
@@ -373,7 +387,7 @@ CommandCenterWindow::CommandCenterWindow(BackendConnection *connection, QWidget 
 
     m_railHelpMenu = new QMenu(this);
     m_railHelpMenu->setObjectName(QStringLiteral("railHelpMenu"));
-    m_railHelpMenu->addAction(howTo);
+    m_railHelpMenu->addActions({howTo, m_checkUpdatesAction});
     m_railHelpMenu->addSeparator();
     m_railHelpMenu->addActions({about, aboutQt});
     m_railSettingsMenu = new QMenu(this);
@@ -573,6 +587,7 @@ void CommandCenterWindow::setSettingsPath(const QString &iniPath)
     }
     if (m_shortcutsPanel)
         m_shortcutsPanel->setConfigPath(iniPath);
+    m_updates->setEnabled(ClientConfig::readUpdatesCheck(iniPath)); // [updates] check
     refreshGettingStarted();
     connect(qApp, &QCoreApplication::aboutToQuit, this, &CommandCenterWindow::saveWindowGeometry,
             Qt::UniqueConnection);
@@ -720,7 +735,9 @@ QString CommandCenterWindow::howToUseText(const QString &hotkey, const QString &
                "4. If Path of Exile runs as administrator, run Quicksilver as administrator too, or its keys "
                "won't reach the game.\n"
                "5. Settings, including the price-check key, are in %2 (Settings at the bottom of the sidebar > Open settings folder). "
-               "Restart Quicksilver after editing it.")
+               "Restart Quicksilver after editing it.\n"
+               "6. Quicksilver downloads new versions in the background and asks before installing one "
+               "(Help at the bottom of the sidebar > Check for updates now).")
         .arg(key, settings);
 }
 

@@ -11,6 +11,8 @@
 #include "core/map_profit_store.h"
 #include "core/price_check.h"
 #include "core/single_instance.h"
+#include "core/updates.h"
+#include "platform/installer_launch.h"
 #include "platform/game_input.h"
 #include "ui/command_center_window.h"
 #include "ui/overlay_window.h"
@@ -84,6 +86,9 @@ int main(int argc, char *argv[])
     window.setSnapshotDir(env.value(QStringLiteral("QUICKSILVER_SNAPSHOT_DIR")));
     // Window size and position from the last run (client.ini [window]).
     window.setSettingsPath(qs::ClientConfig::defaultPath(env));
+    // Updates (0.5.0): the only place a real installer launcher is set; it
+    // runs only on the user's "Restart and update" click, after the checks.
+    window.updateController()->setLauncher(qs::platform::launchInstaller);
     window.show();
     QObject::connect(&instance, &qs::SingleInstance::activateRequested, &window, [&window] {
         window.showNormal();

@@ -40,7 +40,7 @@ private slots:
         w.show();
         QVERIFY(QTest::qWaitForWindowExposed(&w));
         QVERIFY(!w.menuBar()->isVisible());
-        QCOMPARE(texts(w.railHelpMenu()), (QStringList{"How to use Quicksilver", "-", "About Quicksilver", "About Qt"}));
+        QCOMPARE(texts(w.railHelpMenu()), (QStringList{"How to use Quicksilver", "Check for updates now", "-", "About Quicksilver", "About Qt"}));
         QCOMPARE(texts(w.railSettingsMenu()), (QStringList{"Open settings folder", "Open log folder", "-", "Exit"}));
         // The same QAction objects as the (hidden) bar's menus: one slot each.
         QMenu *file = w.menuBar()->actions().at(0)->menu();

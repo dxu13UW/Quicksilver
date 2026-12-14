@@ -9,6 +9,8 @@
 //   1\key=F5
 //   1	ext=/hideout
 //   size=1
+//   [updates]                   (0.5.0; PROTOCOL "Updates")
+//   check=true                  (false / 0 / no / off: no update checks)
 // A missing file or section is created with the defaults so it is easy to
 // find and edit. An invalid hotkey falls back to the default; an invalid
 // shortcut (chat::check against the ones before it and the hotkey) is skipped;
@@ -27,6 +29,7 @@ struct ClientConfig {
     QString path;
     capture::HotkeySpec priceCheckHotkey;
     QList<chat::Shortcut> chatShortcuts;
+    bool updatesCheck = true;
     QStringList warnings;
 
     static QString defaultPath(const QProcessEnvironment &env);
@@ -34,6 +37,8 @@ struct ClientConfig {
     static ClientConfig load(const QString &path);
     // Replaces the [chat_shortcuts] section; the rest of the file is kept.
     // False with *error if the file can't be written.
+    // [updates] check from the file at path (true when missing).
+    static bool readUpdatesCheck(const QString &path);
     static bool saveChatShortcuts(const QString &path, const QList<chat::Shortcut> &list, QString *error);
 };
 

@@ -593,7 +593,8 @@ private slots:
         QCOMPARE(filter->text(), QString());
         QCOMPARE(w.ratesPanel()->proxy()->rowCount(), 3);
         // Nothing was sent to the backend for any of this.
-        QCOMPARE(fake.requests.size(), fake.countOf("rates.subscribe") + fake.countOf("leagues.list"));
+        QCOMPARE(fake.requests.size(), fake.countOf("rates.subscribe") + fake.countOf("leagues.list") +
+                                           fake.countOf("update.check")); // 0.5.0: once per welcome
     }
 };
 

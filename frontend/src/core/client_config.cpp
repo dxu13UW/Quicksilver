@@ -1,4 +1,5 @@
 #include "core/client_config.h"
+#include "core/updates.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -9,6 +10,7 @@ namespace qs {
 namespace {
 const char *const kHotkeyKey = "price_check/hotkey";
 const char *const kChatArray = "chat_shortcuts";
+const char *const kUpdatesKey = "updates/check";
 
 void writeChat(QSettings &ini, const QList<chat::Shortcut> &list)
 {
@@ -79,8 +81,20 @@ ClientConfig ClientConfig::load(const QString &path)
         }
         ini.endArray();
     }
+    if (!ini.contains(QLatin1String(kUpdatesKey)))
+        ini.setValue(QLatin1String(kUpdatesKey), true); // so it is easy to find and turn off
+    else
+        cfg.updatesCheck = update::parseEnabled(ini.value(QLatin1String(kUpdatesKey)).toString());
     ini.sync();
     return cfg;
+}
+
+bool ClientConfig::readUpdatesCheck(const QString &path)
+{
+    if (path.isEmpty())
+        return true;
+    QSettings ini(path, QSettings::IniFormat);
+    return update::parseEnabled(ini.value(QLatin1String(kUpdatesKey), QStringLiteral("true")).toString());
 }
 
 bool ClientConfig::saveChatShortcuts(const QString &path, const QList<chat::Shortcut> &list, QString *error)
