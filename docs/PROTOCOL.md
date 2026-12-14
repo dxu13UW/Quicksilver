@@ -377,6 +377,32 @@ Reads builds made in Path of Building Community (PoB), the community's build pla
 - **Opening PoB:** the client may start PoB's own exe (no arguments) when the user clicks "Open in Path of Building". It never sends input to PoB and never edits PoB's files.
 - **Drawing the tree:** not in this version (a "Passive tree" page shows "Work in progress").
 
+## Updates (added 2026-12-13, optional, `protocol_version` stays 1)
+The backend checks GitHub Releases for a newer Quicksilver, downloads the installer and checks it; the client shows it and, only when the user clicks, runs it. Owner decision: download in the background, then ask; never install by itself.
+
+- **Source:** `GET https://api.github.com/repos/dxu13UW/Quicksilver/releases/latest` (drafts and prereleases are never returned by `latest`). Checked when the client sends `update.check` after `welcome`, then every hour, through the rate-limited integrations client (GitHub allows 60 unauthenticated requests per hour per IP; we use at most ~1).
+- **Newer:** the release's `tag_name` without its leading `v` parses as `MAJOR.MINOR.PATCH` and is greater than the running backend's version (from `VERSION`). Anything else (equal, older, unparsable) is "no update".
+- **Assets:** the release must have (at least) the assets `Quicksilver-Setup.exe` and `Quicksilver-Setup.exe.sha256`. The `.sha256` file is one line, `<64 hex> <two spaces or one space> Quicksilver-Setup.exe`. The installer download is capped at 200 MB and must hash to that value; otherwise it is deleted and the update is `failed`.
+- **Where:** downloaded to `%LOCALAPPDATA%\Quicksilver\updates\Quicksilver-Setup-<version>.exe` (a `.part` file renamed when complete and verified). Older files in that folder are deleted once a newer one is ready, and when the running version is equal to or newer than them.
+- **Off switch:** `client.ini` `[updates] check=false` makes the client send `update.check` with `enabled: false`; the backend then makes no requests.
+- Downloads go only to `api.github.com` and the host GitHub redirects asset downloads to (an allowed list; the backend reads the redirect itself and never follows one blindly). TLS verification is never relaxed. OTP 27.2 rejects that host's certificate chain (see DATA_SOURCES), so the asset files are fetched with Windows' own `%SystemRoot%\System32\curl.exe` (Schannel, Windows certificate store, https only, no redirects, size cap); the SHA-256 check is the backend's. If curl is missing or the download can't happen, the state is `available` with a `download_error` and the client offers the release page instead.
+
+### `update.check` (c→s)
+`{"enabled": true}`: sent once after `welcome`, and again whenever the user picks "Check for updates now" (then the backend checks at once, at most once a minute). `enabled: false` stops checking.
+
+### `update.status` (s→c; push, and the reply to `update.check`)
+```json
+{"state": "ready", "current": "0.5.0", "latest": "0.5.1",
+ "release_url": "https://github.com/dxu13UW/Quicksilver/releases/tag/v0.5.1",
+ "notes": "...", "installer_path": "C:\\Users\\...\\updates\\Quicksilver-Setup-0.5.1.exe",
+ "sha256": "<64 hex>", "download_error": null, "checked_at": "2026-12-13T21:00:00Z"}
+```
+- `state`: `disabled` | `checking` | `up_to_date` | `available` (newer found; downloading or download not possible) | `ready` (downloaded and verified) | `failed` (the release or its file is bad: `bad_release`, `hash_mismatch`, `too_large`). A download that simply can't happen right now (`offline`, `rate_limited`, `tls`; a disk error counts as `offline`) stays `available` with `download_error` set, so the client can offer the release page.
+- `latest`, `release_url`, `notes` (release body, plain text, cut to 4 000 characters) are present from `available` on; `installer_path` and `sha256` only in `ready`.
+- `release_url` is always under `https://github.com/dxu13UW/Quicksilver/releases/`; the client checks that before opening it.
+
+**Installing (client only):** on the user's click, the client hashes `installer_path` again (it must still match `sha256` and still be inside the updates folder), starts it with `/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS` through `ShellExecuteExW` (the installer needs admin rights, so Windows shows the UAC prompt; `QProcess` can't start it), and quits; if the user declines UAC the client keeps running and says "Update cancelled"; the installer relaunches Quicksilver when done. Nothing is installed without the click.
+
 ## Trade overlay (dropped 2026-11-29)
 Not built: GGG's async trading replaced most whisper trades (PLAN Week 4). Kept for reference only; no messages below are implemented.
 | Type | Direction | Purpose |

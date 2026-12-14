@@ -1019,3 +1019,120 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: none.
 - Handoffs: none.
 - Next step: none for this item.
+
+### 2026-12-13: Auto-updater, gateway side (`update.check` / `update.status`) (backend)
+- Who: backend agent
+- Goal: owner request: the gateway half of the auto-updater per PROTOCOL "Updates (added 2026-12-13 ...)". No VERSION bump and no commit (the caller bumps/commits with the integrations and frontend work).
+- Done:
+  - New `Quicksilver.Gateway.UpdateSource` behaviour (`check/2`, `status/1`, `subscribe/1`) and the production `UpdateSource.Integrations` (forwards to `Quicksilver.Integrations.Updates.check/1` / `status/0`, subscribes to the updater's PubSub topic). Gateway option `:update_source` (endpoint `gateway_opts`), so tests use a stub.
+  - New handler `Gateway.Handlers.Update`: `update.check {enabled}` (boolean required, else `bad_request`) subscribes the connection, then in a task calls `check/2` + `status/1` → `update.status` echoing the id. Every later status broadcast → `update.status` push, id `null`; nothing before the first valid `update.check`. Broadcasts during an in-flight check are held (newest only) and sent after the reply unless identical to it. A crashed/missing updater → `internal`, subscription kept.
+  - `Update.payload/1` emits exactly PROTOCOL's nine keys (`null` when absent, atoms → strings, `DateTime` `checked_at` → ISO 8601 UTC seconds, unknown keys dropped).
+  - Routes: `update.check` → Update; `{Quicksilver.Integrations, :update_status, _}` → Update (before the Dashboard catch-all).
+  - Tests: `test/quicksilver/gateway/update_test.exs` (reply + exact payload, `enabled: false`, four bad payloads, no push before check / after a bad check, pushes with id null, no double pushes, held-push ordering and de-dup, crashing updater, `payload/1`). `socket_test` routed-types list gains `update.check`. `mix format --check-formatted` clean on my files.
+- Decisions: the check runs in a task (the updater may be busy); the reply is the status read after `check/1`, not `check/1`'s return value.
+- Problems / surprises: `Quicksilver.Integrations.Updates` was written in parallel; I coded against the agreed interface with a stub, then checked its moduledoc. They match: topic `:updates`, message `{Quicksilver.Integrations, :update_status, status}`, atom keys with string values, all nine keys. `check/1` also returns the status; the handler ignores that and reads `status/0`. Full `mix test`: 523 tests, 0 failures.
+- Handoffs: **Integrations:** when I checked, `Updates` was not yet started in `Integrations.Supervisor`. Without it, `update.check` answers `internal`.
+- Next step: frontend sends `update.check` after `welcome` and handles `update.status`.
+
+### 2026-12-13: In-app updates, client side (frontend, for 0.5.0)
+- Who: frontend agent
+- Goal: owner feature: the backend checks GitHub and downloads and verifies the installer; the client asks before installing and never installs by itself (PROTOCOL "Updates"). The coordinator bumps VERSION to 0.5.0; this session didn't touch it.
+- Done:
+  - `core/updates`:
+    - Status parsing; the release URL check (only `https://github.com/dxu13UW/Quicksilver/releases/…`).
+    - `verifyInstaller`: the canonical path must be directly inside `%LOCALAPPDATA%\Quicksilver\updates`, end in `.exe`, and its SHA-256 must match.
+    - `UpdateController`:
+      - Sends `update.check {enabled}` after each welcome, with `[updates] check` from client.ini (default true; `ClientConfig::load` now writes `check=true` when it's missing).
+      - Handles `update.status` replies and pushes, Check now, Later, and `install()` through an injected launcher.
+  - `platform/installer_launch` (Win32 + stub): `ShellExecuteExW`. `ERROR_CANCELLED` (UAC declined) → "Update cancelled", and Quicksilver keeps running.
+  - `ui/update_banner`:
+    - A slim banner above the connection card.
+      - Ready: What's new · Restart and update · Later.
+      - Available with a download error: Open download page · Later.
+    - A 10 s note line for Check-for-updates-now results.
+    - A non-modal What's new dialog: plain-text notes, and a release-page button only when the URL is safe.
+    - Nothing in the overlay.
+  - "Check for updates now" is in the rail Help menu and in the hidden menu bar's Help menu.
+  - How to use / Getting started has a new step 6.
+  - "Restart and update": re-verify, launch `/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS`, then a queued `QApplication::quit`, so the backend is shut down normally and the instance lock is released.
+  - Tests:
+    - New `tst_updates` (14 tests). The launcher is always injected, so no test starts anything.
+    - `tst_menus` and `tst_dashboard_widgets` were updated for the new menu item and the extra request.
+  - `ctest -LE native`: 27/27 passed, built in `frontend\build`. The running Quicksilver.exe was the installed copy, so the build folder wasn't locked.
+  - Snapshots, from the scratchpad helper: `ux_update\banner-ready.png`, `whats-new.png`, `banner-install-refused.png`, `banner-available-download-page.png`, `help-menu.png`.
+- Decisions:
+  - `ShellExecuteExW` instead of `QProcess::startDetached`: the installer requires admin (Inno `PrivilegesRequired=admin`). CreateProcess, and so QProcess, fails with `ERROR_ELEVATION_REQUIRED` for such an exe; only ShellExecute shows the UAC prompt and reports a declined prompt as `ERROR_CANCELLED`.
+  - The installer must be directly in the updates folder; subfolders are refused.
+  - "Later" also appears on the "available" banner, so it can be dismissed.
+  - Later is kept in memory only: the banner comes back on the next launch or with a newer version.
+- Problems / surprises:
+  - The banner's position check needs a shown window.
+  - `tst_dashboard_widgets` counted every request, so it now includes the welcome's `update.check`.
+- Handoffs:
+  - Backend: the client sends `update.check` on every welcome, including after a reconnect. An older backend answers `unknown_type`, which only shows a note after a manual check.
+  - Installer: the in-app path relies on `/CLOSEAPPLICATIONS` plus the existing `WizardSilent` relaunch line. The hash is checked again just before launch, but a same-user process could still swap the file between that check and the launch; Windows' UAC prompt names the file.
+- Next step: an end-to-end try with the real backend once its side lands (a published release with `Quicksilver-Setup.exe` + `.sha256`).
+
+### 2026-12-13: Auto-updater, update checker (integrations)
+- Who: integrations agent
+- Goal: owner request: `Quicksilver.Integrations.Updates` checks GitHub Releases hourly, downloads the newer installer in the background and verifies it (PROTOCOL "Updates"). No VERSION bump, no commit (coordinator).
+- Done:
+  - `Quicksilver.Integrations.Updates`, the last child of `Integrations.Supervisor`. It stays idle until the first `check(true)`. API: `check/1` (returns the status), `status/0`. It pushes `{Quicksilver.Integrations, :update_status, status}` on PubSub topic `:updates` at every change. The status uses atom keys and string values and always has all nine PROTOCOL keys.
+  - `HTTP`:
+    - new `get_stream/4` (chunks go to a callback, `accept-encoding: identity`);
+    - `:redirect_hosts` / `:redirect_bucket` (follows https redirects to listed hosts only, max 3);
+    - `:on_response` hook (used to read GitHub's `x-ratelimit-*` headers);
+    - `get_json` takes `:accept`.
+    - `HTTP.MintAdapter.stream/6` is a new optional adapter callback.
+  - `Urls`: release/asset URLs and the asset host list. `Config.updates_dir/0`: `:updates_dir` / `QUICKSILVER_UPDATES_DIR`, under temp in tests. `PubSub` documents the `:updates` topic.
+  - Tests:
+    - `updates_test.exs` (32 tests): newer/equal/older/garbage tags, missing asset, bad release URL, bad `.sha256`, hash mismatch, too large (listed size and over the stream cap), foreign and plain-http redirects, TLS refusal remembered, disabled, the once-a-minute limit, interval, cleanup, already-downloaded and tampered files, offline/404, GitHub rate-limit reset, mid-download failure.
+    - `http_stream_test.exs` (4 tests): the real Mint adapter against a local TCP server.
+    - Recorded fixture `github_release_latest.json`.
+    - `integrations_test` now lists Updates and asserts it is idle.
+  - Full `mix test`: 559 tests, 0 failures (3 runs). `mix format --check-formatted` is clean.
+  - DATA_SOURCES.md: new source row, "Implementation (update checker)", two cache rows, behaviour log.
+- Decisions:
+  - The download goes through the API asset endpoint (`/releases/assets/{id}`, built from the integer id) rather than `browser_download_url`, so only api.github.com plus the redirect host are contacted (PROTOCOL).
+  - Hourly background checks don't broadcast `checking`; only client-requested checks do.
+  - A download that is merely impossible (tls/offline/rate_limited, disk error) stays `available` with `download_error`. `hash_mismatch`, `too_large` and `bad_release` are `failed`.
+- Problems / surprises:
+  - **OTP 27.2 (ssl 11.2.6) rejects `release-assets.githubusercontent.com`** (`key_usage_mismatch`, the same Let's Encrypt bug as before). Both the API asset endpoint and `browser_download_url` redirect there. No working route exists, so today every update ends as `available` + `download_error: "tls"` (verified live against v0.4.0). The verified download only works after an OTP upgrade.
+  - GitHub's release JSON has a per-asset `digest` (`sha256:...`) field.
+  - I ran `mix format` once without paths, while the backend agent's gateway files were in progress. It may have reformatted `gateway/endpoint.ex`, `routes.ex` or `handlers/update.ex` (formatting only).
+- Handoffs:
+  - Docs/backend: PROTOCOL's `download_error` list has no value for a disk error (mapped to `offline`). PROTOCOL says "checked about 1 minute after start"; in practice the first check is the client's `update.check` after `welcome`.
+  - Coordinator: a newer OTP 27 patch is needed for in-app downloads. Re-test with `mix run --no-start` and a scratch dir after upgrading.
+- Next step: upgrade OTP / ERTS in the release, then re-verify the download path end to end.
+
+### 2026-12-13: Flaky EndpointTest port tests fixed (backend)
+- Who: backend agent, at the coordinator's request
+- Goal: make the two port tests from security fix #7 deterministic (they failed 2 of 3 full runs). No VERSION bump (test-only), no commit.
+- Done:
+  - Cause: `assert_port_taken/1` expected `{:error, :eaddrinuse}`. Winsock sometimes refuses a bind that collides with an `SO_EXCLUSIVEADDRUSE` owner with **WSAEACCES** (`:eacces`), not WSAEADDRINUSE. Reproduced: `right: {:error, :eacces}` in "a fixed port works and can't be bound twice".
+  - The helper now accepts either refusal, but still fails on any successful bind. It also checks a plain bind without `reuseaddr`, which strengthens the test.
+  - The module is now `async: false`. The fixed-port test frees a probe port and binds it again, and with concurrent async tests the OS could hand that port to another test first.
+  - Full `mix test` 5×: endpoint tests passed every time (559 tests). `endpoint_test.exs --repeat-until-failure 30`: no failures.
+- Problems / surprises: one of the 5 runs failed elsewhere: `Integrations.HTTPStreamTest` "a 2xx body arrives in chunks" (`n > 1`, got 1). Its server's 5 ms pauses don't guarantee separate TCP reads under load, so the client can read the whole body in one recv.
+- Handoffs: **Integrations:** make that chunk test deterministic, e.g. have the server wait for an ack per chunk or check chunking another way.
+- Next step: none.
+
+### 2026-12-13: Auto-updater, installer download through Windows curl (integrations)
+- Who: integrations agent
+- Goal: owner decision. Download the `.sha256` and the installer with Windows' built-in `curl.exe` (Schannel), because OTP 27.2 refuses `release-assets.githubusercontent.com`. Everything else stays in Mint. Also fix the flaky stream test. No VERSION bump, no commit.
+- Done:
+  - `HTTP.get_redirect/2` makes one Mint request that must answer a redirect and does not follow it. The `location` must be https on port 443, exactly an allowed host, with no user info, printable ASCII and no quotes or backslashes, and is returned byte-exact.
+  - `HTTP.with_slot/2` holds a rate-limiter slot for a transfer made by another program. `:redirect_hosts` now shares the same location check.
+  - New `HTTP.Download` behaviour, with two implementations:
+    - `HTTP.Curl` (production): `%SystemRoot%\System32\curl.exe` by absolute path, argument list, no shell, `-q`, `--proto =https --tlsv1.2 --max-redirs 0 -f -sS --max-filesize --max-time 600`, the project User-Agent, `-w` with the status code. Any status other than 200 fails; exit codes map to update errors; the file is deleted on failure; a missing exe means `tls`.
+    - `HTTP.Download.Mint` (tests).
+    - Config key `:update_downloader`; `Updates` option `:downloader`.
+  - `Updates`: per asset, Mint resolves the redirect, then the downloader fetches that exact URL. The `.part` / `.sha256.part` file is hashed and its size checked, then the existing verify/rename/cleanup steps run.
+  - **Live proof:** real v0.4.0, running version set to 0.3.0, scratch folder. `checking` → `available` → `ready` in about 6 s, 41,540,598 bytes, SHA-256 955b77a3…5248584 (also matched by `sha256sum`). The scratch copy is deleted.
+  - Flaky `HTTPStreamTest`: the local server now writes each body chunk only after the callback acks the previous one, and the test asserts at least 10 callback calls (it was `> 1`).
+  - New tests: asset endpoint answering 200 instead of a redirect; a redirect from the asset host (not followed); curl.exe missing (tls fallback, asset host never contacted); curl arguments; exit-code mapping. 565 tests. My files pass `mix format --check-formatted`.
+  - DATA_SOURCES.md: curl section, live verification, updated rows.
+- Decisions: always curl for asset bytes, with no Mint attempt first. On this OTP Mint always fails the handshake, which would cost a refused handshake and an extra API request for every download. Mint streaming stays as the test downloader, and would be one config line to switch back once OTP is fixed.
+- Problems / surprises: full-suite flakes in other lanes, about 1 run in 5, none involving updater code. `Builds.XmlTest` "element names don't create atoms" measures VM-wide atom growth, so any async test creating atoms at the same time can push it past 1000; the integrations tests (mine included) name their processes with fresh atoms. Earlier I also saw `Pricing.CorePrioritiesTest` "loads without warnings" (`capture_log` picks up `pricing:` lines from other tests) and once an `IconsTest` 2 s timing wait.
+- Handoffs: Builds and pricing owners: consider making those two tests `async: false`, or measuring atoms or logs per process only.
+- Next step: coordinator bumps VERSION and commits. PROTOCOL wording is with the coordinator.
