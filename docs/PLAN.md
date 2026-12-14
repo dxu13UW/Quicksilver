@@ -88,6 +88,12 @@ The next big iteration. Every item is a new feature, so the release that complet
 - ☐ **Export Map profit sessions to Excel:** save the saved sessions (date, map, start / after-buying / end values, profit, profit per hour) as an `.xlsx` file, one row per session. Written locally by the client; nothing uploaded.
 - ☐ **Passive tree guide in the overlay:** a default hotkey shows the selected build's next passive tree stage (the path to take, the nodes to allocate next) as an in-game overlay panel, so the player doesn't have to tab out to the command center. Display only, like the price panel: the hotkey only shows Quicksilver's own window and sends nothing to the game (COMPLIANCE). The default key must not clash with Ctrl+D or the game's own keys; changeable in Settings.
 - ☐ **Map profit in divines above a threshold:** when a profit (or a checkpoint value) is worth at least a set amount of chaos, show it in divines by default (e.g. "3.4 div" instead of "640 c"), using the current divine rate; below it, keep chaos. The threshold is a setting, defaulting to one divine's worth. The exact chaos figure stays available (tooltip, export).
+- ☐ **System tray** (added by the owner 2026-12-14):
+  - Quicksilver gets a system tray icon. Clicking it shows the command center again; its menu has Show and Quit.
+  - By default, the window's X **hides** the command center instead of closing the program: the backend, hotkeys, overlay and update checks keep running.
+  - A hotkey shows the hidden command center again, in game or anywhere else. It has a default key that must not clash with Ctrl+D, the other Quicksilver keys or the game's own keys, and it can be changed in Settings. It only shows Quicksilver's own window and sends nothing to the game (COMPLIANCE).
+  - A setting chooses what X does: **hide to tray** (default) or **quit Quicksilver**. Quit from the tray menu always quits fully (backend included).
+  - Single instance: starting Quicksilver again while it's hidden shows the existing window.
 
 ## Stretch (only if ahead)
 - ◐ **Currency icons** (added 2026-11-29 at the owner's request; built 2026-12-05 as PROTOCOL `icons.update`, owner's hand check pending): every mention of a currency (rates table, price panel, Price checks tab, map profit tab) shows the currency's small icon beside the name or amount.
