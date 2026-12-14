@@ -11,7 +11,7 @@ defmodule Quicksilver.Gateway.Routes do
   messages (e.g. data-source broadcasts), add a clause to `info_handler/1`.
   """
 
-  alias Quicksilver.Gateway.Handlers.{Build, Dashboard, Price}
+  alias Quicksilver.Gateway.Handlers.{Build, Dashboard, Price, Update}
 
   @routes %{
     # PROTOCOL.md "Dashboard"
@@ -24,7 +24,9 @@ defmodule Quicksilver.Gateway.Routes do
     "price.cancel" => Price,
     # PROTOCOL.md "Builds: Path of Building"
     "build.list" => Build,
-    "build.load" => Build
+    "build.load" => Build,
+    # PROTOCOL.md "Updates"
+    "update.check" => Update
   }
 
   @doc "The handler module for `type`, or `:error` if the type is unknown."
@@ -42,6 +44,8 @@ defmodule Quicksilver.Gateway.Routes do
   @spec info_handler(term()) :: {:ok, module()} | :error
   # Trade queue notifications for a price check (`:notify` is the connection).
   def info_handler({Quicksilver.Integrations, :trade_queued, _info}), do: {:ok, Price}
+  # Updater status changes (`update.status` pushes).
+  def info_handler({Quicksilver.Integrations, :update_status, _status}), do: {:ok, Update}
   def info_handler({Quicksilver.Integrations, _event, _payload}), do: {:ok, Dashboard}
   # The price handler's own messages (check progress, pending throttle timer).
   def info_handler({Price, _event, _ref, _data}), do: {:ok, Price}

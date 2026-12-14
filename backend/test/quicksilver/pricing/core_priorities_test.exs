@@ -2,7 +2,7 @@ defmodule Quicksilver.Pricing.CorePrioritiesTest do
   # PC-4 core search priorities: priv/pricing/core_priorities.json is data the
   # owner edits; a missing or invalid file falls back to the built-in
   # defaults with a warning and never crashes.
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
 

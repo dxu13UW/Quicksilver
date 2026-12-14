@@ -1,6 +1,9 @@
 defmodule Quicksilver.Gateway.EndpointTest do
   # CON-4 / NFR-REL-1: a restarted listener keeps the port announced in READY.
-  use Quicksilver.GatewayCase, async: true
+  # Not async: the port tests below pick a free port, release it and bind it
+  # again; with other async tests opening listeners meanwhile, the OS could
+  # hand that port to one of them first.
+  use Quicksilver.GatewayCase, async: false
 
   test "a crashed listener is restarted on the same port", ctx do
     old = Process.whereis(ctx.endpoint)
@@ -54,9 +57,15 @@ defmodule Quicksilver.Gateway.EndpointTest do
   end
 
   defp assert_port_taken(port) do
-    # Neither a plain gen_tcp socket with SO_REUSEADDR ...
-    assert {:error, :eaddrinuse} =
-             :gen_tcp.listen(port, ip: {127, 0, 0, 1}, reuseaddr: true)
+    # Neither a plain gen_tcp socket, with or without SO_REUSEADDR ...
+    # Winsock refuses a bind that collides with an SO_EXCLUSIVEADDRUSE owner
+    # with WSAEADDRINUSE or WSAEACCES (which one depends on the sockets'
+    # options and state, e.g. accepted connections on the port), so both are
+    # a refusal. Any success fails the test.
+    for opts <- [[reuseaddr: true], []] do
+      assert {:error, reason} = :gen_tcp.listen(port, [ip: {127, 0, 0, 1}] ++ opts)
+      assert reason in [:eaddrinuse, :eacces], "unexpected bind error #{inspect(reason)}"
+    end
 
     # ... nor a second Quicksilver endpoint can bind it.
     name = :"endpoint_dup_#{System.unique_integer([:positive])}"

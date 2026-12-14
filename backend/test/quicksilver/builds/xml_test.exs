@@ -1,5 +1,5 @@
 defmodule Quicksilver.Builds.XmlTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
 
   alias Quicksilver.Builds.Xml
 

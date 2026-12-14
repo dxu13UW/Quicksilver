@@ -249,7 +249,7 @@ defmodule Quicksilver.Gateway.SocketTest do
     test "dashboard types are routed, not unknown_type", ctx do
       assert Enum.sort(Quicksilver.Gateway.Routes.types()) ==
                ~w(build.list build.load league.set leagues.list price.cancel price.request
-                  rates.subscribe rates.unsubscribe)
+                  rates.subscribe rates.unsubscribe update.check)
 
       WSClient.send_json(ctx.client, %{"type" => "league.set", "id" => "c-7", "payload" => %{}})
       assert %{"id" => "c-7", "payload" => %{"code" => "bad_request"}} = recv_json!(ctx.client)

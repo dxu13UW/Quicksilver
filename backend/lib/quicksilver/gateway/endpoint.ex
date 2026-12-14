@@ -21,6 +21,8 @@ defmodule Quicksilver.Gateway.Endpoint do
       (default: the app's `Quicksilver.Integrations`), for `build.*`.
     * `:builds_dir`: PoB's saved-builds folder (default
       `Quicksilver.Builds.Folder.default_dir/0`, looked up per request).
+    * `:update_source`: `{module, arg}` implementing `Quicksilver.Gateway.UpdateSource`
+      (default: the app's `Quicksilver.Integrations.Updates`), for `update.*`.
     * `:upstream_timeout_ms` (15000): how long a request waits for a data
       source with nothing cached before answering `upstream_unavailable`.
 
@@ -100,7 +102,9 @@ defmodule Quicksilver.Gateway.Endpoint do
         Keyword.get(opts, :upstream_timeout_ms, Keyword.get(app, :upstream_timeout_ms, 15_000)),
       build_source:
         Keyword.get(opts, :build_source, {Quicksilver.Builds.Source.Integrations, nil}),
-      builds_dir: Keyword.get(opts, :builds_dir)
+      builds_dir: Keyword.get(opts, :builds_dir),
+      update_source:
+        Keyword.get(opts, :update_source, {Quicksilver.Gateway.UpdateSource.Integrations, nil})
     }
   end
 
