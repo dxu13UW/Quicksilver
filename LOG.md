@@ -1005,3 +1005,17 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: `gh` was installed but not on Git Bash's PATH (`C:\Program Files\GitHub CLI\gh.exe`).
 - Handoffs: **QA:** TP-LAUNCH-004 in `docs/TEST_PLAN.md` still describes the old no-token behaviour.
 - Next step: the final portfolio card (PLAN "Dec 7–13"). This entry is uncommitted.
+
+### 2026-12-13: Read-only price-check row on the Shortcuts tab (frontend, 0.4.1)
+- Who: frontend agent
+- Goal: owner request: show the price-check key on the Shortcuts tab. **VERSION 0.4.0 → 0.4.1** (owner's choice).
+- Done:
+  - `ShortcutsPanel` has a fixed one-row "Price check" table above the chat shortcuts. It shows the configured key (`store->priceHotkey()`, from client.ini as before, normally Ctrl+D) and "Price-checks the item under the cursor". The cells can't be edited or selected, the table takes no focus, its height is exactly the header plus one row, and the Key column lines up with the chat table.
+  - The chat-shortcut clash check against the price-check key is unchanged (`chat::check`).
+  - Test `tst_chat_shortcuts::panel_priceCheckRow_showsConfiguredKey_readOnly`: a client.ini with `Alt+F2` shows Alt+F2; the row sits above the chat table; no edit, selection, focus or editor (even on a double-click); a chat shortcut using the price-check key is refused and nothing is saved; client.ini is not written.
+  - `ctest -LE native`: 26/26 passed. Built in `frontend\build` (the running Quicksilver.exe was the installed copy in Program Files, so the build folder wasn't locked).
+  - Snapshots, from a scratchpad helper (not in the repo): `ux_shortcuts\shortcuts-tab.png` and `shortcuts-panel.png`.
+- Decisions: the owner changed the plan mid-task: the key is **not** editable in the app. A first version with a key-capture field, Reset to Ctrl+D, a client.ini save and live re-registration was written and then removed completely, before any commit. How client.ini is read and the help text about the key are unchanged.
+- Problems / surprises: none.
+- Handoffs: none.
+- Next step: none for this item.

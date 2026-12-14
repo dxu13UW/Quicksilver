@@ -2,6 +2,9 @@
 
 Versions follow the rule in `CLAUDE.md` ("Versioning"): a new feature or iteration bumps the minor version, a small bug fix bumps the patch. The number lives in the repo-root `VERSION` file.
 
+## 0.4.1 (2026-12-13)
+- The Shortcuts tab now lists the price-check key (Ctrl+D) above the chat shortcuts, read-only.
+
 ## 0.4.0 (2026-12-13)
 - **Cleaner window:** the menu bar is hidden. Help and Settings menus open from the bottom of the sidebar; tap Alt to show the menu bar; Ctrl+Q quits.
 - **Icon magnifier:** hover a currency icon in any table to see it full size with its name.

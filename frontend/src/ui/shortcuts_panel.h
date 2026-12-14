@@ -1,7 +1,9 @@
 #pragma once
 // The command center's "Shortcuts" tab (F9; REQUIREMENTS CMD-1, CMD-4): the
 // chat shortcut list (key -> chat text) with a small form to add, change and
-// remove entries. Every change goes through ChatShortcutStore, which validates
+// remove entries. Above it (0.4.1) a fixed, read-only "Price check" row shows
+// the price-check key (from client.ini) so every key Quicksilver uses is
+// listed in one place; it isn't edited here. Every change goes through ChatShortcutStore, which validates
 // and saves it to client.ini first; a refusal is shown in plain words and
 // nothing changes.
 
@@ -22,6 +24,8 @@ public:
     explicit ShortcutsPanel(ChatShortcutStore *store, QWidget *parent = nullptr);
 
     QTableWidget *table() const { return m_table; }
+    // The read-only price-check row (one row: key, what it does).
+    QTableWidget *priceCheckTable() const { return m_priceTable; }
     QLineEdit *keyEdit() const { return m_key; }
     QLineEdit *textEdit() const { return m_text; }
     QPushButton *addButton() const { return m_add; }
@@ -46,9 +50,16 @@ private:
     void showMessage(const QString &text, bool error);
     void refreshRules(const QString &configPath);
     int selectedRow() const;
+    void fitPriceTable();
+
+protected:
+    void showEvent(QShowEvent *e) override;
+
+private:
 
     ChatShortcutStore *m_store;
     QTableWidget *m_table = nullptr;
+    QTableWidget *m_priceTable = nullptr;
     QLineEdit *m_key = nullptr;
     QLineEdit *m_text = nullptr;
     QPushButton *m_add = nullptr;

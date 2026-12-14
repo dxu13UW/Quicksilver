@@ -439,6 +439,61 @@ private slots:
         QCOMPARE(tabs->tabText(2), QStringLiteral("Shortcuts"));
         QCOMPARE(tabs->tabText(3), QStringLiteral("Backend log"));
     }
+
+    // ---- The read-only price-check row (0.4.1) ----
+
+    void panel_priceCheckRow_showsConfiguredKey_readOnly()
+    {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("client.ini");
+        {
+            QSettings ini(path, QSettings::IniFormat);
+            ini.setValue("price_check/hotkey", "Alt+F2"); // a user's own key, read as before
+        }
+        const ClientConfig cfg = ClientConfig::load(path);
+        QList<QList<Shortcut>> saves;
+        ChatShortcutStore store(cfg.chatShortcuts, cfg.priceCheckHotkey, [&](const QList<Shortcut> &l, QString *) {
+            saves << l;
+            return true;
+        });
+        ShortcutsPanel panel(&store);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+
+        QTableWidget *row = panel.priceCheckTable();
+        QVERIFY(row);
+        QCOMPARE(row->rowCount(), 1);
+        QCOMPARE(row->item(0, 0)->text(), QStringLiteral("Alt+F2"));
+        QCOMPARE(row->item(0, 1)->text(), QStringLiteral("Price-checks the item under the cursor"));
+        QCOMPARE(row->horizontalHeaderItem(1)->text(), QStringLiteral("Price check"));
+        // Above the chat shortcuts table.
+        QVERIFY(row->mapTo(&panel, QPoint(0, 0)).y() < panel.table()->mapTo(&panel, QPoint(0, 0)).y());
+        // Not editable or selectable, no focus, no editor.
+        for (int c = 0; c < 2; ++c) {
+            QVERIFY(!(row->item(0, c)->flags() & Qt::ItemIsEditable));
+            QVERIFY(!(row->item(0, c)->flags() & Qt::ItemIsSelectable));
+        }
+        QCOMPARE(row->editTriggers(), QAbstractItemView::NoEditTriggers);
+        QCOMPARE(row->selectionMode(), QAbstractItemView::NoSelection);
+        QCOMPARE(row->focusPolicy(), Qt::NoFocus);
+        row->editItem(row->item(0, 0));
+        QTest::mouseDClick(row->viewport(), Qt::LeftButton, {}, row->visualItemRect(row->item(0, 0)).center());
+        QVERIFY(row->findChildren<QLineEdit *>().isEmpty());
+        QCOMPARE(row->item(0, 0)->text(), QStringLiteral("Alt+F2"));
+        // The whole row is visible (header + one row, no scroll bar).
+        QVERIFY(row->visualItemRect(row->item(0, 0)).bottom() <= row->viewport()->height());
+
+        // The clash check still holds: a chat shortcut can't use the price-check key.
+        panel.keyEdit()->setText("alt+f2");
+        panel.textEdit()->setText("/delve");
+        panel.addButton()->click();
+        QVERIFY(panel.messageIsError());
+        QVERIFY2(panel.messageText().contains("Alt+F2 is the price-check hotkey"), qPrintable(panel.messageText()));
+        QVERIFY(saves.isEmpty());
+        QCOMPARE(panel.table()->rowCount(), 1);
+        // Nothing about the key was written back.
+        QCOMPARE(QSettings(path, QSettings::IniFormat).value("price_check/hotkey").toString(), QStringLiteral("Alt+F2"));
+    }
 };
 
 QTEST_MAIN(TestChatShortcuts)

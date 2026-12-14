@@ -18,6 +18,35 @@ namespace qs {
 
 ShortcutsPanel::ShortcutsPanel(ChatShortcutStore *store, QWidget *parent) : QWidget(parent), m_store(store)
 {
+    // The price-check key, shown read-only above the chat shortcuts (0.4.1).
+    m_priceTable = new QTableWidget(1, 2);
+    m_priceTable->setObjectName(QStringLiteral("priceCheckTable"));
+    m_priceTable->setHorizontalHeaderLabels({QStringLiteral("Key"), QStringLiteral("Price check")});
+    m_priceTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    m_priceTable->setSelectionMode(QAbstractItemView::NoSelection);
+    m_priceTable->setFocusPolicy(Qt::NoFocus);
+    m_priceTable->setTabKeyNavigation(false);
+    m_priceTable->setShowGrid(false);
+    m_priceTable->setWordWrap(false);
+    m_priceTable->setAccessibleName(QStringLiteral("Price check key"));
+    m_priceTable->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_priceTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_priceTable->verticalHeader()->hide();
+    m_priceTable->horizontalHeader()->setHighlightSections(false);
+    m_priceTable->horizontalHeader()->setSectionsClickable(false);
+    m_priceTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
+    m_priceTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
+    m_priceTable->setColumnWidth(0, 140);
+    m_priceTable->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    {
+        auto *keyItem = new QTableWidgetItem(store->priceHotkey().toString());
+        auto *whatItem = new QTableWidgetItem(QStringLiteral("Price-checks the item under the cursor"));
+        for (QTableWidgetItem *item : {keyItem, whatItem})
+            item->setFlags(Qt::ItemIsEnabled); // not selectable, not editable
+        m_priceTable->setItem(0, 0, keyItem);
+        m_priceTable->setItem(0, 1, whatItem);
+    }
+
     auto *heading = new QLabel(QStringLiteral("Chat shortcuts"));
     QFont hf = heading->font();
     hf.setPointSizeF(hf.pointSizeF() * 1.25);
@@ -94,6 +123,8 @@ ShortcutsPanel::ShortcutsPanel(ChatShortcutStore *store, QWidget *parent) : QWid
     rules->setStyleSheet(ui::toneStyle(ui::Tone::Muted));
 
     auto *layout = new QVBoxLayout(this);
+    layout->addWidget(m_priceTable);
+    layout->addSpacing(6);
     layout->addWidget(heading);
     layout->addWidget(intro);
     layout->addWidget(m_unavailable);
@@ -109,6 +140,25 @@ ShortcutsPanel::ShortcutsPanel(ChatShortcutStore *store, QWidget *parent) : QWid
     connect(m_remove, &QPushButton::clicked, this, &ShortcutsPanel::onRemove);
     connect(store, &ChatShortcutStore::changed, this, &ShortcutsPanel::refill);
     refill();
+    fitPriceTable();
+}
+
+void ShortcutsPanel::fitPriceTable()
+{
+    // Exactly the header and its one row (row heights can change with the
+    // command center's text size, so this runs again on show).
+    m_priceTable->resizeRowsToContents();
+    if (m_priceTable->rowHeight(0) < m_table->verticalHeader()->defaultSectionSize())
+        m_priceTable->setRowHeight(0, m_table->verticalHeader()->defaultSectionSize());
+    m_priceTable->setFixedHeight(m_priceTable->horizontalHeader()->sizeHint().height() + m_priceTable->rowHeight(0) +
+                                 2 * m_priceTable->frameWidth());
+}
+
+void ShortcutsPanel::showEvent(QShowEvent *e)
+{
+    QWidget::showEvent(e);
+    fitPriceTable();
+    m_priceTable->setColumnWidth(0, m_table->columnWidth(0)); // keys line up with the chat table
 }
 
 int ShortcutsPanel::selectedRow() const
