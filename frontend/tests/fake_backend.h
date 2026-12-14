@@ -43,7 +43,7 @@ public:
                 const QJsonObject msg = QJsonDocument::fromJson(t.toUtf8()).object();
                 const QString type = msg.value("type").toString();
                 if (type == "hello") {
-                    QJsonObject w{{"server_version", "9.9.9"},
+                    QJsonObject w{{"server_version", serverVersion},
                                   {"protocol_version", 1},
                                   {"league", welcomeLeague.isEmpty() ? QJsonValue(QJsonValue::Null)
                                                                      : QJsonValue(welcomeLeague)},
@@ -123,6 +123,7 @@ public:
     int countOf(const QString &type) const { return int(requestsOf(type).size()); }
 
     QString welcomeLeague = QStringLiteral("Covens");
+    QString serverVersion = QStringLiteral("9.9.9"); // welcome.server_version
     QJsonObject healthPayload{{"uptime_s", 3},
                               {"sources", QJsonArray{QJsonObject{{"name", "poe_ninja"}, {"status", "ok"}}}}};
     std::map<std::string, Handler> handlers;

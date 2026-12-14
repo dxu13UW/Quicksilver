@@ -33,21 +33,36 @@ If the game runs as administrator, run Quicksilver as administrator too, or Wind
 *Dropped along the way: a trade-whisper overlay, because most PoE trades now happen asynchronously (shop tabs, the Currency Exchange). Planned after the course: a session summary (maps run and time per zone) from the game's log file.*
 
 ## Screenshots
-### Price checks and chat shortcuts
-
-![Quicksilver Price checks tab: seven in-game checks with time, item, estimate, source and result, including trade-site floor prices and strong bases](docs/images/price-checks.png)
-
-*Hover an item in game and press **Ctrl+D**: Quicksilver sends one Ctrl+C, prices the item from poe.ninja or the official trade site, and shows the result in an overlay panel next to the cursor. Every check also lands in the **Price checks** tab. Rares are searched strictly first; when nothing close is listed, the price is shown as a "≥" floor. Crafting bases worth keeping are marked "Strong base". The status line at the top shows whether Path of Exile is running and in front (hotkeys on).*
-
-![Quicksilver Shortcuts tab: F5 sends /hideout and F4 sends /destroy](docs/images/shortcuts.png)
-
-*The **Shortcuts** tab binds a key to one chat message or command, such as F5 → `/hideout`. Keys work only while the game is in front, and each press sends exactly one message.*
+Pictures of the command center in version 0.5.0. Currency icons are left out of these images because they are Grinding Gear Games' artwork; the app downloads and shows them on your own PC.
 
 ### Dashboard
+![Quicksilver dashboard: connection status, league selector, poe.ninja currency rates in chaos and divines with 7-day change and volume, and data-source health](docs/images/dashboard.png)
 
-![Quicksilver command center: connection status, league selector, poe.ninja currency rates and data-source health](docs/images/command-center.png)
+*Live poe.ninja currency rates for the selected league, in chaos and divines, with a filter (Ctrl+F). Below them, the health of each data source. The top bar shows the backend connection and whether Path of Exile is running and in front (hotkeys on).*
 
-*The command center starts and supervises the backend, shows live poe.ninja currency rates for the selected league, and reports the health of each data source.*
+![The sidebar expanded, showing Dashboard, Price checks, Map profit, Build, Passive tree, Shortcuts, Backend log, Help and Settings](docs/images/sidebar-expanded.png)
+
+*The sidebar collapses to icons or expands to show page names (Ctrl+B). Ctrl+1 to Ctrl+7 jump to a page. Help and Settings sit at the bottom; tap Alt to show the menu bar.*
+
+### Price checks
+![Price checks page: seven in-game checks with time, item, estimate, source and result, including trade-site floor prices](docs/images/price-checks.png)
+
+*Hover an item in game and press **Ctrl+D**: Quicksilver sends one Ctrl+C, prices the item from poe.ninja or the official trade site, and shows the result in an overlay panel next to the cursor. Every check also lands here. Rares are searched strictly first; when nothing close is listed, the price is shown as a "≥" floor.*
+
+### Build (Path of Building)
+![Build page: a saved Path of Building build with its passive tree stages, the nodes new in the selected stage, and its gear with prices](docs/images/build.png)
+
+*Load a saved Path of Building build, an export code or a pobb.in link. The passive tree is listed in levelling stages, with what's new since the previous stage; the gear for each item set can be priced with one click.*
+
+### Map profit
+![Map profit page: start, after-buying and end checkpoints in chaos and divines, and three saved sessions with profit per map and per hour](docs/images/map-profit.png)
+
+*Type the chaos and divines you hold before buying maps, after buying, and at the end. Quicksilver works out what the run cost and earned, per map and per hour, and keeps a history. Nothing is read from the game.*
+
+### Shortcuts
+![Shortcuts page: the Ctrl+D price-check key, then F5 sends /hideout and F6 sends /menagerie](docs/images/shortcuts.png)
+
+*Bind a key to one chat message or command, such as F5 → `/hideout`. Keys work only while the game is in front, and each press sends exactly one message.*
 
 ## Privacy and what Quicksilver reads
 - **The clipboard,** once per Ctrl+D press: the game copies the hovered item's text, and Quicksilver prices it. Your clipboard then holds that item text.

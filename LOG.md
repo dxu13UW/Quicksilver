@@ -1136,3 +1136,23 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: full-suite flakes in other lanes, about 1 run in 5, none involving updater code. `Builds.XmlTest` "element names don't create atoms" measures VM-wide atom growth, so any async test creating atoms at the same time can push it past 1000; the integrations tests (mine included) name their processes with fresh atoms. Earlier I also saw `Pricing.CorePrioritiesTest` "loads without warnings" (`capture_log` picks up `pricing:` lines from other tests) and once an `IconsTest` 2 s timing wait.
 - Handoffs: Builds and pricing owners: consider making those two tests `async: false`, or measuring atoms or logs per process only.
 - Next step: coordinator bumps VERSION and commits. PROTOCOL wording is with the coordinator.
+
+### 2026-12-13: New README screenshots for 0.5.0 (frontend)
+- Who: frontend agent
+- Goal: replace the 0.1 screenshots (tab bar, File/Help bar) with the current 0.5.0 command center.
+- Done:
+  - `docs/images/`: `dashboard.png`, `price-checks.png`, `build.png`, `map-profit.png`, `shortcuts.png`, `sidebar-expanded.png`. All are 1100×800, dpr 1, dark, real fonts (Windows platform, `QWidget::grab` of the window only), 45–75 KB each. `command-center.png` was deleted (`git rm`, staged, not committed). README.md was not touched.
+  - Real data: the dev backend (`mix run`) was started once with the icons, tree and updates folders moved to the scratchpad. Its leagues, `rates.update` (poe.ninja, Covens) and `health` were captured over the local socket and replayed through `fake_backend.h`, which now has a `serverVersion` field (default "9.9.9"; "0.5.0" for these shots).
+  - No `icons.update` is sent, so there are no currency icons or other GGG art. No update banner (updates off in the temp client.ini). Getting started is hidden.
+  - `ctest -LE native` 27/27 after the `fake_backend.h` change.
+- Faked or staged:
+  - Health `uptime_s` is set to 6120 (captured at 11 s), and the cache ages are recomputed to match "last success" at replay time.
+  - The price-check entries are made-up results modelled on the old picture.
+  - The Estimate column is narrowed to 170 px so item names fit.
+  - The map-profit sessions are three typed-in sessions.
+  - The demo build is the Hexblast Mines test build, shown as if from a saved-builds folder `C:\PoB\Builds`.
+  - The gear prices are fake replies.
+  - The Shortcuts "Saved in" line shows `%APPDATA%\Quicksilver\client.ini` instead of a real path.
+- Problems / surprises: the first Shortcuts render printed the temp folder's real path (with the account name) in "Saved in"; fixed before copying.
+- Handoffs: none (the coordinator updates README.md).
+- Next step: none.
