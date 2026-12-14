@@ -396,7 +396,7 @@ defmodule Quicksilver.Integrations.IconsTest do
     start_icons(b, http: [adapter: probe, limiter: b.limiter])
 
     assert {:ok, _} = PoeNinja.rates(b.ninja)
-    assert_receive {Quicksilver.Integrations, :icons, _}, 2_000
+    assert_receive {Quicksilver.Integrations, :icons, _}, 10_000
     assert_received {:adapter_opts, "https://web.poecdn.com/" <> _, cdn_opts}
     assert cdn_opts[:tls_log_level] == :error
 

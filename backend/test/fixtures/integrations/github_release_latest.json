@@ -1,0 +1,97 @@
+{
+  "body": {
+    "assets": [
+      {
+        "browser_download_url": "https://github.com/dxu13UW/Quicksilver/releases/download/v0.4.0/Quicksilver-Setup.exe",
+        "content_type": "application/x-msdownload",
+        "created_at": "2026-12-13T09:22:04Z",
+        "digest": "sha256:955b77a3506bfc0217ffe913e2f09f46b847bd5d1a164c834bd4f332b5248584",
+        "download_count": 1,
+        "id": 873905940,
+        "label": "",
+        "name": "Quicksilver-Setup.exe",
+        "node_id": "RA_kwDOVvveGc40Fr8U",
+        "size": 41540598,
+        "state": "uploaded",
+        "updated_at": "2026-12-13T09:22:05Z",
+        "url": "https://api.github.com/repos/dxu13UW/Quicksilver/releases/assets/873905940"
+      },
+      {
+        "browser_download_url": "https://github.com/dxu13UW/Quicksilver/releases/download/v0.4.0/Quicksilver-Setup.exe.sha256",
+        "content_type": "application/octet-stream",
+        "created_at": "2026-12-13T09:22:04Z",
+        "digest": "sha256:5987b1173e96ada64769773709fc438914b6584ebd6802f96d1928330e831f9a",
+        "download_count": 1,
+        "id": 873905939,
+        "label": "",
+        "name": "Quicksilver-Setup.exe.sha256",
+        "node_id": "RA_kwDOVvveGc40Fr8T",
+        "size": 89,
+        "state": "uploaded",
+        "updated_at": "2026-12-13T09:22:04Z",
+        "url": "https://api.github.com/repos/dxu13UW/Quicksilver/releases/assets/873905939"
+      }
+    ],
+    "assets_url": "https://api.github.com/repos/dxu13UW/Quicksilver/releases/480254644/assets",
+    "body": "Windows 10/11 x64 installer. Download `Quicksilver-Setup.exe` and run it; it installs to Program Files and keeps your existing settings.\n\nSHA-256: `955b77a3506bfc0217ffe913e2f09f46b847bd5d1a164c834bd4f332b5248584` (also in `Quicksilver-Setup.exe.sha256`).\n\nThe installer is not code-signed yet, so Windows SmartScreen may warn on first run (More info → Run anyway).\n\n### 0.4.0 (2026-12-13)\n- **Cleaner window:** the menu bar is hidden. Help and Settings menus open from the bottom of the sidebar; tap Alt to show the menu bar; Ctrl+Q quits.\n- **Icon magnifier:** hover a currency icon in any table to see it full size with its name.\n- **New app icon.**\n\n### 0.3.0 (2026-12-13)\n- **Sidebar navigation:** a collapsible sidebar replaces the tabs (Ctrl+B toggles it; Ctrl+1–7 jump to pages), with a new icon set.\n- **Build page (Path of Building):**\n  - pick one of your saved Path of Building builds, or paste an export code or a pobb.in / pastebin link;\n  - see each passive tree stage in levelling order, with its keystones and notables and what's new since the previous stage;\n  - see the gear for each item set, and price any item with one click;\n  - \"Open in Path of Building\" and \"Copy PoB code\" buttons.\n- **Passive tree page:** a placeholder for a drawn tree, coming later.\n- The backend downloads GGG's official passive tree data once a week to name tree nodes.\n\n### 0.2.0 (2026-12-13)\nPolish and security.\n\n**Security** (from `docs/SECURITY_REVIEW.md`)\n- The backend refuses to start without its per-launch token (it used to run unprotected).\n- The installed app ignores development-only settings and never looks for a source checkout.\n- Log lines written from untrusted input are shortened, and log files are capped in size.\n- Server-provided text is always shown as plain text.\n- Compressed downloads are size-limited after decompression.\n- The local port is bound exclusively.\n- The installer locks the install folder's permissions, so a custom location isn't writable by other Windows users.\n- The build checks Microsoft's signature on the bundled VC++ runtime and publishes a SHA-256 checksum.\n- Release builds use Control Flow Guard and CET shadow-stack compatibility.\n- Unused Erlang tools are dropped from the bundled backend.\n\n**UI/UX** (from a full audit of every tab and overlay state)\n- A \"Getting started\" card and Help → How to use Quicksilver.\n- Clearer messages when the backend fails to start or no item is found.\n- The window fits the screen at 150 % scaling and remembers its size and position.\n- Better text contrast in dark mode.\n- Currency units stay readable next to small icons.\n- Only one copy of Quicksilver runs at a time.\n- A fuller About box (license, Qt notice, what the app reads).\n- The rates filter says when nothing matches.\n\n",
+    "created_at": "2026-12-13T09:21:52Z",
+    "draft": false,
+    "html_url": "https://github.com/dxu13UW/Quicksilver/releases/tag/v0.4.0",
+    "id": 480254644,
+    "immutable": false,
+    "name": "Quicksilver 0.4.0",
+    "node_id": "RE_kwDOVvveGc4coBq0",
+    "prerelease": false,
+    "published_at": "2026-12-13T09:22:06Z",
+    "tag_name": "v0.4.0",
+    "tarball_url": "https://api.github.com/repos/dxu13UW/Quicksilver/tarball/v0.4.0",
+    "target_commitish": "main",
+    "updated_at": "2026-12-13T09:22:06Z",
+    "upload_url": "https://uploads.github.com/repos/dxu13UW/Quicksilver/releases/480254644/assets{?name,label}",
+    "url": "https://api.github.com/repos/dxu13UW/Quicksilver/releases/480254644",
+    "zipball_url": "https://api.github.com/repos/dxu13UW/Quicksilver/zipball/v0.4.0"
+  },
+  "headers": [
+    [
+      "content-type",
+      "application/json; charset=utf-8"
+    ],
+    [
+      "cache-control",
+      "public, max-age=60, s-maxage=60"
+    ],
+    [
+      "etag",
+      "W/\"fb481ee036d785c180598f66b8c5a6a9786f799737a3d949ac8365e07d289616\""
+    ],
+    [
+      "last-modified",
+      "Sun, 13 Dec 2026 09:22:06 GMT"
+    ],
+    [
+      "x-github-api-version-selected",
+      "2022-11-28"
+    ],
+    [
+      "x-ratelimit-limit",
+      "60"
+    ],
+    [
+      "x-ratelimit-remaining",
+      "54"
+    ],
+    [
+      "x-ratelimit-used",
+      "6"
+    ],
+    [
+      "x-ratelimit-resource",
+      "core"
+    ],
+    [
+      "x-ratelimit-reset",
+      "1797215689"
+    ]
+  ],
+  "status": 200
+}

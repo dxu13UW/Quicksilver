@@ -191,4 +191,49 @@ defmodule Quicksilver.Integrations.Urls do
   defp pastebin(id), do: if(build_id?(id), do: {:pastebin, "https://pastebin.com/raw/" <> id})
 
   defp build_id?(id), do: id =~ ~r/\A[A-Za-z0-9_-]{1,40}\z/
+
+  # --- Quicksilver's own releases (update checker) -----------------------------
+
+  @github_api "https://api.github.com"
+  @repo "dxu13UW/Quicksilver"
+
+  @doc """
+  GitHub's REST API host. `Quicksilver.Integrations.Updates` takes it as its
+  `:api_base` option (tests point it elsewhere; the fixture adapter never
+  touches the network either way).
+  """
+  @spec github_api() :: String.t()
+  def github_api, do: @github_api
+
+  @doc """
+  Latest published release of Quicksilver (drafts and prereleases are never
+  returned). Send `accept: application/vnd.github+json`. Verified 2026-12-13.
+  """
+  @spec quicksilver_latest_release(String.t()) :: String.t()
+  def quicksilver_latest_release(base \\ @github_api),
+    do: base <> "/repos/" <> @repo <> "/releases/latest"
+
+  @doc """
+  One release asset's bytes through the API (send `accept:
+  application/octet-stream`). Answers `302` to `release-assets.githubusercontent.com`
+  (verified 2026-12-13), see `release_asset_hosts/0`. Built only from an
+  integer id, never from a URL in the response.
+  """
+  @spec quicksilver_release_asset(pos_integer(), String.t()) :: String.t()
+  def quicksilver_release_asset(id, base \\ @github_api) when is_integer(id) and id > 0,
+    do: base <> "/repos/" <> @repo <> "/releases/assets/" <> Integer.to_string(id)
+
+  @doc "Every release page starts with this; anything else is refused."
+  @spec quicksilver_release_page_prefix() :: String.t()
+  def quicksilver_release_page_prefix, do: "https://github.com/" <> @repo <> "/releases/"
+
+  @doc """
+  Hosts a release-asset download may be redirected to (https only).
+  `release-assets.githubusercontent.com` is where both the API asset endpoint
+  and `browser_download_url` redirected on 2026-12-13;
+  `objects.githubusercontent.com` is GitHub's older asset host.
+  """
+  @spec release_asset_hosts() :: [String.t()]
+  def release_asset_hosts,
+    do: ["release-assets.githubusercontent.com", "objects.githubusercontent.com"]
 end

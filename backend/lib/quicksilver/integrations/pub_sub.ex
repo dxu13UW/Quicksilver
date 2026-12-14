@@ -9,6 +9,7 @@ defmodule Quicksilver.Integrations.PubSub do
   | `:league` | `{Quicksilver.Integrations, :league_changed, league_id}` |
   | `:rates` | `{Quicksilver.Integrations, :rates, rates}` (see `Quicksilver.Integrations.PoeNinja.rates/2`) |
   | `:icons` | `{Quicksilver.Integrations, :icons, icons}`: the **full** list of cached icons (`Quicksilver.Integrations.icons/0` shape), once per download round that saved new icons (see `Quicksilver.Integrations.Icons`) |
+  | `:updates` | `{Quicksilver.Integrations, :update_status, status}`: the full `update.status` payload map (atom keys, see `Quicksilver.Integrations.Updates.status/1`), on every change |
 
   Subscriptions belong to the calling process and disappear when it exits.
   `subscribe/2` is idempotent: subscribing twice still delivers each message
@@ -17,7 +18,7 @@ defmodule Quicksilver.Integrations.PubSub do
   callers must subscribe again; that only happens after a crash.
   """
 
-  @type topic :: :league | :rates | :icons
+  @type topic :: :league | :rates | :icons | :updates
 
   @doc false
   def child_spec(opts) do

@@ -24,7 +24,8 @@ defmodule Quicksilver.IntegrationsTest do
              Integrations.Trade,
              Integrations.Icons,
              Integrations.PassiveTree,
-             Integrations.BuildLinks
+             Integrations.BuildLinks,
+             Integrations.Updates
            ]
 
     refute Integrations.Config.get(:auto_refresh)
@@ -42,6 +43,12 @@ defmodule Quicksilver.IntegrationsTest do
     assert Integrations.tree_nodes() == {:error, :offline}
     assert Integrations.fetch_build_code("https://pobb.in/abc") == {:error, :offline}
     assert Integrations.fetch_build_code("https://example.com/abc") == {:error, :unsupported_link}
+
+    # Update checker: idle until the client's first update.check, downloads
+    # under the temp dir.
+    assert %{state: "disabled", checked_at: nil} = Integrations.Updates.status()
+    updates_dir = Path.expand(Integrations.Config.updates_dir())
+    assert String.starts_with?(updates_dir, Path.expand(System.tmp_dir!()))
   end
 
   test "subscribe is idempotent and messages arrive once" do

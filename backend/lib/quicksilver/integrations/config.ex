@@ -11,6 +11,8 @@ defmodule Quicksilver.Integrations.Config do
   | `:auto_refresh` | `true` (`false` in the test env) | fetch at startup and on the refresh schedule |
   | `:icons_dir` | `nil` = `%LOCALAPPDATA%\\Quicksilver\\icons` (`:filename.basedir(:user_data, "Quicksilver")` + `icons`; a folder under the system temp dir in the test env) | currency icon cache, see `Quicksilver.Integrations.Icons`; `QUICKSILVER_ICONS_DIR` overrides it (dev smoke runs) |
   | `:tree_dir` | `nil` = `%LOCALAPPDATA%\\Quicksilver\\tree` (test env: under the system temp dir) | passive tree data (`data.json`), see `Quicksilver.Integrations.PassiveTree`; `QUICKSILVER_TREE_DIR` overrides it |
+  | `:updates_dir` | `nil` = `%LOCALAPPDATA%\\Quicksilver\\updates` (test env: under the system temp dir) | downloaded update installers, see `Quicksilver.Integrations.Updates`; `QUICKSILVER_UPDATES_DIR` overrides it |
+  | `:update_downloader` | `HTTP.Curl` (`HTTP.Download.Mint` in the test env) | how update installers are downloaded, see `Quicksilver.Integrations.HTTP.Download` |
   | `:poe_ninja_types` | 28 eager types + `BaseType` on demand (`@defaults` below) | poe.ninja overviews for the current league: `{kind, type}` (kept fresh from the start) or `{kind, type, :on_demand}` (fetched on first use, then kept fresh while used). `Currency` must be in the list: it feeds `rates.update`. |
 
   TTLs are documented in DATA_SOURCES.md "Caching policy" and set in
@@ -36,6 +38,8 @@ defmodule Quicksilver.Integrations.Config do
     auto_refresh: not @test_env,
     icons_dir: nil,
     tree_dir: nil,
+    updates_dir: nil,
+    update_downloader: if(@test_env, do: HTTP.Download.Mint, else: HTTP.Curl),
     poe_ninja_types: [
       # Exchange overview (verified 2026-11-23; DATA_SOURCES.md "poe.ninja").
       {:exchange, "Currency"},
@@ -126,6 +130,20 @@ defmodule Quicksilver.Integrations.Config do
     case System.get_env("QUICKSILVER_TREE_DIR") do
       dir when is_binary(dir) and dir != "" -> dir
       _ -> get(:tree_dir) || default_dir("tree")
+    end
+  end
+
+  @doc """
+  Where update installers are downloaded: `QUICKSILVER_UPDATES_DIR` if set,
+  else the `:updates_dir` setting, else `%LOCALAPPDATA%\\Quicksilver\\updates`
+  on Windows (PROTOCOL "Updates"). In the test env the default is under the
+  system temp dir.
+  """
+  @spec updates_dir() :: Path.t()
+  def updates_dir do
+    case System.get_env("QUICKSILVER_UPDATES_DIR") do
+      dir when is_binary(dir) and dir != "" -> dir
+      _ -> get(:updates_dir) || default_dir("updates")
     end
   end
 
