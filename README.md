@@ -26,7 +26,7 @@ If the game runs as administrator, run Quicksilver as administrator too, or Wind
 - **Price check (Ctrl+D):** hover an item in game; the overlay shows its value from poe.ninja, or from the official trade site for rares (with a confidence level and a "≥" floor when nothing close is listed). Crafting bases worth keeping get a "Strong base type!" note.
 - **Dashboard:** live poe.ninja currency rates for your league, with currency icons, a filter (Ctrl+F) and data-source health.
 - **Map profit tracker:** type your chaos and divines before buying maps, after buying them, and after selling the loot. Quicksilver shows the cost, profit, profit per map and profit per hour, saved per league.
-- **Build page (Path of Building):** pick a saved PoB build or paste a code or pobb.in link. Quicksilver shows each passive tree stage in levelling order (keystones, notables, what's new since the last stage) and the gear for each item set, with one-click price checks. A drawn passive tree is planned.
+- **Build page (Path of Building):** pick a saved PoB build or paste a code or pobb.in link. Quicksilver shows each passive tree stage in levelling order (keystones, notables, what's new since the last stage) and the gear for each item set, with one-click price checks. A drawn passive tree is planned for 1.0.0 (see `docs/PLAN.md`).
 - **Chat shortcuts:** one key sends one chat command, e.g. F5 → `/hideout`, only while the game is in front.
 - **Game status:** shows whether Path of Exile is running and in front (hotkeys are only active then).
 

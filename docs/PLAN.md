@@ -70,11 +70,24 @@ Final submission: Sunday, Dec 13, 11:59 PM. Every frontend/backend change bumps 
 - ☑ **Q4** Security review (`docs/SECURITY_REVIEW.md`): local WebSocket exposure, input handling, files, outbound HTTP, installer, repo hygiene, dependencies. Fix every High/Critical finding; document accepted risks.
 - ☑ **F12** UI/UX pass from an audit of every tab and overlay state: first-run guidance, clearer errors and empty states, consistency, keyboard use, contrast.
 - ☐ **Q3** Install on a clean machine (Windows Sandbox or VM); end-to-end smoke test.
-- ☐ **Release:** publish on GitHub Releases with the installer, install notes (SmartScreen) and a `CHANGELOG.md`.
+- ☑ **Release:** v0.4.0 published on GitHub Releases (2026-12-13) with the installer, its SHA-256, install notes (SmartScreen) and `CHANGELOG.md`.
+- ☑ **Sidebar navigation** (0.3.0) and **Build page: Path of Building** (0.3.0): saved builds, export codes and pobb.in / pastebin links; tree stages in levelling order with "new in this stage"; gear per item set with one-click pricing.
+- ☑ **Hidden menu bar, icon magnifier, new app icon** (0.4.0).
 - ☑ **Docs for a complete project:** README (install, first use, features, privacy and what the app reads, troubleshooting), `CHANGELOG.md`, `SECURITY.md` (how to report a problem), up-to-date ARCHITECTURE and TEST_PLAN results.
 - ✗ **B7/F8** Session summary: not started; left for after the course (owner's choice, 2026-12-12)
 - ☐ Fix issues found at the demo
 - ☐ Final portfolio card: title, link, reflection
+
+## 1.0.0 plan (after the course; set by the owner 2026-12-13)
+The next big iteration. Every item is a new feature, so the release that completes this list is **1.0.0** (CLAUDE.md "Versioning"); smaller steps on the way are 0.5.0, 0.6.0, and so on.
+- ☐ **Drawn passive tree** (replaces the "Work in progress" Passive tree page):
+  - Draw the tree from GGG's official `skilltree-export` data the backend already downloads (group positions, orbits, node links): nodes as circles sized by type (small, notable, keystone, ascendancy), links as lines. No GGG artwork (same rule as currency icons).
+  - Highlight the selected stage's allocated nodes, with the nodes new in that stage in a second colour; hover shows the node's name and stats; mouse-wheel zoom and drag to pan; a stage picker; reached from the Build page.
+  - **Protocol:** node positions and links, sent once per tree version (add to PROTOCOL first); the build result already lists allocated node ids per stage.
+- ☐ **Settings in the app:** a Settings page that edits everything in `client.ini` (price-check hotkey, chat shortcuts' keys, league, overlay options, and so on) with proper controls and validation, so nobody has to open the settings folder and edit the file by hand. Changes apply without a restart where possible.
+- ☐ **Export Map profit sessions to Excel:** save the saved sessions (date, map, start / after-buying / end values, profit, profit per hour) as an `.xlsx` file, one row per session. Written locally by the client; nothing uploaded.
+- ☐ **Passive tree guide in the overlay:** a default hotkey shows the selected build's next passive tree stage (the path to take, the nodes to allocate next) as an in-game overlay panel, so the player doesn't have to tab out to the command center. Display only, like the price panel: the hotkey only shows Quicksilver's own window and sends nothing to the game (COMPLIANCE). The default key must not clash with Ctrl+D or the game's own keys; changeable in Settings.
+- ☐ **Map profit in divines above a threshold:** when a profit (or a checkpoint value) is worth at least a set amount of chaos, show it in divines by default (e.g. "3.4 div" instead of "640 c"), using the current divine rate; below it, keep chaos. The threshold is a setting, defaulting to one divine's worth. The exact chaos figure stays available (tooltip, export).
 
 ## Stretch (only if ahead)
 - ◐ **Currency icons** (added 2026-11-29 at the owner's request; built 2026-12-05 as PROTOCOL `icons.update`, owner's hand check pending): every mention of a currency (rates table, price panel, Price checks tab, map profit tab) shows the currency's small icon beside the name or amount.

@@ -991,3 +991,17 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
   - With the real Windows platform the snapshot helper's test window may not get activation, so the helper forces it for the magnifier shot.
 - Handoffs: none.
 - Next step: the owner tries Alt, the rail menus and the magnifier in the real app; installer rebuild for the new icon.
+
+### 2026-12-13: Release 0.4.0 published (backend agent, owner request)
+- Who: backend agent, at the owner's request
+- Goal: build, verify and publish the 0.4.0 release (all work since 0.1.0).
+- Done:
+  - Backend `mix test` 510/510 on the full tree. `installer\build_installer.bat` built `dist\Quicksilver-Setup.exe` (0.4.0, 41.5 MB; SHA-256 `955b77a3506bfc0217ffe913e2f09f46b847bd5d1a164c834bd4f332b5248584`). The staged backend passed a smoke test: token → READY + `welcome`; wrong token → `unauthorized`; no/empty token, even with `QUICKSILVER_ALLOW_NO_TOKEN=1` → exit 1.
+  - The owner installed it and confirmed the app works, including real price checks.
+  - Branch `release/0.4.0` with five commits by area (versioning/installer, integrations, backend, frontend, docs). Fast-forwarded into `main`, tagged `v0.4.0`, pushed. GitHub release "Quicksilver 0.4.0" with `Quicksilver-Setup.exe` and `.sha256`; notes are the CHANGELOG 0.2.0–0.4.0 sections plus a SmartScreen note. GitHub's asset digest matches the local SHA-256.
+  - Before committing: the owner's Windows username was redacted from `docs/SECURITY_REVIEW.md` row #8.
+  - Decisions D51–D55 added to the owner's course decision log.
+- Decisions: first public release is 0.4.0 (0.2.0/0.3.0 never released separately).
+- Problems / surprises: `gh` was installed but not on Git Bash's PATH (`C:\Program Files\GitHub CLI\gh.exe`).
+- Handoffs: **QA:** TP-LAUNCH-004 in `docs/TEST_PLAN.md` still describes the old no-token behaviour.
+- Next step: the final portfolio card (PLAN "Dec 7–13"). This entry is uncommitted.
