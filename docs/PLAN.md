@@ -94,6 +94,10 @@ The next big iteration. Every item is a new feature, so the release that complet
   - A hotkey shows the hidden command center again, in game or anywhere else. It has a default key that must not clash with Ctrl+D, the other Quicksilver keys or the game's own keys, and it can be changed in Settings. It only shows Quicksilver's own window and sends nothing to the game (COMPLIANCE).
   - A setting chooses what X does: **hide to tray** (default) or **quit Quicksilver**. Quit from the tray menu always quits fully (backend included).
   - Single instance: starting Quicksilver again while it's hidden shows the existing window.
+- ☐ **Installer removes old backend versions** (added by the owner 2026-12-14):
+  - Each update adds `backend\lib\quicksilver-<version>` and `backend\releases\<version>` next to the old ones, so the install grows with every release (0.5.2 still carries the 0.4.0 and 0.5.0 copies).
+  - Before copying the new files, the installer deletes the old backend's `lib`, `releases` and `erts-*` folders (Inno Setup `[InstallDelete]`), so only the version being installed remains. That also clears dependency folders left behind when a library is upgraded. User data in `%APPDATA%` / `%LOCALAPPDATA%` is untouched.
+  - Test: update an install that has older versions and check that only the new version remains and the backend still starts.
 
 ## Stretch (only if ahead)
 - ◐ **Currency icons** (added 2026-11-29 at the owner's request; built 2026-12-05 as PROTOCOL `icons.update`, owner's hand check pending): every mention of a currency (rates table, price panel, Price checks tab, map profit tab) shows the currency's small icon beside the name or amount.
