@@ -1179,3 +1179,10 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: none yet.
 - Handoffs: none.
 - Next step: the owner runs Help → Check for updates now in the installed 0.5.0 and clicks Restart and update; check the backend log for "Quicksilver 0.5.1 listening".
+
+### 2026-12-14: Release 0.5.2 (fix the 0.5.1 build)
+- Who: me (coordinator)
+- Goal: the owner's update to 0.5.1 worked end to end (download, hash, UAC, silent install, relaunch), but the window said "Backend 0.5.0 · Client 0.5.1" and the "0.5.1 is ready to install" banner stayed.
+- Cause: Mix doesn't recompile when only the repo-root VERSION changes, so `_build/prod` kept `quicksilver.app` at vsn 0.5.0. The 0.5.1 release was named 0.5.1 but shipped `lib/quicksilver-0.5.0`; the backend reported 0.5.0 and its update check kept offering 0.5.1.
+- Done: `installer/build_installer.bat` runs `mix clean` (this app only) before `mix release` and fails unless `lib/quicksilver-<VERSION>/ebin/quicksilver.app` is staged. VERSION → **0.5.2** (patch); CHANGELOG; release v0.5.2; the 0.5.1 release notes say it is superseded.
+- Next step: the owner's installed copy updates to 0.5.2 and shows Backend 0.5.2 · Client 0.5.2 with no banner.

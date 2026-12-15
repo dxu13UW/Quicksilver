@@ -2,6 +2,9 @@
 
 Versions follow the rule in `CLAUDE.md` ("Versioning"): a new feature or iteration bumps the minor version, a small bug fix bumps the patch. The number lives in the repo-root `VERSION` file.
 
+## 0.5.2 (2026-12-14)
+- Fixed: the 0.5.1 installer contained a backend that still called itself 0.5.0, so after updating to 0.5.1 the "ready to install" banner kept coming back. The installer build now rebuilds the backend whenever the version changes and refuses to build if the versions don't match.
+
 ## 0.5.1 (2026-12-14)
 - A test release for the automatic updater: Quicksilver 0.5.0 should find it within an hour (or at once with Help → Check for updates now), download it in the background and offer to restart and update. No other changes.
 

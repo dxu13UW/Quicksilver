@@ -23,10 +23,15 @@ echo === 2/4 Elixir backend release ===
 pushd "%ROOT%\backend"
 set "MIX_ENV=prod"
 call mix deps.get || (popd & exit /b 1)
+rem Mix doesn't notice a VERSION-only change, so without a clean the app keeps
+rem the old version and the backend reports it (0.5.1 shipped as "0.5.0" and
+rem the updater kept offering 0.5.1). Clean only this app; deps stay built.
+call mix clean || (popd & exit /b 1)
 call mix release --overwrite --path "%STAGE%\backend" || (popd & exit /b 1)
 set "MIX_ENV="
 popd
 if not exist "%STAGE%\backend\releases\start_erl.data" (echo backend release was not staged & exit /b 1)
+if not exist "%STAGE%\backend\lib\quicksilver-%QS_VERSION%\ebin\quicksilver.app" (echo backend app is not version %QS_VERSION% & exit /b 1)
 
 echo === 3/4 VC++ runtime ===
 set "REDIST="
