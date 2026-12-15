@@ -6,6 +6,9 @@ A companion app for Path of Exile 1: a standalone **command center** window plus
 
 Built solo for Artifact 5 (The Moonshot), with Claude Code subagents acting as the team.
 
+## Demo video
+**[Watch the demo (1:19, narrated, with captions)](demo/quicksilver-demo-final.mp4)**: Quicksilver running over Path of Exile, showing the Ctrl+D price check, the dashboard, chat shortcuts, map profit tracking and the Build page. GitHub plays it in the browser; use **Download raw file** to save it.
+
 ## Install
 1. Download `Quicksilver-Setup.exe` from the [latest release](https://github.com/dxu13UW/Quicksilver/releases/latest).
 2. Optional: check the download against the SHA-256 checksum on the release page (`Get-FileHash Quicksilver-Setup.exe` in PowerShell).
