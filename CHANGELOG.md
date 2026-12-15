@@ -2,6 +2,9 @@
 
 Versions follow the rule in `CLAUDE.md` ("Versioning"): a new feature or iteration bumps the minor version, a small bug fix bumps the patch. The number lives in the repo-root `VERSION` file.
 
+## 0.5.1 (2026-12-14)
+- A test release for the automatic updater: Quicksilver 0.5.0 should find it within an hour (or at once with Help → Check for updates now), download it in the background and offer to restart and update. No other changes.
+
 ## 0.5.0 (2026-12-13)
 - **Automatic updates:** Quicksilver checks GitHub for a new release when it starts and every hour after that. It downloads the installer in the background and checks it against the release's SHA-256, then shows a banner: What's new · Restart and update · Later. Nothing installs until you click (Windows asks for admin permission), and Quicksilver restarts on the new version. Help → Check for updates now checks right away; `[updates] check=false` in `client.ini` turns checking off.
 - This is the first version that can update itself; versions before 0.5.0 have to be updated by hand once.

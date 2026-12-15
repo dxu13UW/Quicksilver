@@ -1170,3 +1170,12 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: the raw recording was deleted after the first cut, so later edits worked from the cut. Stutters were found from a whisper.cpp transcript plus a loudness map, not by listening.
 - Handoffs: none.
 - Next step: owner submits the video by 2026-12-16.
+
+### 2026-12-14: Release 0.5.1 (updater test)
+- Who: me (coordinator)
+- Goal: a real release newer than 0.5.0, so the owner's installed 0.5.0 can prove the whole update flow (check → background download → SHA-256 → banner → UAC install → relaunch).
+- Done: VERSION 0.5.0 → **0.5.1** (patch); CHANGELOG entry; installer rebuilt; GitHub release v0.5.1 with `Quicksilver-Setup.exe` and `Quicksilver-Setup.exe.sha256`.
+- Decisions: no code changes in 0.5.1; the changelog says it is a test release.
+- Problems / surprises: none yet.
+- Handoffs: none.
+- Next step: the owner runs Help → Check for updates now in the installed 0.5.0 and clicks Restart and update; check the backend log for "Quicksilver 0.5.1 listening".
