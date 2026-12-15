@@ -1156,3 +1156,17 @@ Newest entries at the bottom. Every agent session ends with an entry. This log i
 - Problems / surprises: the first Shortcuts render printed the temp folder's real path (with the account name) in "Saved in"; fixed before copying.
 - Handoffs: none (the coordinator updates README.md).
 - Next step: none.
+
+### 2026-12-14: Demo video for Artifact 5
+- Who: me (coordinator) with the owner
+- Goal: a ~90 s demo video for the course, due 2026-12-16.
+- Done:
+  - `demo/quicksilver-demo-final.mp4` (1:19, 1920×1080, 60 fps, H.264/AAC, 38 MB). Edited with ffmpeg from the owner's own in-game recording (OBS) and a separate voice-over.
+  - Edits: cut the Alt+Tab switcher flashes (they showed other windows) and walking; sped up slow parts (typing map-profit values, the Build page); re-timed the Dashboard and Shortcuts parts so each shows while it is narrated.
+  - Voice: long pauses inside sentences shortened, one stuttered word removed, light noise reduction and loudness normalisation; game sound kept underneath.
+  - YouTube-style captions burned in (white text on a translucent box), following the owner's script.
+  - The owner's build names (Saved builds box, Build page heading, the open saved-builds list) are blurred.
+- Decisions: MAKE_DEMO.md's scripted, game-free video was dropped (owner: a demo without the game running defeats the purpose); the owner recorded the game, Claude only edited the recording.
+- Problems / surprises: the raw recording was deleted after the first cut, so later edits worked from the cut. Stutters were found from a whisper.cpp transcript plus a loudness map, not by listening.
+- Handoffs: none.
+- Next step: owner submits the video by 2026-12-16.
